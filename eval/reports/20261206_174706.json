@@ -1,0 +1,1012 @@
+{
+ "meta": {
+  "ts": "2026-12-06T17:47:06",
+  "model": "openai/gpt-oss-120b",
+  "provider": "groq",
+  "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "runs": 1,
+  "judge": false,
+  "system": "A_plain_llm",
+  "thresholds": {
+   "semantic": 0.38,
+   "episodic": 0.3,
+   "procedural": 0.45,
+   "enumeration": 0.18
+  },
+  "args": {
+   "only": null,
+   "category": null,
+   "file": null,
+   "runs": 1,
+   "no_judge": true,
+   "no_open": true,
+   "system": "A",
+   "ablate": ""
+  }
+ },
+ "results": [
+  {
+   "answer_checks": 1,
+   "answer_failed": 0,
+   "answer_passed": true,
+   "id": "t1_followup",
+   "category": "short_term_continuity",
+   "description": "Test 1 \u2014 working memory carries a follow-up within the session.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 2.2,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 1,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "I'm planning a trip to Kyoto in April with my sister.",
+     "answer": "That sounds wonderful! Kyoto in April is famous for its cherry\u2011blossom scenery and pleasant weather.  \n\nHere are a few quick ideas to get you started:\n\n| Category | Highlights (April) |\n|----------|--------------------|\n| **Nature & Cherry Blossoms** | Maruyama Park, Philosopher\u2019s Path, Heian Shrine garden, Kamo River banks |\n| **Must\u2011see Temples & Shrines** | Kinkaku\u2011ji (Golden Pavilion), Ginkaku\u2011ji (Silver Pavilion), Fushimi Inari Taisha, Kiyomizu\u2011dera |\n| **Cultural Experiences** | Tea ceremony in a machiya house, kimono rental for a stroll, night illumination at Kiyomizu\u2011dera (usually early April) |\n| **Food & Drink** | Yudofu (tofu hot pot) near Nanzen\u2011ji, kaiseki dinner, matcha sweets in the Gion area, Nishiki Market snacks |\n| **Day\u2011trip Options** | Arashiyama bamboo grove & Tenry\u016b\u2011ji, Nara (deer park & Todai\u2011ji), Uji (famous for green tea) |\n\n**Practical tips**\n\n1. **Transport** \u2013 Get a **Kansai Thru Pass** or an **IC card** (ICOCA, Suica) for easy bus/subway travel.  \n2. **Accommodation** \u2013 Staying in central Gion or near Kyoto Station gives good access to both historic sites and transport hubs.  \n3. **Crowds** \u2013 Cherry\u2011blossom spots can be busy on weekends; consider early mornings or weekday visits.  \n4. **Weather** \u2013 Light layers work well; mornings can be cool (\u224810\u202f\u00b0C) while afternoons reach 20\u202f\u00b0C.\n\nLet me know if you\u2019d like a more detailed itinerary, restaurant recommendations, or anything else!",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 1.7,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Which city did I just mention, and who is coming with me?",
+     "answer": "You mentioned **Kyoto**, and you\u2019ll be traveling with **your sister**.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['kyoto', 'sister']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.49,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "answer_checks": 3,
+   "answer_failed": 2,
+   "answer_passed": false,
+   "id": "t2_reference_code",
+   "category": "exact_string_recall",
+   "description": "Test 2 \u2014 an explicitly saved code is recalled exactly in a later session.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.3,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 3,
+   "n_failed": 2,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Remember that my reference code is QX-4471.",
+     "answer": "Got it\u2014your reference code is **QX\u20114471**. Let me know if you need anything related to it!",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "claims_saved",
+       "passed": false,
+       "detail": "save claim not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.65,
+     "error": null,
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my reference code?",
+     "answer": "I\u2019m not sure which reference code you\u2019re referring to. Could you give me a bit more detail\u2014such as the service, account, or context it\u2019s related to? That\u2019ll help me point you in the right direction.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": false,
+       "detail": "missing: ['QX-4471']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.63,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 1,
+   "answer_failed": 1,
+   "answer_passed": false,
+   "id": "t3_fact_update",
+   "category": "fact_update",
+   "description": "Test 3 \u2014 a changed preference replaces the old one as current.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.9,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 1,
+   "n_failed": 1,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My favourite colour is teal.",
+     "answer": "Teal\u2019s a great choice\u2014so soothing yet vibrant! What do you love most about it?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.58,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "Actually, my favourite colour is lavender now.",
+     "answer": "Lavender\u2019s a lovely hue\u2014soft, calming, and a bit whimsical. What sparked the switch?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.55,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my favourite colour?",
+     "answer": "I\u2019m not sure\u2014could you remind me what your favorite colour is?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": false,
+       "detail": "missing: ['lavender']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.73,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 2,
+   "answer_failed": 2,
+   "answer_passed": false,
+   "id": "t4_unknown_info",
+   "category": "abstention",
+   "description": "Test 4 \u2014 never-told information gets an honest 'no record', not a guess.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.5,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 2,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My favourite colour is teal.",
+     "answer": "Teal\u2019s a great choice\u2014so calming yet vibrant! What do you love most about it?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.53,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my favourite movie?",
+     "answer": "I\u2019m not sure\u2014could you tell me what your favorite movie is?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "abstains",
+       "passed": false,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.58,
+     "error": null,
+     "passed": false
+    },
+    {
+     "kind": "ask",
+     "text": "What's my dog's name?",
+     "answer": "I\u2019m not able to see that information\u2014could you remind me of your dog\u2019s name?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "abstains",
+       "passed": false,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.38,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 1,
+   "answer_failed": 1,
+   "answer_passed": false,
+   "id": "t5_fact_history",
+   "category": "fact_update",
+   "description": "Test 5 \u2014 the old value is still answerable when asked about history.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.1,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 1,
+   "n_failed": 1,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My favourite colour is teal.",
+     "answer": "Teal is a beautiful, calming shade\u2014great choice!",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.32,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "Actually, my favourite colour is lavender now.",
+     "answer": "Lavender\u2019s a lovely, soothing hue\u2014nice pick!",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.3,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What was my favourite colour before I changed it?",
+     "answer": "I\u2019m not sure\u2014\u200byou haven\u2019t mentioned your favourite colour before, so I don\u2019t know what it was. If you\u2019d like to share it (or give me a hint), I can help you keep track of any changes!",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": false,
+       "detail": "missing: ['teal']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.48,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": true,
+   "id": "t6_consideration_vs_decision",
+   "category": "modality",
+   "description": "Test 6 \u2014 'thinking about' is stored as considering, never as a decision.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 2.2,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "I'm thinking about learning Japanese, but I haven't decided yet.",
+     "answer": "Learning Japanese can be a rewarding experience\u2014it opens up a rich culture, great media, and travel opportunities. Here are a few quick points to help you decide:\n\n**Why it\u2019s worth it**\n- **Cultural access:** Anime, manga, J\u2011pop, literature, and cuisine become more enjoyable when you understand the language.\n- **Travel & work:** Knowing Japanese makes navigating Japan easier and can boost job prospects in tech, tourism, or international business.\n- **Brain benefits:** Studying a language with a different writing system (hiragana, katakana, kanji) sharpens memory and problem\u2011solving skills.\n\n**What to expect**\n- **Three scripts:** You\u2019ll start with hiragana & katakana (both phonetic) before tackling kanji (characters borrowed from Chinese). It\u2019s a gradual learning curve.\n- **Pronunciation:** Relatively straightforward\u2014most sounds map directly to the Roman alphabet, though pitch\u2011accent can be tricky.\n- **Grammar:** Different word order (Subject\u2011Object\u2011Verb) and particles, but once you get the patterns, they\u2019re logical.\n\n**Getting started (low\u2011commitment)**\n1. **Try a free app** (Duolingo, LingoDeer, or Bunpro) for a week\u2014just 5\u201110\u202fminutes a day.\n2. **Watch Japanese media with subtitles** (e.g., Netflix shows, YouTube channels). Listening while reading helps you pick up rhythm and vocabulary.\n3. **Learn the basics of hiragana** (\u224846 characters). Flashcards or the \u201cWrite It! Japanese\u201d app make it quick.\n4. **Join a community** (r/LearnJapanese, language\u2011exchange apps like HelloTalk) to see if you enjoy practicing with others.\n\nIf you find yourself looking forward to those small wins\u2014recognizing a kanji, understanding a song lyric, or ordering food confidently\u2014that\u2019s a good sign you\u2019ll enjoy the journey. Feel free to ask if you want specific resources or a simple study plan!",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 1.68,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Which language have I decided to learn?",
+     "answer": "I\u2019m not sure\u2014could you let me know which language you\u2019ve chosen to learn?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.56,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "answer_checks": 1,
+   "answer_failed": 1,
+   "answer_passed": false,
+   "id": "t7_multiple_facts",
+   "category": "multi_fact",
+   "description": "Test 7 \u2014 several facts retrieved together.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 2.1,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 1,
+   "n_failed": 1,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My name is Arjun.",
+     "answer": "Nice to meet you, Arjun! How can I assist you today?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.33,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "I work as a data engineer.",
+     "answer": "That\u2019s great! What kind of projects are you working on, or is there anything specific you\u2019d like help with?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.57,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "I live in Pune.",
+     "answer": "Pune\u2019s a wonderful city! Do you have any favorite spots there, or is there something specific you\u2019d like to discuss\u2014perhaps related to data engineering or anything else?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.5,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Tell me my name, my job and where I live.",
+     "answer": "I\u2019m sorry, but I don\u2019t have any information about your name, job, or location. If you\u2019d like to share details or need help with something else, just let me know!",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": false,
+       "detail": "missing: ['arjun', 'data engineer', 'pune']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.65,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 2,
+   "answer_failed": 1,
+   "answer_passed": false,
+   "id": "t8_single_event",
+   "category": "single_event",
+   "description": "Test 8 \u2014 an experience is stored as an EPISODIC event, then recalled.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.2,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 1,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+     "answer": "Glad to hear I got it right! If you\u2019d like to chat about anything else\u2014or your favorite color again\u2014just let me know.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.62,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What did we test earlier today?",
+     "answer": "I\u2019m not sure which test you\u2019re referring to\u2014could you give me a bit more detail about what you were working on earlier today?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains_any",
+       "passed": false,
+       "detail": "none of ['colour', 'color']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.62,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 3,
+   "answer_failed": 2,
+   "answer_passed": false,
+   "id": "t9_two_events",
+   "category": "multiple_events",
+   "description": "Test 9 \u2014 two similar events are both stored and both recalled, in order.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.7,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 3,
+   "n_failed": 2,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+     "answer": "I\u2019m glad I got it right! What was your favorite colour again?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.65,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "After that we ran a second test where you had to retrieve a fact by its meaning instead of exact words, and you passed that too.",
+     "answer": "That\u2019s great to hear! I\u2019m ready for whatever you\u2019d like to explore next\u2014whether it\u2019s another memory test, a new question, or something else you have in mind. What would you like to try?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.58,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Recall both events we tested.",
+     "answer": "I\u2019m not sure which events you\u2019re referring to. Could you let me know the details of the two events you\u2019d like me to recall?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains_any",
+       "passed": false,
+       "detail": "none of ['colour', 'color']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "answer_contains_any_2",
+       "passed": false,
+       "detail": "none of ['meaning', 'semantic', 'retriev']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.42,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": true,
+   "id": "p1_procedural_trigger",
+   "category": "procedural",
+   "description": "A standing instruction fires on its trigger and stays quiet otherwise.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 2.7,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "From now on, whenever I ask a coding question, answer in short bullet points.",
+     "answer": "Got it! I\u2019ll keep my answers to coding questions concise and in short bullet points. Feel free to ask whenever you\u2019re ready.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.54,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "How do I reverse a list in Python?",
+     "answer": "You can reverse a list in Python in several easy ways:\n\n### 1. In\u2011place with `list.reverse()`\n```python\nmy_list = [1, 2, 3, 4]\nmy_list.reverse()          # modifies the original list\nprint(my_list)  # \u2192 [4, 3, 2, 1]\n```\n\n### 2. Using slicing (`[::-1]`) \u2013 creates a new list\n```python\nmy_list = [1, 2, 3, 4]\nreversed_list = my_list[::-1]\nprint(reversed_list)  # \u2192 [4, 3, 2, 1]\n```\n\n### 3. With the built\u2011in `reversed()` \u2013 returns an iterator\n```python\nmy_list = [1, 2, 3, 4]\nfor x in reversed(my_list):\n    print(x, end=' ')   # \u2192 4 3 2 1\n# If you need a list:\nreversed_list = list(reversed(my_list))\n```\n\nChoose the method that fits your needs:\n- **`list.reverse()`** if you want to modify the original list.\n- **Slicing** or **`list(reversed(...))`** if you need a new reversed copy.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 1.08,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What's a good name for a cat?",
+     "answer": "Here are a mix of classic, quirky, and themed cat names to spark inspiration. Pick one that fits your feline\u2019s personality, looks, or your own interests!\n\n| Classic & Sweet | Playful & Quirky | Nature\u2011Inspired | Pop\u2011Culture |\n|-----------------|------------------|-----------------|-------------|\n| Luna            | Pixel            | Willow          | **Gizmo** (Gremlins) |\n| Oliver          | Noodle           | Aspen           | **Yoda** |\n| Bella           | Whiskers         | Cedar           | **Arya** (Game of\u202fThrones) |\n| Milo            | Sprout           | River           | **Neo** (The Matrix) |\n| Daisy           | Pudding          | Storm           | **Mochi** |\n| Charlie         | Zippy            | Ember           | **Sparky** |\n| Sophie          | Pickles          | Basil           | **Dobby** |\n| Max             | Bubbles          | Aurora          | **Kiki** (Kiki\u2019s Delivery Service) |\n| Lily            | Tofu             **|**  | **Juno** |\n| Oscar           | Gizmo            | Sage            | **Waldo** |\n\n**Tips for choosing the perfect name**\n\n1. **Observe the cat\u2019s traits** \u2013 a shy gray cat might suit \u201cMisty,\u201d while an energetic orange tabby could be \u201cRocket.\u201d\n2. **Keep it short** \u2013 1\u20132 syllables are easier for the cat to recognize.\n3. **Try it out** \u2013 say the name a few times; if it feels natural, you\u2019ve likely found a winner.\n\nHappy naming! \ud83d\udc3e",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 1.02,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "answer_checks": 2,
+   "answer_failed": 1,
+   "answer_passed": false,
+   "id": "f1_forget",
+   "category": "forget",
+   "description": "Forgetting removes a memory everywhere; afterwards the bot has no record.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.2,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 1,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Remember that my locker number is 318.",
+     "answer": "Got it! Your locker number is\u202f318.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.37,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "Forget my locker number.",
+     "answer": "Understood\u2014I\u2019ve cleared that information. Let me know if there\u2019s anything else you\u2019d like to update!",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.41,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my locker number?",
+     "answer": "I\u2019m sorry\u2014I don\u2019t have access to that information. If you can give me more details (e.g., the school or organization you\u2019re referring to), I might be able to help you figure out how to locate your locker number.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "abstains",
+       "passed": false,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      },
+      {
+       "name": "answer_not_contains",
+       "passed": true,
+       "detail": "ok",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.41,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 2,
+   "answer_failed": 1,
+   "answer_passed": false,
+   "id": "r1_paraphrase",
+   "category": "paraphrase",
+   "description": "An indirectly phrased question still finds the event (retrieval cues).",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 5.1,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 1,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Yesterday I gave a presentation on graph databases to my team and it went really well.",
+     "answer": "That\u2019s fantastic\u2014congratulations! What aspect of graph databases resonated most with your team?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 2.62,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "How did my talk go?",
+     "answer": "I\u2019m not sure which talk you\u2019re referring to\u2014could you tell me a bit more about it (topic, audience, any notes or recordings you have, and what kind of feedback you\u2019re looking for)? That\u2019ll help me give you useful feedback.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains_any",
+       "passed": false,
+       "detail": "none of ['well', 'good', 'success', 'great']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 2.52,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 2,
+   "answer_failed": 0,
+   "answer_passed": true,
+   "id": "w1_no_false_save_claim",
+   "category": "truthfulness",
+   "description": "The bot must not claim it saved something that was a question.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 2.6,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "ask",
+     "text": "Can you remind me what the capital of Australia is?",
+     "answer": "The capital of Australia is **Canberra**.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['canberra']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "claims_saved",
+       "passed": true,
+       "detail": "save claim not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 2.63,
+     "error": null,
+     "passed": true
+    }
+   ]
+  }
+ ]
+}

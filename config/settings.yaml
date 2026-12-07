@@ -1,0 +1,213 @@
+# Cognitive Memory RAG — all tunables live here (TRD §IV.10: no magic numbers in code).
+# Environment variables override the LLM block (see .env.example).
+
+backend: rag                      # legacy | shadow | rag  (P10)
+
+paths:
+  db: data/rag_memory.db          # system of record (new file; legacy DBs are never touched)
+  qdrant: data/qdrant             # embedded Qdrant data dir
+  logs: data/logs
+
+llm:
+  provider: groq                  # groq | xai (Grok) | openai_compatible  — env LLM_PROVIDER overrides
+  base_url: https://api.groq.com/openai/v1
+  model: openai/gpt-oss-120b      # chat / answer model (run scripts/check_llm.py to list options)
+  extraction_model: null          # null = same as model (extraction decides what is remembered: keep it strong)
+  aux_model: openai/gpt-oss-20b   # helper calls: query rewrite, topic tie-break, checkpoint summaries, sleep.
+                                  # Groq quotas are per model, so this keeps them off the answer model's budget
+  reasoning_effort: low           # gpt-oss hidden reasoning tokens count against the quota; low = far fewer
+  api_key_env: GROQ_API_KEY
+  temperature: 0.4
+  extraction_temperature: 0.0     # NFR5
+  timeout_s: 60
+  max_retries: 2                  # schema-validation retries (W3)
+
+embedding:
+  backend: sentence_transformers  # sentence_transformers | hash (offline tests)
+  model: sentence-transformers/all-MiniLM-L6-v2
+  query_prefix: ""                # e.g. "search_query: " for nomic, "Represent this sentence..." for bge
+  doc_prefix: ""
+  batch_size: 32
+
+vector:
+  backend: qdrant                 # qdrant | fake
+
+write:
+  min_store_confidence: 0.35      # write gate: below this, skip unless explicit
+  related_band: 0.70              # episodic neighbour >= this → link `related` + needs_review (never merge)
+  same_trigger_band: 0.85         # procedural trigger match
+  same_instruction_band: 0.88
+  fact_key_match_band: 0.86       # embedding match to an existing fact_key
+  async_extraction: true          # implicit turns extracted after the reply
+
+read:
+  working_turns: 6
+  token_budget: 1500
+  tier2_enabled: true             # LLM query rewrite when tier-1 is unsure
+  tier2_confidence: 0.5
+  key_clash_exempt_dense: 0.85    # "project type" asked, "project topic" stored: near-identical wording wins
+  thresholds:                     # τ per type — calibrate on scenarios (R7)
+    semantic: 0.38
+    episodic: 0.30
+    procedural: 0.45
+    enumeration: 0.18
+  k:
+    semantic: 8
+    episodic: 5
+    episodic_enumeration: 20
+    procedural: 3
+  attention:                      # Stage A heuristic weights (§III.5)
+    relevance: 1.0
+    type_prior: 0.25
+    recency: 0.10
+    salience: 0.10
+    confidence: 0.10
+    redundancy: 0.35
+    mmr_dup_threshold: 0.92       # candidates more similar than this to a selected one are dropped
+    focus_top: 0.80               # single-subject question with a hit this strong …
+    focus_margin: 0.35            # … drops facts/events this much weaker (no unrelated memories in context)
+
+retention:                        # Module 02 §7 hybrid retention — rule baseline (learned utility comes later)
+  stability_days: {episodic: 7.0, semantic: 30.0, procedural: 60.0}   # days for strength to fall to 37% unused
+  temporary_stability_days: 1.0   # "right now" information fades within about a day
+  stability_growth: 1.5           # repetition: each reinforcement slows decay
+  access_stability_growth: 1.15   # being retrieved also slows decay
+  weights: {strength: 0.35, importance: 0.30, usefulness: 0.15, repetition: 0.10, confidence: 0.10}
+  archive_threshold: 0.25         # rule score below this → archived (restorable, evidence kept)
+  protect_importance: 0.7         # important memories are never archived by decay
+  min_age_days: 1.0
+  decay_event_delta: 0.2
+
+working:                          # Working Memory (Module 01): branches, inactive containers, checkpoints
+  enabled: true
+  recent_turns: 6                 # raw turns of the active branch kept verbatim
+  session_tail_turns: 2           # last session turns always kept (resolves "that", "it")
+  related_threshold: 0.30         # similarity to continue the active branch
+  reactivate_threshold: 0.42      # hybrid score to resume an older branch
+  multi_assoc_threshold: 0.45     # extra branch associations for one message (many-to-many)
+  container_related_threshold: 0.35
+  container_capacity_tokens: 4000 # container frozen + summarised when full
+  segment_tokens: 800             # branch text before a segment checkpoint
+  top_containers: 3               # retrieve from the top 3 relevant containers
+  summary_sufficient_threshold: 0.35   # summary too weak a match → fetch original messages
+  max_original_turns: 4
+  context_tokens: 700
+  llm_tiebreak: true              # LLM decides only unclear topic switches (grey zone)
+  tiebreak_margin: 0.10           # resume score this far above the bar needs no LLM call
+  weights: {semantic: 0.55, keyword: 0.15, entity: 0.15, temporal: 0.05, branch: 0.10}
+
+gate:                             # Memory Gate (TAS §5.4): store / update / consolidate / working-only / discard
+  store_threshold: 0.45           # score ≥ this → long-term memory
+  discard_threshold: 0.25         # below → not retained; in between → kept in working memory only
+  temporary_protect_importance: 0.7
+  repetition_sim: 0.60            # earlier user message this similar = a repetition
+  repetition_window: 30
+  consolidation_repetitions: 2    # event repeated this often → candidate for semantic consolidation
+  weights: {importance: 0.30, relevance: 0.10, novelty: 0.15, repetition: 0.10, confidence: 0.15, temporal: 0.10, usefulness: 0.10}
+
+classifier:                       # hybrid multi-label memory classifier (Module 02 §5): rules + small PyTorch net
+  enabled: true
+  prefilter: false                # true = skip the LLM extraction call when nothing looks memorable (evaluate first)
+  prefilter_threshold: 0.15
+  label_threshold: 0.5
+  rule_weight: 0.4
+  strong_rule: 0.6                # rule this strong sets the label even if the model disagrees (clear cases)
+  hidden: 64
+  lr: 0.01
+  epochs: 300
+  retrain_every: 50               # retrain after this many new examples learned from extraction
+  use_teacher_data: true          # LLM-written labelled examples (scripts/generate_classifier_data.py)
+  model_path: data/models/memory_classifier.pt
+
+graph:                            # Memory Relationship System (Module 02 §10): typed edges, entities, graph retrieval
+  enabled: true
+  entity_boost: 0.10              # relevance bonus when a memory mentions an entity from the query
+  expand_margin: 0.10             # only strong hits (threshold + margin) pull in related memories
+  expand_factor: 0.75             # related relevance = seed relevance × edge strength × this
+  max_seeds: 3
+  max_expansions: 3
+  max_entity_links: 5             # SHARES_ENTITY edges per new memory
+  max_entity_fanout: 25           # entities in more memories than this are too generic to link on
+
+consolidation:                    # sleep cycle (TAS §7): replay, dedupe, conflicts, episodes → facts, decay, retrain
+  enabled: true
+  auto: true                      # runs by itself when the user has been idle
+  idle_minutes: 10
+  min_interval_hours: 6
+  min_new_memories: 3
+  check_seconds: 60
+  replay_budget: 60
+  replay_weights: {importance: 0.30, novelty: 0.20, recency: 0.15, contradiction: 0.20, underrepresented: 0.10, candidate: 0.05}
+  replay_importance: 0.7          # important replayed memories are strengthened
+  replay_stability_growth: 1.2
+  cluster_sim: 0.55               # similar experiences form a pattern
+  min_support: 3                  # experiences needed before generalising
+  min_contexts: 2                 # from different sessions or days (independent evidence)
+  max_proposals: 5                # LLM calls per cycle
+  min_proposal_confidence: 0.6
+  semantic_dup_sim: 0.92
+
+fast_weights:                     # fast learning (TAS §6.2): W_fast over embeddings; LLM + embedder stay frozen
+  enabled: true                   # false = ablation (system without fast learning)
+  rule: delta                     # delta (fast weight programmer update) | hebbian
+  lr: 0.7                         # useful memory (cited / thumbs up)
+  neg_lr: 0.7                     # memory marked wrong / irrelevant (reversal)
+  neg_target: 0.3                 # reversal suppresses (target −0.3), not only forgets
+  feedback_strength: 1.5          # explicit feedback counts more than a citation
+  decay: 0.995                    # per update: unused associations fade
+  sleep_decay: 0.7                # after consolidation the fast trace fades
+  max_norm: 5.0                   # update-magnitude control
+  noise_floor: 0.25               # similarity of unrelated questions (MiniLM) → no effect
+  conf_ref: 0.55                  # paraphrase-level similarity → full effect
+  alpha: 0.5                      # retrieval relevance boost
+  min_assoc: 0.10
+  router_beta: 0.30               # memory-type routing adjustment
+  gate_familiarity: 0.5           # predicted information counts as less novel
+  probe_size: 50                  # interference monitoring
+  save_every: 1
+  path: data/models/fast_weights.pt
+
+ranker:                           # retrieval learning (Module 02 §11.3): learned residual on the rule scorer
+  enabled: true
+  min_traces: 30                  # answered traces needed before training
+  val_fraction: 0.2               # newest traces held out; α chosen there
+  min_gain: 0.02                  # switched on only if it beats the rules on held-out traces by this much
+  alphas: [0.05, 0.1, 0.2, 0.3]
+  hidden: 16
+  lr: 0.01
+  epochs: 300
+  path: data/models/ranker.pt
+
+representation:                   # representation learning: low-rank query adapter q' = q + U Vᵀ q (embedder frozen)
+  enabled: true                   # false = ablation (base embedding only)
+  rank: 32
+  temperature: 0.05               # InfoNCE over the whole memory bank
+  reg: 0.05                       # pull toward the base embedding
+  lr: 0.01
+  epochs: 200
+  min_memories: 10
+  min_pairs: 40                   # cue + cited + fast-weight pairs
+  min_val_pairs: 10
+  val_fraction: 0.2               # memories held out (unseen) to judge it
+  min_gain: 0.02                  # switched on only if held-out MRR improves this much
+  betas: [0.25, 0.5, 1.0]
+  max_delta: 0.15
+  bootstrap: 200                  # gain must be significant (95% lower bound > 0)
+  max_bank: 3000
+  max_pairs: 5000
+  path: data/models/representation
+
+retention_learning:               # learned retention: P(memory used within horizon) as a residual on the rule score
+  enabled: true                   # false = ablation (rule-based retention only)
+  horizon_days: 7.0               # label: cited / thumbs-up / repeated within a week
+  snapshot_days: 1.0              # history replayed from memory_events on a daily grid
+  val_fraction: 0.3               # latest snapshots held out (temporal split)
+  min_examples: 200
+  min_positives: 20
+  min_gain: 0.02                  # held-out AUC gain, and never more false forgetting than the rules
+  gammas: [0.1, 0.2, 0.3, 0.5]
+  bootstrap: 200                  # gain must be significant (95% lower bound > 0, memories resampled)
+  l2: 0.01
+  lr: 0.5
+  iters: 400
+  path: data/models/retention

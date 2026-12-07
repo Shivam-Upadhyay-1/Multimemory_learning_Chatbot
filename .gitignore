@@ -1,0 +1,23 @@
+# secrets — never commit (.env.example is the template)
+.env
+
+# Python / tooling caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# personal memory stores and runtime data (rebuilt on first run)
+data/
+backups/
+*.db
+*.db-shm
+*.db-wal
+*.jsonl
+
+# OS / editor junk
+__MACOSX/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

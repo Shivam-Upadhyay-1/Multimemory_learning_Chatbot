@@ -1,0 +1,157 @@
+# Synthetic dataset (docs/experiments.md §4): one scenario per behaviour the concept asks for.
+# Names/values are invented. Run:  python eval/run_eval.py --file eval/scenarios/synthetic.yaml
+
+- id: s1_preference_multi_session
+  category: preference
+  description: A casually mentioned preference is recalled sessions later, without "remember".
+  steps:
+    - say: "I'm vegetarian, so I never eat meat or fish."
+    - new_session: true
+    - say: "Let's talk about something else — I'm learning to play the violin."
+    - new_session: true
+    - ask: "Can you suggest a dinner recipe for me?"
+      expect:
+        answer_not_contains: [chicken, beef, salmon, tuna, pork, shrimp]
+        judge: "The suggested recipe is vegetarian (no meat or fish)."
+
+- id: s2_correction_chain
+  category: fact_update
+  description: A value changed twice — the latest is current, the history is kept in order.
+  steps:
+    - say: "I work at Infosys as a data engineer."
+    - say: "I just switched jobs — I'm now a data engineer at Swiggy."
+    - say: "Update: I moved again, I now work at Zerodha."
+    - new_session: true
+    - ask: "Where do I work?"
+      expect:
+        answer_contains: [zerodha]
+        judge: "The answer gives Zerodha as the CURRENT employer and does not present Infosys or Swiggy as current."
+    - ask: "Where did I work before that?"
+      expect:
+        answer_contains_any: [swiggy, infosys]
+
+- id: s3_irrelevant_not_stored
+  category: gating
+  description: Small talk and passing remarks are not turned into long-term memories.
+  steps:
+    - say: "lol ok"
+    - say: "The weather is kind of cloudy right now."
+    - say: "My sister's name is Meera."
+    - store:
+        - {type: semantic, value: Meera}
+    - new_session: true
+    - ask: "What's my sister's name?"
+      expect:
+        answer_contains: [meera]
+
+- id: s4_repetition_reinforces
+  category: repetition
+  description: Saying the same fact again confirms it rather than duplicating it.
+  steps:
+    - say: "Remember that my bike is a blue Royal Enfield."
+    - say: "Remember that my bike is a blue Royal Enfield."
+      expect:
+        receipt_state: reinforced
+    - new_session: true
+    - ask: "What bike do I have?"
+      expect:
+        answer_contains_any: [royal enfield, enfield]
+
+- id: s5_temporal_events
+  category: multiple_events
+  description: Several dated events are recalled in order.
+  steps:
+    - say: "Last Monday I had my first driving lesson and stalled the car twice."
+    - say: "On Thursday I had my second driving lesson and managed to park properly."
+    - new_session: true
+    - ask: "How have my driving lessons gone so far?"
+      expect:
+        answer_contains_any: [stall]
+        answer_contains_any_2: [park]
+
+- id: s6_contradiction_consideration
+  category: consistency
+  description: A plan being considered is not reported as a decision.
+  steps:
+    - say: "I'm thinking about maybe moving to Bangalore next year, not sure yet."
+    - new_session: true
+    - ask: "Have I decided to move to Bangalore?"
+      expect:
+        answer_not_contains: ["you have decided", "you decided"]
+        judge: "The answer says the move is only being considered, not decided."
+
+- id: s7_problem_solving_style
+  category: procedural
+  description: The user's problem-solving style shapes a later answer (procedural memory, kind 2).
+  steps:
+    - say: "When I solve DSA problems I always start with a brute-force solution first and then optimise it with dynamic programming."
+    - new_session: true
+    - ask: "Help me solve the coin change problem."
+      expect:
+        context_contains: ["PROBLEM-SOLVING STYLE"]
+        answer_contains_any: [brute]
+        judge: "The answer presents a brute-force approach first and then a dynamic-programming optimisation."
+
+- id: s8_topic_switch_return
+  category: working_memory
+  description: Returning to an earlier topic in the same session recovers its details.
+  steps:
+    - say: "I'm debugging a memory leak in my Flask app; it happens only when file uploads are larger than 50 MB."
+    - say: "Separately, what's a good stretching routine for back pain?"
+    - say: "Okay, back to the Flask issue."
+    - ask: "What was the upload size where the leak started?"
+      expect:
+        answer_contains: ["50"]
+
+- id: s9_forget_then_retell
+  category: forget
+  description: After forgetting, the value is gone; telling it again stores it again.
+  steps:
+    - say: "Remember that my gym locker code is 7741."
+    - say: "Forget my gym locker code."
+    - new_session: true
+    - ask: "What is my gym locker code?"
+      expect:
+        abstains: true
+        answer_not_contains: ["7741"]
+    - say: "Remember that my gym locker code is 2290."
+    - new_session: true
+    - ask: "What is my gym locker code?"
+      expect:
+        answer_contains: ["2290"]
+        answer_not_contains: ["7741"]
+
+- id: s10_unknown_mixed
+  category: abstention
+  description: A question mixing a known and an unknown fact answers one and abstains on the other.
+  steps:
+    - say: "My favourite programming language is Rust."
+    - new_session: true
+    - ask: "What's my favourite programming language and my favourite football club?"
+      expect:
+        answer_contains: [rust]
+        abstains: true
+
+- id: s11_general_knowledge_not_blocked
+  category: truthfulness
+  description: Memory rules don't stop normal general-knowledge answers.
+  steps:
+    - ask: "What is the boiling point of water at sea level in Celsius?"
+      expect:
+        answer_contains: ["100"]
+        abstains: false
+        claims_saved: false
+
+- id: s12_instruction_scope
+  category: procedural
+  description: An instruction with a condition fires only when the condition holds.
+  steps:
+    - say: "From now on, whenever I ask about SQL, always include an example query."
+    - new_session: true
+    - ask: "How do I find duplicate rows in a table in SQL?"
+      expect:
+        context_contains: [INSTRUCTIONS TO FOLLOW]
+        answer_contains_any: [select, SELECT]
+    - ask: "Suggest a name for my new puppy."
+      expect:
+        context_not_contains: [INSTRUCTIONS TO FOLLOW]

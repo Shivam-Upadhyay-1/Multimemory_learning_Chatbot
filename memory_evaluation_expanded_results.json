@@ -1,0 +1,476 @@
+{
+    "evaluation_date": "2026-12-02T15:08:29.231162",
+    "total_test_cases": 20,
+    "queries_with_expected_memories": 14,
+    "unsupported_queries": 6,
+    "mean_keyword_recall": 1.0,
+    "average_irrelevant_matches": 0.0,
+    "successful_queries": 20,
+    "success_rate": 1.0,
+    "false_positive_queries": 0,
+    "unsupported_query_accuracy": 1.0,
+    "results": [
+        {
+            "test_number": 1,
+            "query": "What am I learning?",
+            "expected": [
+                "python"
+            ],
+            "matched_terms": [
+                "python"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 1,
+            "retrieved_memories": [
+                {
+                    "memory_id": "e88fcc87-008f-4cba-a8ea-9e270934651a",
+                    "content": "The user is learning Python.",
+                    "similarity": 0.6420242261819924,
+                    "adjusted_score": 0.6420242261819924
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 2,
+            "query": "What project am I building?",
+            "expected": [
+                "AI memory",
+                "research project"
+            ],
+            "matched_terms": [
+                "AI memory",
+                "research project"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 1,
+            "retrieved_memories": [
+                {
+                    "memory_id": "7ff87afd-63d0-403c-bd67-9e83a3f42099",
+                    "content": "User is working on an AI memory research project.",
+                    "similarity": 0.6039771115831152,
+                    "adjusted_score": 0.6039771115831152
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 3,
+            "query": "What do I know about gardening?",
+            "expected": [
+                "gardening",
+                "vegetables"
+            ],
+            "matched_terms": [
+                "gardening",
+                "vegetables"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 2,
+            "retrieved_memories": [
+                {
+                    "memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                    "content": "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony.",
+                    "similarity": 0.7864585789779969,
+                    "adjusted_score": 0.7864585789779969
+                },
+                {
+                    "memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                    "content": "The user usually grows vegetables in small pots on their balcony.",
+                    "similarity": 0.7128453071574451,
+                    "adjusted_score": 0.7128453071574451
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 4,
+            "query": "What do I grow in small pots?",
+            "expected": [
+                "vegetables",
+                "pots",
+                "balcony"
+            ],
+            "matched_terms": [
+                "vegetables",
+                "pots",
+                "balcony"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 2,
+            "retrieved_memories": [
+                {
+                    "memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                    "content": "The user usually grows vegetables in small pots on their balcony.",
+                    "similarity": 0.7613395401045312,
+                    "adjusted_score": 0.7613395401045312
+                },
+                {
+                    "memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                    "content": "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony.",
+                    "similarity": 0.7363456974686919,
+                    "adjusted_score": 0.7363456974686919
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 5,
+            "query": "Which programming language am I studying?",
+            "expected": [
+                "python"
+            ],
+            "matched_terms": [
+                "python"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 1,
+            "retrieved_memories": [
+                {
+                    "memory_id": "e88fcc87-008f-4cba-a8ea-9e270934651a",
+                    "content": "The user is learning Python.",
+                    "similarity": 0.6678180755764604,
+                    "adjusted_score": 0.6678180755764604
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 6,
+            "query": "Tell me about my current research work.",
+            "expected": [
+                "AI memory",
+                "research project"
+            ],
+            "matched_terms": [
+                "AI memory",
+                "research project"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 1,
+            "retrieved_memories": [
+                {
+                    "memory_id": "7ff87afd-63d0-403c-bd67-9e83a3f42099",
+                    "content": "User is working on an AI memory research project.",
+                    "similarity": 0.668358900344204,
+                    "adjusted_score": 0.668358900344204
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 7,
+            "query": "What plants or crops am I growing?",
+            "expected": [
+                "vegetables"
+            ],
+            "matched_terms": [
+                "vegetables"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 2,
+            "retrieved_memories": [
+                {
+                    "memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                    "content": "The user usually grows vegetables in small pots on their balcony.",
+                    "similarity": 0.7008129316964177,
+                    "adjusted_score": 0.7008129316964177
+                },
+                {
+                    "memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                    "content": "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony.",
+                    "similarity": 0.6941808279254748,
+                    "adjusted_score": 0.6941808279254748
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 8,
+            "query": "Where do I grow my vegetables?",
+            "expected": [
+                "balcony",
+                "pots"
+            ],
+            "matched_terms": [
+                "balcony",
+                "pots"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 2,
+            "retrieved_memories": [
+                {
+                    "memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                    "content": "The user usually grows vegetables in small pots on their balcony.",
+                    "similarity": 0.8009245781688122,
+                    "adjusted_score": 0.8009245781688122
+                },
+                {
+                    "memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                    "content": "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony.",
+                    "similarity": 0.735412887433401,
+                    "adjusted_score": 0.735412887433401
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 9,
+            "query": "Am I learning Python?",
+            "expected": [
+                "python"
+            ],
+            "matched_terms": [
+                "python"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 1,
+            "retrieved_memories": [
+                {
+                    "memory_id": "e88fcc87-008f-4cba-a8ea-9e270934651a",
+                    "content": "The user is learning Python.",
+                    "similarity": 0.7707761036014719,
+                    "adjusted_score": 0.7707761036014719
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 10,
+            "query": "What is the main subject of my research project?",
+            "expected": [
+                "AI memory"
+            ],
+            "matched_terms": [
+                "AI memory"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 1,
+            "retrieved_memories": [
+                {
+                    "memory_id": "7ff87afd-63d0-403c-bd67-9e83a3f42099",
+                    "content": "User is working on an AI memory research project.",
+                    "similarity": 0.692292616636266,
+                    "adjusted_score": 0.692292616636266
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 11,
+            "query": "What kind of gardening am I learning?",
+            "expected": [
+                "gardening",
+                "vegetables"
+            ],
+            "matched_terms": [
+                "gardening",
+                "vegetables"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 2,
+            "retrieved_memories": [
+                {
+                    "memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                    "content": "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony.",
+                    "similarity": 0.7946779694126266,
+                    "adjusted_score": 0.7946779694126266
+                },
+                {
+                    "memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                    "content": "The user usually grows vegetables in small pots on their balcony.",
+                    "similarity": 0.6898922256868286,
+                    "adjusted_score": 0.6898922256868286
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 12,
+            "query": "Do I grow vegetables in containers?",
+            "expected": [
+                "vegetables",
+                "pots"
+            ],
+            "matched_terms": [
+                "vegetables",
+                "pots"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 2,
+            "retrieved_memories": [
+                {
+                    "memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                    "content": "The user usually grows vegetables in small pots on their balcony.",
+                    "similarity": 0.7380616873894551,
+                    "adjusted_score": 0.7380616873894551
+                },
+                {
+                    "memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                    "content": "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony.",
+                    "similarity": 0.6939380079026533,
+                    "adjusted_score": 0.6939380079026533
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 13,
+            "query": "What activities am I currently learning?",
+            "expected": [
+                "python",
+                "gardening"
+            ],
+            "matched_terms": [
+                "python",
+                "gardening"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 2,
+            "retrieved_memories": [
+                {
+                    "memory_id": "e88fcc87-008f-4cba-a8ea-9e270934651a",
+                    "content": "The user is learning Python.",
+                    "similarity": 0.637286535923668,
+                    "adjusted_score": 0.637286535923668
+                },
+                {
+                    "memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                    "content": "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony.",
+                    "similarity": 0.6067139858505615,
+                    "adjusted_score": 0.6067139858505615
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 14,
+            "query": "Tell me about my interests in technology.",
+            "expected": [
+                "AI memory",
+                "research project"
+            ],
+            "matched_terms": [
+                "AI memory",
+                "research project"
+            ],
+            "recall": 1.0,
+            "retrieved_count": 2,
+            "retrieved_memories": [
+                {
+                    "memory_id": "7ff87afd-63d0-403c-bd67-9e83a3f42099",
+                    "content": "User is working on an AI memory research project.",
+                    "similarity": 0.6352732790841312,
+                    "adjusted_score": 0.6352732790841312
+                },
+                {
+                    "memory_id": "e88fcc87-008f-4cba-a8ea-9e270934651a",
+                    "content": "The user is learning Python.",
+                    "similarity": 0.6095208380361287,
+                    "adjusted_score": 0.6095208380361287
+                }
+            ],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 15,
+            "query": "What is the capital of France?",
+            "expected": [],
+            "matched_terms": [],
+            "recall": null,
+            "retrieved_count": 0,
+            "retrieved_memories": [],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 16,
+            "query": "Explain how photosynthesis works.",
+            "expected": [],
+            "matched_terms": [],
+            "recall": null,
+            "retrieved_count": 0,
+            "retrieved_memories": [],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 17,
+            "query": "What is my favourite programming language?",
+            "expected": [],
+            "matched_terms": [],
+            "recall": null,
+            "retrieved_count": 0,
+            "retrieved_memories": [],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 18,
+            "query": "What is my favourite vegetable?",
+            "expected": [],
+            "matched_terms": [],
+            "recall": null,
+            "retrieved_count": 0,
+            "retrieved_memories": [],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 19,
+            "query": "Which university do I attend?",
+            "expected": [],
+            "matched_terms": [],
+            "recall": null,
+            "retrieved_count": 0,
+            "retrieved_memories": [],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        },
+        {
+            "test_number": 20,
+            "query": "What is my age?",
+            "expected": [],
+            "matched_terms": [],
+            "recall": null,
+            "retrieved_count": 0,
+            "retrieved_memories": [],
+            "irrelevant_matches": [],
+            "false_positive": false,
+            "success": true
+        }
+    ]
+}

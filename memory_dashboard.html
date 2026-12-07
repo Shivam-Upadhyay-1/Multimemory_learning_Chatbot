@@ -1,0 +1,543 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cognitive Memory Dashboard V2</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b1120;
+    color: #e5e7eb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+header {
+    background: #111b2e;
+    border-bottom: 1px solid #26364f;
+    padding: 28px 5%;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+.container {
+    max-width: 1500px;
+    margin: auto;
+    padding: 25px 5%;
+}
+
+.section-title {
+    margin: 35px 0 18px;
+    font-size: 19px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 17px;
+}
+
+.card, .chart-card, .table-card {
+    background: #151f32;
+    border: 1px solid #26364f;
+    border-radius: 13px;
+    padding: 22px;
+}
+
+.card h3 {
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0 0 14px;
+}
+
+.metric {
+    font-size: 31px;
+    font-weight: 700;
+}
+
+.green {
+    color: #34d399;
+}
+
+.blue {
+    color: #38bdf8;
+}
+
+.muted {
+    color: #94a3b8;
+}
+
+.subtext {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 9px;
+}
+
+.progress {
+    height: 8px;
+    background: #29364a;
+    border-radius: 10px;
+    margin-top: 13px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #38bdf8;
+}
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+}
+
+.chart-card h3 {
+    font-size: 15px;
+    margin-top: 0;
+}
+
+.chart-container {
+    height: 270px;
+    position: relative;
+}
+
+.table-card {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #29364a;
+    font-size: 13px;
+}
+
+th {
+    color: #94a3b8;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+button {
+    background: #1e3a5f;
+    color: white;
+    border: 1px solid #365779;
+    padding: 10px 17px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #28517e;
+}
+
+@media(max-width: 600px) {
+    .container {
+        padding: 20px 4%;
+    }
+
+    .metric {
+        font-size: 26px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Bio-Inspired Cognitive AI</h1>
+    <p>Long-Term Memory and Continual Learning | Dashboard V2</p>
+    <button onclick="location.reload()">Refresh Dashboard</button>
+</header>
+
+<div class="container">
+
+<h2 class="section-title">System Overview</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>Total Memories</h3>
+        <div class="metric">9</div>
+        <div class="subtext">All stored records</div>
+    </div>
+
+    <div class="card">
+        <h3>Active Memories</h3>
+        <div class="metric green">6</div>
+        <div class="subtext">Currently available records</div>
+    </div>
+
+    <div class="card">
+        <h3>Archived Memories</h3>
+        <div class="metric">0</div>
+        <div class="subtext">Archived records</div>
+    </div>
+
+    <div class="card">
+        <h3>Superseded Memories</h3>
+        <div class="metric">3</div>
+        <div class="subtext">Replaced or superseded records</div>
+    </div>
+
+    <div class="card">
+        <h3>Health Score</h3>
+        <div class="metric green">
+            97.78
+        </div>
+        <div class="subtext">Healthy — custom prototype metric</div>
+    </div>
+
+</div>
+
+
+<h2 class="section-title">Memory System Performance</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>Retrieval Index Coverage</h3>
+        <div class="metric blue">100.0%</div>
+        <div class="progress">
+            <div class="progress-bar" style="width:100.0%"></div>
+        </div>
+        <div class="subtext">
+            6 indexed / 6 active
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Evidence Coverage</h3>
+        <div class="metric blue">100.0%</div>
+        <div class="progress">
+            <div class="progress-bar" style="width:100.0%"></div>
+        </div>
+        <div class="subtext">
+            6 active memories with evidence
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Relationship Coverage</h3>
+        <div class="metric blue">66.7%</div>
+        <div class="progress">
+            <div class="progress-bar" style="width:66.67%"></div>
+        </div>
+        <div class="subtext">
+            4 connected active memories
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Stored Relationships</h3>
+        <div class="metric">4</div>
+        <div class="subtext">Relationship records</div>
+    </div>
+
+</div>
+
+
+<h2 class="section-title">Memory Analytics</h2>
+
+<div class="chart-grid">
+
+    <div class="chart-card">
+        <h3>Active Memory Type Distribution</h3>
+        <div class="chart-container">
+            <canvas id="typeChart"></canvas>
+        </div>
+        <p class="subtext">
+            Multi-label counts: one memory can belong to multiple types.
+        </p>
+    </div>
+
+    <div class="chart-card">
+        <h3>Memory Status Distribution</h3>
+        <div class="chart-container">
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+
+<h2 class="section-title">Continual Learning Trends</h2>
+
+<div class="chart-grid">
+
+    <div class="chart-card">
+        <h3>Memory Growth History</h3>
+        <div class="chart-container">
+            <canvas id="growthChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>Health Score History</h3>
+        <div class="chart-container">
+            <canvas id="healthChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+
+<h2 class="section-title">Maintenance and Quality Monitoring</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>Verified Duplicate Groups</h3>
+        <div class="metric">0</div>
+        <div class="subtext">Latest verification report</div>
+    </div>
+
+    <div class="card">
+        <h3>Detected Conflicts</h3>
+        <div class="metric">0</div>
+        <div class="subtext">Latest conflict report</div>
+    </div>
+
+    <div class="card">
+        <h3>Evidence Records</h3>
+        <div class="metric">15</div>
+        <div class="subtext">All stored evidence records</div>
+    </div>
+
+    <div class="card">
+        <h3>Embedding Index</h3>
+        <div class="metric">
+            Available
+        </div>
+        <div class="subtext">SQLite embedding cache</div>
+    </div>
+
+</div>
+
+
+<h2 class="section-title">Active Memory Type Distribution</h2>
+
+<div class="table-card">
+<table>
+<thead>
+<tr>
+    <th>Memory Type</th>
+    <th>Active Memory Count</th>
+</tr>
+</thead>
+<tbody>
+
+        <tr>
+            <td>Episodic</td>
+            <td>1</td>
+        </tr>
+        
+        <tr>
+            <td>Procedural</td>
+            <td>1</td>
+        </tr>
+        
+        <tr>
+            <td>Semantic</td>
+            <td>6</td>
+        </tr>
+        
+</tbody>
+</table>
+</div>
+
+
+<h2 class="section-title">Maintenance Module Status</h2>
+
+<div class="table-card">
+<table>
+<thead>
+<tr>
+    <th>Module</th>
+    <th>Status</th>
+</tr>
+</thead>
+<tbody>
+
+        <tr>
+            <td>duplicate_verification</td>
+            <td>success</td>
+        </tr>
+        
+        <tr>
+            <td>conflict_resolution</td>
+            <td>success</td>
+        </tr>
+        
+        <tr>
+            <td>retention</td>
+            <td>success</td>
+        </tr>
+        
+        <tr>
+            <td>consolidation</td>
+            <td>success</td>
+        </tr>
+        
+        <tr>
+            <td>replay</td>
+            <td>success</td>
+        </tr>
+        
+        <tr>
+            <td>statistics</td>
+            <td>success</td>
+        </tr>
+        
+</tbody>
+</table>
+</div>
+
+<footer>
+    Generated: 28 November 2026, 03:09:45 PM<br>
+    Bio-Inspired Cognitive AI Research Prototype<br>
+    Read-only dashboard — no memory records modified.
+</footer>
+
+</div>
+
+
+<script>
+
+const data = {"typeLabels": ["episodic", "procedural", "semantic"], "typeValues": [1, 1, 6], "statusLabels": ["active", "superseded"], "statusValues": [6, 3], "timestamps": ["2026-11-28 15:09:45"], "totalHistory": [9], "activeHistory": [6], "healthHistory": [97.78]};
+
+Chart.defaults.color = "#94a3b8";
+Chart.defaults.borderColor = "#29364a";
+
+const commonOptions = {
+    responsive: true,
+    maintainAspectRatio: false
+};
+
+new Chart(document.getElementById("typeChart"), {
+    type: "bar",
+    data: {
+        labels: data.typeLabels,
+        datasets: [{
+            label: "Active memories",
+            data: data.typeValues,
+            backgroundColor: "#38bdf8",
+            borderRadius: 6
+        }]
+    },
+    options: {
+        ...commonOptions,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { precision: 0 }
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById("statusChart"), {
+    type: "bar",
+    data: {
+        labels: data.statusLabels,
+        datasets: [{
+            label: "Memory records",
+            data: data.statusValues,
+            backgroundColor: "#a78bfa",
+            borderRadius: 6
+        }]
+    },
+    options: {
+        ...commonOptions,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { precision: 0 }
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById("growthChart"), {
+    type: "line",
+    data: {
+        labels: data.timestamps,
+        datasets: [
+            {
+                label: "Total memories",
+                data: data.totalHistory,
+                borderColor: "#38bdf8",
+                tension: 0.3
+            },
+            {
+                label: "Active memories",
+                data: data.activeHistory,
+                borderColor: "#34d399",
+                tension: 0.3
+            }
+        ]
+    },
+    options: commonOptions
+});
+
+new Chart(document.getElementById("healthChart"), {
+    type: "line",
+    data: {
+        labels: data.timestamps,
+        datasets: [{
+            label: "Health score",
+            data: data.healthHistory,
+            borderColor: "#a78bfa",
+            backgroundColor: "rgba(167,139,250,0.12)",
+            fill: true,
+            tension: 0.3,
+            spanGaps: true
+        }]
+    },
+    options: {
+        ...commonOptions,
+        scales: {
+            y: {
+                min: 0,
+                max: 100
+            }
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>

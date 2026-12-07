@@ -1,0 +1,24 @@
+{
+    "analyzed_memories": 6,
+    "detected_conflicts": [
+        {
+            "memory_id_a": "4b383ba7-7bab-4566-80de-fc79183624d2",
+            "memory_id_b": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+            "category": "compatible",
+            "older_memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+            "newer_memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+            "reason": "The memories describe related but distinct claims. Learning an activity does not establish that an existing habit or interest has changed. Both memories are preserved."
+        }
+    ],
+    "applied_resolutions": [],
+    "skipped_resolutions": [
+        {
+            "memory_id_a": "4b383ba7-7bab-4566-80de-fc79183624d2",
+            "memory_id_b": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+            "category": "compatible",
+            "older_memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+            "newer_memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+            "reason": "The memories describe related but distinct claims. Learning an activity does not establish that an existing habit or interest has changed. Both memories are preserved."
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+# HOW TO WRITE A TEST CASE  (files starting with "_" are not run)
+#
+# Each file is a list of scenarios. Every scenario runs on a FRESH, EMPTY memory store with the real
+# LLM, so scenarios never affect each other or your real chat memory (data/rag_memory.db).
+#
+# - id: my_test_id                 # unique, used with --only
+#   category: fact_update          # used with --category and for the summary table
+#   description: what this proves
+#   steps:
+#     - say: "My favourite colour is teal."     # a user turn; the bot replies and memory is written
+#     - new_session: true          # drop working memory (short-term chat history), like a new day
+#     - ask: "What is my favourite colour?"     # a user turn whose answer is checked
+#       expect:                    # all checks are optional; a step passes when every check passes
+#         answer_contains: [teal]              # every string must appear (case-insensitive)
+#         answer_contains_any: [lavender, purple]   # at least one must appear
+#         answer_contains_any_2: [...] # more "any" groups: any key starting with answer_contains_any
+#         answer_not_contains: [blue]          # none may appear
+#         abstains: true           # true: must say it has no record; false: must NOT say that
+#         claims_saved: false      # true/false: does the answer claim something was saved/remembered
+#         intent: fact_lookup      # query-understanding intent the system chose
+#         context_contains: [teal] # strings that must be in the MEMORY CONTEXT the model saw
+#         context_not_contains: [] # strings that must NOT be in it
+#         not_found: true          # the context has (true) / has no (false) NOT FOUND section
+#         receipt_state: stored+indexed   # a save receipt item has this state (explicit "remember" turns)
+#         judge: "The answer says the favourite colour is teal."   # LLM judge (reported separately)
+#     - store:                     # checks on what is actually in the database
+#         - {type: episodic, status: active, count: 2}
+#         - {fact_key: favorite_color, value: lavender, status: active}
+#         - {fact_key: learning_language, modality: considering}
+#         - {fact_key_like: language, modality: considering}   # key contains this word (the LLM picks key names)
+#
+# `say` steps may also have an `expect:` block (e.g. to check a save receipt or a false save claim).

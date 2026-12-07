@@ -1,0 +1,77 @@
+{
+    "execution_time": "2026-11-28T14:36:51.902005",
+    "database_integrity": {
+        "integrity_check": "passed",
+        "foreign_key_violations": 0,
+        "integrity_details": [
+            "ok"
+        ]
+    },
+    "memory_statistics": {
+        "total_memories": 9,
+        "active_memories": 6,
+        "archived_memories": 0,
+        "active_type_distribution": {
+            "semantic": 6,
+            "procedural": 1,
+            "episodic": 1
+        }
+    },
+    "evidence": {
+        "total_evidence_records": 15,
+        "memories_with_evidence": 9,
+        "evidence_coverage_percent": 100.0
+    },
+    "relationships": {
+        "relationship_records": 4,
+        "connected_memories": 7,
+        "relationship_coverage_percent": 77.78
+    },
+    "retrieval": {
+        "index_available": true,
+        "indexed_memories": 6,
+        "active_memories": 6,
+        "index_coverage_percent": 100.0,
+        "status": "Available"
+    },
+    "maintenance": {
+        "report_available": true,
+        "successful_modules": 6,
+        "failed_modules": 0,
+        "total_modules": 6,
+        "execution_time": "2026-11-28T14:26:53.551998"
+    },
+    "duplicates": {
+        "report_available": true,
+        "analyzed_memories": 6,
+        "possible_pairs": 15,
+        "verified_duplicates": 0
+    },
+    "conflicts": {
+        "report_available": true,
+        "analyzed_memories": 6,
+        "detected_conflicts": 1,
+        "applied_resolutions": 0
+    },
+    "health_assessment": {
+        "score": 97.78,
+        "status": "Healthy",
+        "components": {
+            "database_integrity": 100,
+            "evidence_coverage": 100.0,
+            "relationship_coverage": 77.78,
+            "retrieval_index_coverage": 100.0,
+            "maintenance_execution": 100.0
+        },
+        "weights": {
+            "database_integrity": 25,
+            "evidence_coverage": 20,
+            "relationship_coverage": 10,
+            "retrieval_index_coverage": 25,
+            "maintenance_execution": 20
+        }
+    },
+    "warnings": [
+        "Detected memory conflicts require review."
+    ]
+}

@@ -1,0 +1,85 @@
+{
+  "evaluation": "system_integration",
+  "total_tests": 15,
+  "passed": 15,
+  "failed": 0,
+  "pass_percentage": 100.0,
+  "results": [
+    {
+      "test": "Temporary database initialization",
+      "passed": true,
+      "details": "Temporary database and components initialized"
+    },
+    {
+      "test": "Multi-type memory creation",
+      "passed": true,
+      "details": "Created 5 test memories"
+    },
+    {
+      "test": "Cognitive runtime initialization",
+      "passed": true,
+      "details": "Runtime initialized with isolated dependencies"
+    },
+    {
+      "test": "Cross-session runtime message processing",
+      "passed": true,
+      "details": "Session 1 stored information; Session 2 retrieved 2 memories; Rust=True; Ownership=True; Borrowing=True"
+    },
+    {
+      "test": "Semantic memory retrieval",
+      "passed": true,
+      "details": "Retrieved 2 candidates"
+    },
+    {
+      "test": "Feedback and memory correction",
+      "passed": true,
+      "details": "Correction persisted in SQLite"
+    },
+    {
+      "test": "Evidence tracking",
+      "passed": true,
+      "details": "Evidence created; event records: 2"
+    },
+    {
+      "test": "Memory relationship tracking",
+      "passed": true,
+      "details": "Relationship result: 9ca6bd11-ab87-44e7-8098-b3aad2c88115"
+    },
+    {
+      "test": "Duplicate verification",
+      "passed": true,
+      "details": "Duplicate verification module loaded (9 public symbols)"
+    },
+    {
+      "test": "Conflict resolution preview",
+      "passed": true,
+      "details": "Conflict analysis module loaded; no database changes made"
+    },
+    {
+      "test": "Memory consolidation preview",
+      "passed": true,
+      "details": "Consolidation completed in preview mode"
+    },
+    {
+      "test": "Memory replay preview",
+      "passed": true,
+      "details": "Replay completed in preview mode"
+    },
+    {
+      "test": "Memory retention preview",
+      "passed": true,
+      "details": "Retention evaluation completed in preview mode"
+    },
+    {
+      "test": "Database persistence",
+      "passed": true,
+      "details": "Memory survived database close and reopen"
+    },
+    {
+      "test": "Database integrity",
+      "passed": true,
+      "details": "Integrity: ok; foreign key errors: 0"
+    }
+  ],
+  "original_database_used": false
+}

@@ -1,0 +1,57 @@
+{
+    "results": [
+        {
+            "query": "What am I learning?",
+            "retrieved_count": 2,
+            "expected_found": 1,
+            "expected_total": 1,
+            "keyword_recall": 1.0,
+            "irrelevant_keyword_matches": 1,
+            "retrieved_memories": [
+                "The user is learning Python.",
+                "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony."
+            ]
+        },
+        {
+            "query": "What project am I building?",
+            "retrieved_count": 1,
+            "expected_found": 2,
+            "expected_total": 2,
+            "keyword_recall": 1.0,
+            "irrelevant_keyword_matches": 0,
+            "retrieved_memories": [
+                "User is working on an AI memory research project."
+            ]
+        },
+        {
+            "query": "What do I know about gardening?",
+            "retrieved_count": 2,
+            "expected_found": 2,
+            "expected_total": 2,
+            "keyword_recall": 1.0,
+            "irrelevant_keyword_matches": 0,
+            "retrieved_memories": [
+                "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony.",
+                "The user usually grows vegetables in small pots on their balcony."
+            ]
+        },
+        {
+            "query": "What do I grow in small pots?",
+            "retrieved_count": 2,
+            "expected_found": 3,
+            "expected_total": 3,
+            "keyword_recall": 1.0,
+            "irrelevant_keyword_matches": 0,
+            "retrieved_memories": [
+                "The user usually grows vegetables in small pots on their balcony.",
+                "The user is currently learning gardening, specifically growing vegetables in small pots on their balcony."
+            ]
+        }
+    ],
+    "metrics": {
+        "total_test_cases": 4,
+        "mean_keyword_recall": 1.0,
+        "average_irrelevant_matches": 0.25,
+        "successful_queries": 4
+    }
+}

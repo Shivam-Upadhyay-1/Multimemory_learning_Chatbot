@@ -1,0 +1,224 @@
+# Tasks and plans
+
+Status as of 2026-12-06. Read `AGENTS.md` first. Follows the user's 6-stage roadmap:
+1 Architecture & experimental design → 2 Core cognitive engine → 3 Learning & consolidation →
+4 Scientific evaluation → 5 Chatbot & research dashboard → 6 Final validation & paper.
+
+Legend: ✅ done · ⚠️ partial · ⬜ not started
+
+---
+
+## Done so far (work log)
+
+### Typed memory RAG (PDF Phases 0–3) — becomes Baseline B / the base of System C
+- ✅ Legacy DBs backed up read-only to `backups/`; legacy schema dumped to `docs/legacy_schema.sql`.
+- ✅ SQLite schema `memory/migrations/001_init.sql`: memories, episodic/semantic/procedural details, cues,
+  memory_links, memory_evidence, fact_key_registry, FTS5, outbox, write_receipts, retrieval_log, feedback,
+  embed_cache, attention_models, eval_runs.
+- ✅ Write path W1–W11 (`memory/write/`): LLM structured extraction (Pydantic JSON schema) → rule cross-check
+  (commands: remember / instruction / forget / correction; secrets) → normalisation (relative time → ISO, fact_key
+  canonicalisation) → neighbours → conflict policy (episodic never merged; semantic reinforce / supersede with
+  history; "considering" never supersedes a decision; procedural supersede only when explicit) → commit → outbox
+  indexing with read-back → save receipt.
+- ✅ Read path R1–R11 (`memory/read/`, `memory/attention/heuristic.py`): tier-1 regex intent + tier-2 LLM plan,
+  intent router with per-type budgets, typed retrievers (dense content + cue vectors, FTS5, RRF), heuristic attention
+  (relevance, type prior, recency, salience, confidence, MMR, set coverage for "both/all"), abstention with NOT FOUND,
+  composer with typed sections and `[S:12]` citation tags, retrieval trace, mark-used.
+- ✅ Groq LLM client with json_schema mode, retries, validation feedback (`memory/llm.py`).
+- ✅ Web UI wired to the new backend (`chat_app.py`, `memory/web_adapter.py`): attention scores, cited flags, save
+  receipt, feedback buttons (confirm / irrelevant / forget / correct). CLI `rag_chat.py`.
+- ✅ 41 pytest tests pass.
+- ✅ Eval harness (`eval/`): YAML scenarios, deterministic checks + LLM judge, HTML/JSON reports.
+  Last run: **9/13 pass** (`eval/reports/20261206_022005.html`).
+
+### Open bugs in the base (small, fix opportunistically)
+- ✅ (fixed, accuracy pass) t1_followup — follow-up answer misses "kyoto/sister" (working memory is just last 6 turns).
+- ✅ (fixed) t2_reference_code — save-claim check not detected (probably checker regex).
+- ✅ (fixed: query decomposition) t7_multiple_facts — "Pune" missing when recalling three facts.
+- ✅ (fixed: question cues) r1_paraphrase — "How did my talk go?" → tier-1 tags it fact_lookup with key hint "talk" → spurious NOT FOUND
+  despite a stored event. Root cause: brittle regex intent classifier.
+
+---
+
+## Accuracy pass (2026-12-06) — see docs/decisions.md X1–X5
+- ✅ Question-shaped cues for every memory (up to 5; extractor v2.4, templates, consolidation cues, backfill).
+- ✅ Fast weights: delta rule + noise-floor-calibrated confidence (paraphrase transfer, recall@1 1.0).
+- ✅ Query decomposition for multi-part questions; subject-mismatch penalty lifted for subject-less parts.
+- ✅ Classifier teacher data (216 LLM-labelled examples) + stricter question damping.
+- ✅ Eval checker abstention fix. Answer-level eval before this pass: 11/13 (t7, f1 failing).
+- ✅ Subject-clash exclusion (favourite movie ≠ favourite colour), explicit save/forget confirmations, forget purges
+  transcript + working memory + logs (privacy bug found by f1), fail-fast on daily LLM quota, retry stray tool calls.
+- Result: all 13 scenarios pass — t1, t3, t5, t6 on gpt-oss-120b; t2, t4, t7, t8, t9, p1, f1, r1, w1 on gpt-oss-20b
+  after the 120b daily quota (200k tokens) ran out. A single clean full run on 120b is still to do after the reset.
+  148 unit/integration tests pass. Reports: eval/reports/20261206_144223.html, 20261206_144743.html.
+
+## Stage 1 — Architecture & experimental design
+- ✅ Concept docs collected (`MINIPROJECT _CONTEXT.txt`, PDF); decisions recorded in `AGENTS.md` §3.
+- ✅ Module → hypothesis → metric → baseline → how to run: `docs/experiments.md`.
+- ✅ Synthetic dataset (`eval/scenarios/synthetic.yaml`, 12 scenarios): preferences, facts, corrections, changing info, repeated info, irrelevant info,
+  long conversations, contradictions, temporal events, topic switches/returns, problem-solving style examples.
+
+| Component | Hypothesis | Metric | Baseline |
+|---|---|---|---|
+| Working memory branches/containers | better recall when returning to old topics in long chats | branch association & reactivation accuracy, info loss, tokens | sliding window; summary-only |
+| Memory gate | fewer useless memories without losing important ones | false-memory rate, precision/recall of stored items | store-everything; rules-only |
+| Retention / decay | smaller store, same recall | memory footprint, recall after N sessions, forgetting rate | no decay |
+| Consolidation & replay | episodes → correct facts, fewer contradictions | consolidation accuracy, contradiction rate, unsupported-generalisation rate | no consolidation |
+| Fast weights | faster adaptation without interference | adaptation speed, interference on old tasks | fast weights off |
+| Retrieval learning | better ranking | nDCG / precision@k | fixed-weight heuristic (Stage A) |
+| Full system C | better than A and B | LongMemEval-style recall, consistency, latency, cost | A: plain LLM, B: conventional RAG |
+
+## Stage 2 — Core cognitive engine (fill the gaps)
+- ✅ **Working memory (Module 01)** — `memory/working/` (engine.py, text.py), migration `003_working_memory.sql`,
+  `working:` block in settings, wired into `RagRuntime.process_message`. Session memory stays the raw `turns` table.
+  Per user message: continue the active branch (similarity or short follow-up) → else hybrid-search older branches
+  (semantic incl. checkpoint vectors, keyword, entity, temporal, container relevance) and reactivate the best (an
+  explicit "let's continue…" lowers the bar) → else new branch placed in related / least-filled / new container.
+  Many-to-many turn↔branch association. Containers freeze at token capacity and get a summary. Checkpoints:
+  segment (older part of a long active branch), branch (on park), container (on freeze); each keeps original turn
+  ids; LLM summary with extractive fallback; LLM also fills title / current task / goals / decisions. Context sent to
+  the LLM = active-branch recent turns + session tail + WORKING MEMORY block (thread, task, goals, earlier-thread
+  checkpoints, recall from top-3 containers: summary first, original messages when the summary match is weak,
+  explicit "not found" note). Maintenance runs on the background writer after each reply. Events: wm_branch_created /
+  parked / reactivated, wm_container_created / frozen, wm_checkpoint_created. 17 tests in `tests/test_working_memory.py`.
+  **LLM tie-break** (`TopicRoute`): when the rules would leave the current thread without strong evidence (a new
+  branch, or a resume less than `tiebreak_margin` above the bar), one small LLM call decides continue / resume <id> /
+  new; unknown ids are rejected; failures keep the rule decision; logged as `wm_route_tiebreak`. Rule-only routing
+  scored 14/16 on the calibration conversation with MiniLM; with the Groq tie-break 16/16 (rule-only missed follow-ups with no shared words, e.g.
+  "validation accuracy stuck at 60%" after "training on CIFAR-10"). Switch off with `working.llm_tiebreak: false`.
+  Not done yet: session-level checkpoints, UI view of branches (Stage 5), threshold calibration on more data.
+- ✅ **Memory gate** — `memory/write/memory_gate.py`, migration `004_memory_gate.sql`, `gate:` block in settings,
+  runs in `Writer.write_turn` after the conflict policy. Decisions: store (event → "stored as an episode") / update
+  (reinforce, supersede, conflict) / consolidate (stored + `consolidation_candidate=1`: tentative facts, events
+  repeated ≥ 2 times) / working (kept as a note on the active thread, shown in the WORKING MEMORY block, not saved
+  long-term) / discard. Each has a confidence and an explanation. Factors: importance, relevance (to the active
+  thread), novelty (vs same-type memories), repetition (similar earlier user messages), confidence, temporal
+  (durable/temporary), usefulness. Rule order: replay/secret → explicit → updates → temporary → score (store ≥ 0.45,
+  discard < 0.25) → consolidation candidates. Temporary info goes to working memory unless importance ≥ 0.7 (then
+  stored with 1-day stability). Every verdict logged as `gate_decision` with its factor vector (training data for
+  the learned gate; `learned_model` hook in place). Receipt items carry the verdict (`working-only` state added).
+  10 tests in `tests/test_memory_gate.py`. Not yet: thresholds calibrated on real conversations.
+- ✅ **Multi-label classification** — `memory/classify/` (classifier.py, seed.py), `classifier:` settings. Rules
+  (interpretable cues) + a small PyTorch MLP over sentence embeddings (sigmoid per label), blended (rule weight 0.4
+  when a rule fires). Output: labels + confidence per label. Used as: hints in the extraction prompt, a cross-check
+  (record type the classifier gives < 0.15 → confidence ×0.8 + review note), optional prefilter that skips the
+  extraction call for messages with nothing memorable (`prefilter: false` until evaluated). Learns continuously:
+  every extraction adds a silver example (`classifier_examples`), retrain every 50; `classified` events log
+  predicted vs extracted labels (classification-accuracy metric). Model saved per embedder under `data/models/`.
+  Held-out check (24 unseen sentences, MiniLM): rules-only 15/24, model-only 16/24, hybrid 17/24 → 20/24 after the
+  strong-rule fix (a rule ≥ `strong_rule` 0.6 sets its label; the model can add labels but not veto it); per-label
+  68/72; all 8 non-memorable questions correct. Remaining misses are extra/missing *semantic* labels.
+- ✅ **Procedural kind 2 — user problem-solving style** — migration `005_skills_classifier.sql`
+  (`procedural_details.kind` instruction|skill, skill_name, evidence_type stated|demonstrated, evidence_count,
+  proficiency_estimate, last_practiced). Extractor prompt v2.2 knows both kinds and multi-label records. Policy:
+  same approach again → reinforce (+evidence, demonstrated upgrades last_practiced); a different approach for the
+  same kind of task → kept alongside (related), never a conflict; skills and instructions never supersede each
+  other. Gate: demonstrated once → consolidate ("needs more evidence"). Context: own section "USER'S
+  PROBLEM-SOLVING STYLE" + answer-prompt rule 7 (shape the answer the way the user works). 11 tests in
+  `tests/test_classifier_skills.py`. Not yet: proficiency_estimate is never computed (needs consolidation).
+- ✅ **Semantic as subject–predicate–object** — `semantic_details.subject` (default 'user'; extractor v2.3 fills it
+  for facts about other things) + SQL view `semantic_triples` (subject, predicate=fact_key, object=value,
+  validity_start/end, evidence_count = 1 + reinforcements).
+- ✅ **Typed relationships + graph** — `memory/graph/` (types.py, engine.py), migration `006_relationships.sql`,
+  `graph:` settings. `memory_relationships` stores each edge once with type, strength and an evidence list; seeing it
+  again adds evidence and strengthens it. Types: EXPERIENCE_SUPPORTS_FACT, EXPERIENCE_DEMONSTRATES_SKILL,
+  SKILL_USED_IN_EXPERIENCE, FACT_RELATES_TO_FACT, MEMORY_UPDATES_MEMORY, RELATED_EXPERIENCE, CONTRADICTS,
+  SHARES_ENTITY (+ generic DERIVED_FROM / RELATED), each validated against source/target memory types. Every
+  write-path link (`memory_links`, kept as audit trail) is mirrored typed; old links backfilled by the migration.
+  `memory_entities` indexes named things per memory (backfilled at start-up); SHARES_ENTITY edges skip entities
+  used by > 25 memories. Retrieval: entity boost (+0.10) and entity-only hits; evidence edges followed from strong
+  hits (a fact pulls in its supporting experience, a skill its demonstrations), also lifting weakly found
+  candidates; trace in `retrieval_log.router.graph`. Engine: create / update / validate_relationship,
+  find_related_memories (BFS), to_networkx(include_entities), summary. 13 tests in `tests/test_relationships.py`.
+  Not yet: graph shown in a UI (Stage 5); relationship strengths are not learned.
+- ✅ **Retention, decay, reinforcement (B7)** — `memory/lifecycle/retention.py`, migration `002_events_retention.sql`,
+  `retention:` block in settings. strength = exp(-Δt / S); S grows ×1.5 per reinforcement and ×1.15 per retrieval;
+  rule score = weighted strength / importance / usefulness / repetition / confidence; archive below 0.25 (restorable,
+  evidence kept). Safeguards: pinned (explicit) never decays away, importance ≥ 0.7 protected, nothing < 1 day old
+  archived, old-but-useful kept. Extractor now outputs importance + durability; rule `looks_temporary` backs it up
+  (temporary info: stability 1 day). `predict_memory_utility` hook is the slot for learned retention (Stage 3).
+  Run: `MemoryService.run_retention(dry_run=False)`; `retention.restore(id)`. 12 tests in `tests/test_retention.py`.
+  Not yet scheduled automatically — the sleep worker (Stage 3) will call it; no UI yet.
+- ✅ **memory_events log (B8)** — created / superseded / reinforced / retrieved (with trace id) / decayed / archived /
+  restored / feedback / forgotten / retention_pass. `store.events()` / `MemoryService.events()`.
+  Still to log as they get built: gate decisions, consolidation, fast-weight updates, branch switches.
+- ✅ (resolved by question cues + decomposition; regex kept with tier-2 LLM fallback) Replace brittle regex intent where it hurts (r1) — e.g. embedding-based intent classifier with rules as fallback.
+
+## Stage 3 — Learning & consolidation
+- ✅ **Fast-weight module** — `memory/learning/fast_weights.py`, migration `007_fast_weights.sql`
+  (`fast_learning_states`), `fast_weights:` settings. W ∈ R^{d×d} (query embedding → embedding of the memory that
+  helped) + type router R ∈ R^{3×d}; Hebbian update W ← λW + η·s·(v kᵀ) on every memory cited in an answer
+  (`RagRuntime` → `MemoryService.learn_from_use`) and on feedback (up = +, wrong/irrelevant = − reversal, ×1.5);
+  norm clipped, per-update decay, sleep decay ×0.7 (learner hook), reset, persisted to `data/models/fast_weights.pt`,
+  snapshots in `fast_learning_states`, `fast_weight_update` events. Read: association = cos(Wq, m)·confidence.
+  Steers: retrieval relevance (+0.5·(assoc − 0.1)), routing budgets (×(1 + 0.3·affinity), renormalised), gate
+  novelty (×(1 − 0.5·familiarity), logged as factor). Interference = recall@1 on recent associations.
+  Ablation: `fast_weights.enabled: false`. 12 tests in `tests/test_fast_weights.py` (incl. on vs off).
+  MiniLM check: "how is my project going?" finds nothing before; after 2 cited uses it retrieves the research fact
+  (ablation: still nothing); unrelated queries unchanged; recall@1 = 1.0 over 6 associations. Limit: no transfer to a
+  paraphrase ("how's my thesis work coming along?") — fast weights are query-specific until a slow learner
+  generalises them. Also seen: "where do I live?" misses "lives in Pune" with or without fast weights (MiniLM).
+- ✅ **Sleep / consolidation cycle** — `memory/lifecycle/consolidation.py`, `consolidation:` settings,
+  `MemoryService.sleep()` / `sleep_due()`, idle scheduler thread (idle ≥ 10 min, ≥ 6 h since last sleep, ≥ 3 new
+  memories), `/sleep` in `rag_chat.py`, `scripts/sleep.py [--check]`. Steps: replay selection (importance, novelty vs
+  semantic knowledge, recency, unresolved contradictions, under-represented, consolidation candidates; budget 60) →
+  duplicate facts under different keys archived (restorable; experiences never merged) → conflicts reported →
+  important / used replayed memories strengthened (stability ×1.2, `replayed` events) → similar experiences
+  clustered → LLM proposes a fact or skill per cluster → rules validate (≥ 3 experiences, ≥ 2 independent contexts,
+  confidence ≥ 0.6, value grounded in the evidence, never overwrites a stated fact: reinforces it if equal, flags a
+  CONTRADICTS + review if different) → apply (new inferred memory with `validated_inference` evidence and
+  EXPERIENCE_SUPPORTS_FACT / _DEMONSTRATES_SKILL edges; episodes kept, marked consolidated) → skill evidence →
+  proficiency_estimate → retention / decay pass → learners. Events: sleep_started, replayed, consolidated,
+  consolidation_rejected, sleep_cycle. 12 tests in `tests/test_sleep.py`.
+- ⚠️ **Replay trains the learning models:** `consolidation.learners` — the classifier retrains on new examples and the
+  fast trace fades after consolidation. Distilling fast weights into a slow learned scorer comes with retrieval
+  learning (next).
+- ✅ **Retrieval learning** — `memory/learning/ranker.py`, `ranker:` settings, `scripts/train_ranker.py`, sleep
+  learner. Every retrieval logs a feature vector per candidate (relevance, dense, lexical, salience, confidence,
+  recency, type, key match, which signals found it). Labels from outcomes: cited / thumbs-up 1, wrong / irrelevant 0
+  (strong), shown-not-cited 0.3, not shown 0 (weak). Small MLP → Δ ∈ [−1, 1]; relevance += α·Δ before selection.
+  α chosen on the newest 20 % of traces by selection F1; switched on only if it beats α = 0 (the rules) by ≥ 0.02
+  with ≥ 30 answered traces; versions in `attention_models`. 5 tests in `tests/test_ranker.py`. Needs real usage data
+  to switch on — until then retrieval is exactly the rule baseline.
+- ✅ **Representation learning** (`memory/learning/representation.py`): low-rank query adapter
+  q' = normalize(q + U Vᵀ q) over the frozen MiniLM (≈25k parameters, U = 0 → exactly the base). Trained with
+  InfoNCE over the whole memory bank on (question → memory) pairs from stored cues, cited answers (thumbs-up
+  weighted, wrong/irrelevant excluded) and the fast-weight probe — the sleep learner runs *before* fast-weight decay,
+  so fast associations are distilled into slow weights. Memories are split by id; switched on only if held-out MRR
+  improves ≥ 0.02 without losing recall@1 (β chosen there). Re-scores candidates (±0.15 cap). Script:
+  `scripts/train_representation.py [--dry-run]`. 8 tests. The real store is empty today, so it is off until real
+  chats build up memories.
+- ✅ Groq daily limit: clear error in the chat; a fresh key put in `.env` is picked up on the next message (no restart).
+- ✅ **Retention learning** (`memory/learning/retention_model.py`): P(memory is cited / thumbs-up / repeated within
+  7 days), learned from history replayed out of `memory_events` + `retrieval_log` on a daily grid (features as of
+  each moment: rule score + parts, age, time since use, retrieved / cited / reinforced counts, feedback, type…).
+  L2 logistic regression (numpy, 18 weights). Enters as a residual: score' = rule + γ·(p − base rate). Temporal
+  hold-out (latest 30 % of snapshots): switched on only if AUC beats the rule score by ≥ 0.02, the gain is
+  significant (bootstrap over memories, 95 % lower bound > 0) and false forgetting (needed later but archived)
+  is not higher. Pinned / explicit / important / too-recent safeguards still override it. Trained in sleep.
+  7 tests. The same significance check was added to the representation learner.
+- ✅ Feedback loop: 👍 reinforces (retention) + fast weights; 👎/✎ suppress + correct via the write path; all learners read feedback. confirm / irrelevant / wrong feedback in the UI → all learners (fast weights, ranker,
+  representation, retention already read it from the store).
+
+## Stage 4 — Scientific evaluation
+- ✅ Baselines A (plain LLM) and B (conventional RAG): `eval/baselines.py`, `run_eval.py --system A|B`.
+- ✅ Ablations: `run_eval.py --ablate fast_weights,working,graph,classifier,tier2,learned_ranker,representation,episodic,semantic,procedural`.
+- ✅ Metrics (`eval/metrics.py`), comparison (`eval/compare.py`), plots + run log (`eval/plots.py` → comparison.html, runs.jsonl; MLflow replaced by a JSONL log — no extra dependency). ⬜ LongMemEval subset (needs a dataset download — ask first).
+
+## Stage 5 — Chatbot & research dashboard
+- ✅ Backend API (FastAPI, `webapp/server.py`, 3 tests): /chat, /memory, /memory/search, /memory/correct, /memory/delete, /research/events,
+  /research/metrics, /research/experiments.
+- ✅ Polished frontend (`webapp/static/index.html`; manual test guide `TESTING.md`): User Mode (chat, inspect / correct / delete memories) and Research Mode (real recorded
+  events: gate decisions, retrievals, fast-weight updates, decay, consolidation, contradictions, latency, cost).
+  Both modes on the same engine. Current `chat_app.py` UI is the interim.
+
+## Stage 6 — Final validation & paper
+- ⚠️ Plots ✅ (`eval/plots.py`). ⬜ Final eval numbers (B, clean C on 120b, ablations — need LLM quota), limitations, write-up.
+
+---
+
+## Suggested next step
+All stages up to 5 are built. Remaining (needs Groq quota, run when the user asks): baseline B, a clean full run on
+gpt-oss-120b over core + synthetic (25 scenarios), ablations `fast_weights` and `working`, then `eval/compare.py` +
+`eval/plots.py` and the Stage 6 write-up. The user is doing the final manual test with `TESTING.md`.
+Tests: `python -m pytest -q` (pytest.ini limits it to `tests/`).

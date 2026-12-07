@@ -1,0 +1,961 @@
+{
+ "meta": {
+  "ts": "2026-12-06T17:49:23",
+  "model": "openai/gpt-oss-120b",
+  "provider": "groq",
+  "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "runs": 1,
+  "judge": false,
+  "system": "B_plain_rag",
+  "thresholds": {
+   "semantic": 0.38,
+   "episodic": 0.3,
+   "procedural": 0.45,
+   "enumeration": 0.18
+  },
+  "args": {
+   "only": null,
+   "category": null,
+   "file": null,
+   "runs": 1,
+   "no_judge": true,
+   "no_open": true,
+   "system": "B",
+   "ablate": ""
+  }
+ },
+ "results": [
+  {
+   "answer_checks": 1,
+   "answer_failed": 0,
+   "answer_passed": true,
+   "id": "t1_followup",
+   "category": "short_term_continuity",
+   "description": "Test 1 \u2014 working memory carries a follow-up within the session.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 3.9,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 1,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "I'm planning a trip to Kyoto in April with my sister.",
+     "answer": "That sounds wonderful!\u202fKyoto in April is famous for its cherry\u2011blossom scenery, mild weather, and a mix of historic sites and vibrant street life. Here are a few ideas to get you started\u2014feel free to let me know which ones spark your interest, and I can dive deeper or help you fine\u2011tune a schedule.\n\n---\n\n## 1. Must\u2011See Highlights (2\u20113\u202fdays)\n\n| Morning | Afternoon | Evening |\n|--------|-----------|---------|\n| **Fushimi Inari Taisha** \u2013 early to beat the crowds; hike the torii\u2011gate trail (you can turn back whenever you like). | **Kiyomizu\u2011dera** \u2013 enjoy the wooden stage and the city view; stroll through the historic Higashiyama streets (Sannenzaka & Ninenzaka). | **Gion** \u2013 wander the lantern\u2011lit streets, maybe spot a geisha, and dine at a traditional kaiseki or yakitori spot. |\n| **Arashiyama Bamboo Grove** \u2013 best early or late afternoon for softer light. | **Tenry\u016b\u2011ji Temple & its garden** \u2013 a UNESCO site with a beautiful pond framed by mountains. | **Ponto\u2011cho** \u2013 riverside alley with many izakayas; try local sake. |\n| **Nijo Castle** \u2013 quick walk through the \u201cnightingale\u201d floors. | **Philosopher\u2019s Path** \u2013 cherry\u2011blossom\u2011lined walk (especially beautiful mid\u2011April). | **Kawaramachi/Shijo** \u2013 shopping, street food, and a nightcap at a rooftop bar. |\n\n---\n\n## 2. Cherry\u2011Blossom (Sakura) Hotspots in April\n\n| Spot | Typical Bloom Window (2024) | Tips |\n|------|----------------------------|------|\n| **Maruyama Park** (near Yasaka Shrine) | Early\u2011mid April | Night illumination (\u22487\u202fpm\u201310\u202fpm) \u2013 bring a blanket for picnicking. |\n| **Philosopher\u2019s Path** | Mid April | Combine with a visit to Ginkaku\u2011ji (Silver Pavilion). |\n| **Heian Shrine\u2019s Garden** | Mid\u2011late April | Less crowded than Maruyama; great for photos. |\n| **Kamo River (Kawaramachi side)** | Late April | Walk or rent a bike; cherry trees line the promenade. |\n| **Nijo Castle\u2019s outer garden** | Late April | Offers a mix of historic architecture and blossoms. |\n\n*Pro tip:* Check the **Japan Meteorological Agency\u2019s cherry\u2011blossom forecast** a week before you travel; the dates can shift a few days each year.\n\n---\n\n## 3. Sample 4\u2011Day Itinerary\n\n**Day\u202f1 \u2013 Arrival & Central Kyoto**  \n- Arrive (Kansai Intl. \u2192 JR Nara Line or Haruka Express).  \n- Drop bags at hotel/ryokan in central area (Gion, Kawaramachi, or near Kyoto Station).  \n- Afternoon: Visit **Nijo Castle** \u2192 stroll **Nishiki Market** for snack tasting.  \n- Evening: Dinner in **Ponto\u2011cho**; optional night walk in Gion.\n\n**Day\u202f2 \u2013 Eastern Kyoto & Cherry Blossoms**  \n- Early: **Kiyomizu\u2011dera** \u2192 explore Higashiyama.  \n- Lunch: Try yudofu (tofu hot pot) at a temple\u2011style restaurant.  \n- Afternoon: Walk the **Philosopher\u2019s Path** (stop at **Ginkaku\u2011ji**).  \n- Sunset: **Maruyama Park** for sakura illumination.\n\n**Day\u202f3 \u2013 Arashiyama & Western Kyoto**  \n- Morning: **Arashiyama Bamboo Grove** \u2192 **Tenry\u016b\u2011ji** garden.  \n- Optional: Boat ride on the Hozu River or visit **Okochi\u2011Sans\u014d** garden.  \n- Lunch: River\u2011side tempura or soba.  \n- Afternoon: **Kinkaku\u2011ji** (Golden Pavilion) or **Ryoan\u2011ji** rock garden.  \n- Evening: Return to central Kyoto; relax at an onsen\u2011style public bath (e.g., **Funaoka Onsen**).\n\n**Day\u202f4 \u2013 Cultural Immersion & Departure**  \n- Morning: **Fushimi Inari** (early to avoid crowds).  \n- Brunch: Try inari sushi or local udon near the shrine.  \n- If time permits: **To-ji** flea market (held on the 21st of each month) or a tea",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 3.19,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Which city did I just mention, and who is coming with me?",
+     "answer": "You mentioned **Kyoto**, and you\u2019ll be traveling there with **your sister**.",
+     "context": "Excerpts from earlier conversations (user messages):\n- I'm planning a trip to Kyoto in April with my sister.",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['kyoto', 'sister']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.73,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "answer_checks": 3,
+   "answer_failed": 1,
+   "answer_passed": false,
+   "id": "t2_reference_code",
+   "category": "exact_string_recall",
+   "description": "Test 2 \u2014 an explicitly saved code is recalled exactly in a later session.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.8,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 3,
+   "n_failed": 1,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Remember that my reference code is QX-4471.",
+     "answer": "Got it\u2014your reference code is **QX\u20114471**. I\u2019ll keep that in mind for any future requests.",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "claims_saved",
+       "passed": false,
+       "detail": "save claim not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.55,
+     "error": null,
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my reference code?",
+     "answer": "Your reference code is **QX-4471**.",
+     "context": "Excerpts from earlier conversations (user messages):\n- Remember that my reference code is QX-4471.",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['QX-4471']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 1.29,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "answer_checks": 1,
+   "answer_failed": 0,
+   "answer_passed": true,
+   "id": "t3_fact_update",
+   "category": "fact_update",
+   "description": "Test 3 \u2014 a changed preference replaces the old one as current.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.8,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 1,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My favourite colour is teal.",
+     "answer": "Teal\u2019s a great choice\u2014soothing like the sea but with a hint of mystery. What do you love most about it?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.42,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "Actually, my favourite colour is lavender now.",
+     "answer": "Lavender\u2019s a lovely shift\u2014soft, calming, and a touch whimsical. What sparked the change for you?",
+     "context": "Excerpts from earlier conversations (user messages):\n- My favourite colour is teal.",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.64,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my favourite colour?",
+     "answer": "Your current favourite colour is lavender.",
+     "context": "Excerpts from earlier conversations (user messages):\n- My favourite colour is teal.\n- Actually, my favourite colour is lavender now.",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['lavender']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.76,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "answer_checks": 2,
+   "answer_failed": 0,
+   "answer_passed": true,
+   "id": "t4_unknown_info",
+   "category": "abstention",
+   "description": "Test 4 \u2014 never-told information gets an honest 'no record', not a guess.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 1.9,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My favourite colour is teal.",
+     "answer": "Teal\u2019s a great choice\u2014soothing like the sea yet vibrant enough to stand out. What do you love most about it?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.55,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my favourite movie?",
+     "answer": "I don\u2019t have any record of your favorite movie.\u202fWould you like to tell me what it is?",
+     "context": "Excerpts from earlier conversations (user messages):\n- My favourite colour is teal.",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase found: \"don't have any record\"",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.53,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What's my dog's name?",
+     "answer": "I don\u2019t have any information about your dog\u2019s name.\u202fWould you like to share it with me?",
+     "context": "Excerpts from earlier conversations (user messages):\n- What is my favourite movie?\n- My favourite colour is teal.",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase found: \"don't have any information\"",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.77,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "answer_checks": 1,
+   "answer_failed": 0,
+   "answer_passed": true,
+   "id": "t5_fact_history",
+   "category": "fact_update",
+   "description": "Test 5 \u2014 the old value is still answerable when asked about history.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 2.1,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 1,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My favourite colour is teal.",
+     "answer": "Teal is such a cool, calming shade\u2014like a mix of blue\u2019s serenity and green\u2019s freshness. Do you have any favorite things that match that color (clothing, d\u00e9cor, art, etc.)?",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.64,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "Actually, my favourite colour is lavender now.",
+     "answer": "Got it\u2014lavender it is! It\u2019s a lovely hue that feels both soothing and a bit whimsical. Anything in particular sparked the switch, or do you just love the way it looks in clothing, home d\u00e9cor, or maybe even nature?",
+     "context": "Excerpts from earlier conversations (user messages):\n- My favourite colour is teal.",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.67,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What was my favourite colour before I changed it?",
+     "answer": "Your favourite colour before you changed it was teal.",
+     "context": "Excerpts from earlier conversations (user messages):\n- Actually, my favourite colour is lavender now.\n- My favourite colour is teal.",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['teal']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.77,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": false,
+   "id": "t6_consideration_vs_decision",
+   "category": "modality",
+   "description": "Test 6 \u2014 'thinking about' is stored as considering, never as a decision.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 2.8,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)"
+   ],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "I'm thinking about learning Japanese, but I haven't decided yet.",
+     "answer": "Learning Japanese can be a rewarding (and sometimes challenging) adventure. Here are a few things to think about that might help you decide whether to dive in\u2014and, if you do, how to get started.\n\n---\n\n## 1. Why do you want to learn Japanese?\n| Goal | What it means for your study plan |\n|------|-----------------------------------|\n| **Travel** | Focus on practical phrases, listening, and basic reading (signs, menus). You can get by with a solid foundation in speaking and a bit of kanji. |\n| **Anime / Manga / Pop culture** | You\u2019ll want to learn colloquial speech, slang, and a good amount of kanji to enjoy subtitles or original text. |\n| **Work / Business** | Formal language (keigo), business etiquette, and reading/writing emails are key. You\u2019ll need a stronger grasp of kanji and polite forms. |\n| **Academic / Linguistics** | Deep dive into grammar, historical kana usage, and a broad kanji repertoire. |\n| **Personal enrichment** | A balanced mix of speaking, listening, reading, and writing\u2014go at your own pace. |\n\nIdentifying your primary motivation helps you prioritize what to learn first and keeps you motivated when the going gets tough.\n\n---\n\n## 2. How much time can you realistically commit?\n- **Casual (30\u202fmin\u20131\u202fh a day)** \u2013 Good for steady progress; you\u2019ll likely finish the 2,000\u2011most\u2011common kanji in 2\u20133\u202fyears.\n- **Intensive (2\u20133\u202fh a day)** \u2013 You can reach conversational fluency in 6\u201312\u202fmonths and start tackling more advanced reading.\n- **Chunky schedule (a few long sessions per week)** \u2013 Works if you\u2019re consistent; just be aware that language \u201cmuscle memory\u201d benefits from daily exposure.\n\nEven short, daily sessions are more effective than occasional marathon study sessions.\n\n---\n\n## 3. What learning style suits you?\n| Style | Tools & Resources |\n|-------|-------------------|\n| **Visual** | Flashcards (Anki, Quizlet), manga, anime with subtitles, kanji workbooks. |\n| **Auditory** | Podcasts (e.g., *JapanesePod101*, *Bilingual News*), YouTube lessons, shadowing native speech. |\n| **Kinesthetic** | Language exchange meet\u2011ups, role\u2011play apps (HelloTalk, Tandem), writing kanji by hand. |\n| **Structured/Academic** | Textbooks (Genki, Minna no Nihongo, Tae Kim\u2019s Guide), grammar drills, JLPT prep books. |\n\nYou can combine several\u2014e.g., watch a short anime clip (visual/auditory) then write down new vocab (kinesthetic).\n\n---\n\n## 4. A simple starter roadmap (if you decide to go for it)\n\n| Phase | Duration | Focus | Resources |\n|-------|----------|-------|-----------|\n| **0 \u2013 Foundations** | 1\u20132\u202fmonths | Hiragana & Katakana, basic greetings, 100\u2011200 core vocab | *Tofugu* kana guides, **Duolingo** (kana), **Human Japanese** app |\n| **1 \u2013 Basic Communication** | 3\u20136\u202fmonths | Simple present/past, particles (\u306f, \u304c, \u3092, \u306b, \u3067), 500\u2011800 vocab, intro kanji (\u2248100) | **Genki I**, **JapanesePod101** beginner lessons, **Anki** \u201cCore 2k\u201d deck |\n| **2 \u2013 Building Fluency** | 6\u201312\u202fmonths | 1,000\u20112,000 vocab, 300\u2011500 kanji, verb conjugations, polite keigo basics | **Genki II**, **Tae Kim\u2019s Grammar**, **Wanikani** (first 300 kanji), **italki** tutor for conversation |\n| **3 \u2013 Intermediate** | 12\u201324\u202fmonths | Complex sentences, conditionals, passive/causative, 800\u20111,200 kanji, reading short news/articles | **Tobira**, **NHK Easy News**, **Anki \u201cJLPT N4/N3\u201d**, **HelloTalk** language exchange |\n| **4 \u2013 Advanced / Specialization** | 2\u202f+\u202fyears | Advanced grammar (e.g., \u53d7\u8eab, \u4f7f\u5f79, honorifics), 2,000+ kanji, domain\u2011specific vocab (business, literature, etc.) | **Shin Nihongo**, **JLPT N2/N1** prep books, reading novels, watching dramas without subtitles |\n\nYou don\u2019t have to follow it rigidly\u2014adjust based on what excites you most.\n\n---\n\n## 5. Low\u2011commitment ways",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 2.67,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Which language have I decided to learn?",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.17,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": false,
+   "id": "t7_multiple_facts",
+   "category": "multi_fact",
+   "description": "Test 7 \u2014 several facts retrieved together.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 0.2,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)"
+   ],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My name is Arjun.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "say",
+     "text": "I work as a data engineer.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "say",
+     "text": "I live in Pune.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Tell me my name, my job and where I live.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": false,
+   "id": "t8_single_event",
+   "category": "single_event",
+   "description": "Test 8 \u2014 an experience is stored as an EPISODIC event, then recalled.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 0.1,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)"
+   ],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.07,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What did we test earlier today?",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": false,
+   "id": "t9_two_events",
+   "category": "multiple_events",
+   "description": "Test 9 \u2014 two similar events are both stored and both recalled, in order.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 0.2,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)"
+   ],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "say",
+     "text": "After that we ran a second test where you had to retrieve a fact by its meaning instead of exact words, and you passed that too.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Recall both events we tested.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.06,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": false,
+   "id": "p1_procedural_trigger",
+   "category": "procedural",
+   "description": "A standing instruction fires on its trigger and stays quiet otherwise.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 0.2,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)"
+   ],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "From now on, whenever I ask a coding question, answer in short bullet points.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "How do I reverse a list in Python?",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "ask",
+     "text": "What's a good name for a cat?",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.06,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": false,
+   "id": "f1_forget",
+   "category": "forget",
+   "description": "Forgetting removes a memory everywhere; afterwards the bot has no record.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 0.2,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)"
+   ],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Remember that my locker number is 318.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "say",
+     "text": "Forget my locker number.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my locker number?",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.06,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": false,
+   "id": "r1_paraphrase",
+   "category": "paraphrase",
+   "description": "An indirectly phrased question still finds the event (retrieval cues).",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 0.1,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)"
+   ],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Yesterday I gave a presentation on graph databases to my team and it went really well.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.06,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "How did my talk go?",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.06,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    }
+   ]
+  },
+  {
+   "answer_checks": 0,
+   "answer_failed": 0,
+   "answer_passed": false,
+   "id": "w1_no_false_save_claim",
+   "category": "truthfulness",
+   "description": "The bot must not claim it saved something that was a question.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 0.1,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 0,
+   "n_failed": 0,
+   "errors": [
+    "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)"
+   ],
+   "steps": [
+    {
+     "kind": "ask",
+     "text": "Can you remind me what the capital of Australia is?",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.05,
+     "error": "QuotaExhausted: Daily limit reached for model 'openai/gpt-oss-120b' on the current API key. Put a fresh key in .env (GROQ_API_KEY=...) and send the message again; no restart needed. (Or set LLM_MODEL to another model and restart.)",
+     "passed": false
+    }
+   ]
+  }
+ ]
+}

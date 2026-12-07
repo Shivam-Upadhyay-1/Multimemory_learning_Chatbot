@@ -1,0 +1,87 @@
+{
+  "evaluation": "Bio-Inspired Cognitive AI Stress & Reliability Evaluation",
+  "isolated_database": true,
+  "original_database_modified": false,
+  "target_memory_volume": 60,
+  "total_tests": 10,
+  "passed": 8,
+  "failed": 2,
+  "pass_percentage": 80.0,
+  "metrics": {
+    "memory_count_after_scaling": {
+      "total": 60,
+      "active": 60,
+      "archived": 0
+    },
+    "embedding_sync_result": "None",
+    "retrieval_result_counts": [
+      5,
+      5,
+      5
+    ],
+    "database_integrity": "ok",
+    "foreign_key_errors": 0
+  },
+  "results": [
+    {
+      "test": "Temporary environment initialization",
+      "passed": true,
+      "details": "Isolated SQLite and embedding index created",
+      "duration_seconds": 0.0
+    },
+    {
+      "test": "Repeated-session memory formation",
+      "passed": false,
+      "details": "AssertionError: Expected 36 memories across 12 sessions; got 36 memories across 0 sessions",
+      "duration_seconds": 0.02
+    },
+    {
+      "test": "Duplicate accumulation stability",
+      "passed": true,
+      "details": "Stored 1 canonical fact plus 10 repeated observations; all IDs unique and canonical record intact",
+      "duration_seconds": 0.004
+    },
+    {
+      "test": "Growing memory-volume stability",
+      "passed": true,
+      "details": "Added 13 records; active memory count is 60",
+      "duration_seconds": 0.005
+    },
+    {
+      "test": "Embedding index synchronization",
+      "passed": true,
+      "details": "Index synchronization completed for 60 active memories; result=None",
+      "duration_seconds": 1.875
+    },
+    {
+      "test": "Retrieval under increased memory load",
+      "passed": true,
+      "details": "Three retrieval queries completed; candidate counts=[5, 5, 5]",
+      "duration_seconds": 0.089
+    },
+    {
+      "test": "Repeated feedback stability",
+      "passed": false,
+      "details": "AssertionError: Adaptive signal is not numeric: {'memory_id': 'e4dffec9-97a5-4e94-b624-0058fed14be2', 'confirmation_count': 5, 'correction_count': 0, 'irrelevant_count': 0, 'forget_count': 0, 'feedback_score': 5.0}",
+      "duration_seconds": 0.003
+    },
+    {
+      "test": "Restart and persistence recovery",
+      "passed": true,
+      "details": "Database reopened successfully; counts unchanged ({'total': 60, 'active': 60, 'archived': 0}) and memory recovered",
+      "duration_seconds": 0.001
+    },
+    {
+      "test": "Graceful handling of unknown memory IDs",
+      "passed": true,
+      "details": "Unknown memory lookup handled safely; no database mutation required",
+      "duration_seconds": 0.0
+    },
+    {
+      "test": "SQLite and foreign-key integrity",
+      "passed": true,
+      "details": "SQLite integrity=ok; foreign-key errors=0",
+      "duration_seconds": 0.0
+    }
+  ]
+}

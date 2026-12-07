@@ -1,0 +1,99 @@
+{
+    "execution_time": "2026-11-28T14:26:53.551998",
+    "database": "long_term_memory.db",
+    "mode": "PREVIEW",
+    "modules": {
+        "duplicate_verification": {
+            "status": "success",
+            "results": {
+                "analyzed_memories": 6,
+                "possible_pairs": 15,
+                "verified_duplicates": []
+            }
+        },
+        "conflict_resolution": {
+            "status": "success",
+            "results": {
+                "analyzed_memories": 6,
+                "detected_conflicts": [
+                    {
+                        "memory_id_a": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                        "memory_id_b": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                        "category": "compatible",
+                        "older_memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                        "newer_memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                        "reason": "The memories describe related but distinct claims. Learning an activity does not establish that an existing habit or interest has changed. Both memories are preserved."
+                    }
+                ],
+                "applied_resolutions": [],
+                "skipped_resolutions": [
+                    {
+                        "memory_id_a": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                        "memory_id_b": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                        "category": "compatible",
+                        "older_memory_id": "4b383ba7-7bab-4566-80de-fc79183624d2",
+                        "newer_memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                        "reason": "The memories describe related but distinct claims. Learning an activity does not establish that an existing habit or interest has changed. Both memories are preserved."
+                    }
+                ]
+            }
+        },
+        "retention": {
+            "status": "success",
+            "results": {
+                "total_memories": 6,
+                "protected": [],
+                "retained": [
+                    "e88fcc87-008f-4cba-a8ea-9e270934651a",
+                    "20234d9f-5cc2-4f7e-a791-ee7178ac7699",
+                    "7ff87afd-63d0-403c-bd67-9e83a3f42099",
+                    "4b383ba7-7bab-4566-80de-fc79183624d2",
+                    "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                    "e28f9f76-51d8-4a9e-9175-a1964a87dec3"
+                ],
+                "archive_candidates": [],
+                "expired_candidates": []
+            }
+        },
+        "consolidation": {
+            "status": "success",
+            "results": {
+                "total_memories": 6,
+                "duplicate_groups": [
+                    {
+                        "canonical_memory_id": "a68c845e-f84e-4df6-80e3-7afb55ed5c0c",
+                        "duplicate_memory_ids": [
+                            "4b383ba7-7bab-4566-80de-fc79183624d2"
+                        ],
+                        "reason": "Both memories explicitly describe the user's activity of growing vegetables in small pots on their balcony, differing only slightly in phrasing but sharing the exact same underlying fact."
+                    }
+                ],
+                "applied": false
+            }
+        },
+        "replay": {
+            "status": "success",
+            "results": {
+                "episodic_memories": 1,
+                "candidates": [],
+                "added_count": 0
+            }
+        },
+        "statistics": {
+            "status": "success",
+            "results": {
+                "active_memories": 6,
+                "memory_type_distribution": {
+                    "semantic": 6,
+                    "procedural": 1,
+                    "episodic": 1
+                },
+                "total_memory_count": {
+                    "total": 9,
+                    "active": 6,
+                    "archived": 0
+                }
+            }
+        }
+    }
+}

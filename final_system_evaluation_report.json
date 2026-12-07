@@ -1,0 +1,89 @@
+{
+    "project": "Bio-Inspired Cognitive AI for Long-Term Memory and Continual Learning",
+    "generated_at": "2026-12-02T15:10:37.688421",
+    "evaluation_type": "Consolidated software prototype evaluation",
+    "summary": {
+        "evaluation_suites": 9,
+        "total_tests": 89,
+        "passed": 89,
+        "failed": 0,
+        "pass_percentage": 100.0
+    },
+    "suites": [
+        {
+            "name": "System Integration",
+            "passed": 15,
+            "failed": 0,
+            "total": 15,
+            "source": "system_integration_report.json"
+        },
+        {
+            "name": "End-to-End Evaluation",
+            "passed": 11,
+            "failed": 0,
+            "total": 11,
+            "source": "end_to_end_report.json"
+        },
+        {
+            "name": "Continual Learning",
+            "passed": 9,
+            "failed": 0,
+            "total": 9,
+            "source": "continual_learning_evaluation_results.json"
+        },
+        {
+            "name": "Memory Interference",
+            "passed": 7,
+            "failed": 0,
+            "total": 7,
+            "source": "memory_interference_evaluation_results.json"
+        },
+        {
+            "name": "Stress and Reliability",
+            "passed": 11,
+            "failed": 0,
+            "total": 11,
+            "source": "stress_reliability_report.json"
+        },
+        {
+            "name": "Memory Retrieval Benchmark",
+            "passed": 20,
+            "failed": 0,
+            "total": 20,
+            "source": "memory_evaluation_expanded_results.json"
+        },
+        {
+            "name": "Duplicate Detection",
+            "passed": 5,
+            "failed": 0,
+            "total": 5,
+            "source": "Previously reported test run"
+        },
+        {
+            "name": "Conflict Validation",
+            "passed": 5,
+            "failed": 0,
+            "total": 5,
+            "source": "Previously reported test run"
+        },
+        {
+            "name": "Maintenance Integration",
+            "passed": 6,
+            "failed": 0,
+            "total": 6,
+            "source": "memory_maintenance_report.json"
+        }
+    ],
+    "separate_health_metrics": {
+        "historical_health_score": 97.78,
+        "status": "Healthy",
+        "note": "Historical custom prototype health metric from memory_health_report.json. It is not an accuracy or test pass-rate measurement."
+    },
+    "research_limitations": [
+        "Results represent software tests on the implemented prototype, not proof of general cognitive ability.",
+        "Retrieval benchmark results apply only to the 20 tested queries.",
+        "Memory interference tests preserve conflicting claims; automatic contradiction resolution was not evaluated.",
+        "The health score is a custom engineering metric, not a scientifically validated measure.",
+        "Further testing with larger, diverse datasets and independent users is required."
+    ]
+}

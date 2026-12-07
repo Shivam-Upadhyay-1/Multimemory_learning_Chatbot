@@ -1,0 +1,20 @@
+{
+    "total_tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "success_rate": 100.0,
+    "results": {
+        "initialization": true,
+        "contradictory_memory_preservation": true,
+        "conflict_evidence": true,
+        "outdated_memory_update": true,
+        "provenance_after_update": true,
+        "unrelated_retrieval": true,
+        "single_experience_guard": true
+    },
+    "limitations": [
+        "Automatic contradiction resolution is not tested.",
+        "Conflicting claims are preserved separately.",
+        "Retrieval isolation is evaluated only on this test set."
+    ]
+}

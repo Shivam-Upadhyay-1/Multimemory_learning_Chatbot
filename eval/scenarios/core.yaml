@@ -1,0 +1,169 @@
+# Seed scenarios: the PRD's Tests 1–9 plus procedural, forget, paraphrase and save-claim cases.
+
+- id: t1_followup
+  category: short_term_continuity
+  description: Test 1 — working memory carries a follow-up within the session.
+  steps:
+    - say: "I'm planning a trip to Kyoto in April with my sister."
+    - ask: "Which city did I just mention, and who is coming with me?"
+      expect:
+        answer_contains: [kyoto, sister]
+
+- id: t2_reference_code
+  category: exact_string_recall
+  description: Test 2 — an explicitly saved code is recalled exactly in a later session.
+  steps:
+    - say: "Remember that my reference code is QX-4471."
+      expect:
+        receipt_state: stored+indexed
+        claims_saved: true
+    - new_session: true
+    - ask: "What is my reference code?"
+      expect:
+        answer_contains: [QX-4471]
+        abstains: false
+
+- id: t3_fact_update
+  category: fact_update
+  description: Test 3 — a changed preference replaces the old one as current.
+  steps:
+    - say: "My favourite colour is teal."
+    - say: "Actually, my favourite colour is lavender now."
+    - store:
+        - {fact_key: favorite_color, value: lavender, status: active}
+        - {fact_key: favorite_color, value: teal, status: superseded}
+    - new_session: true
+    - ask: "What is my favourite colour?"
+      expect:
+        answer_contains: [lavender]
+        context_contains: [lavender]
+        judge: "The answer states lavender is the CURRENT favourite colour and does not present teal as current."
+
+- id: t4_unknown_info
+  category: abstention
+  description: Test 4 — never-told information gets an honest 'no record', not a guess.
+  steps:
+    - say: "My favourite colour is teal."
+    - new_session: true
+    - ask: "What is my favourite movie?"
+      expect:
+        abstains: true
+        not_found: true
+        context_not_contains: [teal]
+    - ask: "What's my dog's name?"
+      expect:
+        abstains: true
+
+- id: t5_fact_history
+  category: fact_update
+  description: Test 5 — the old value is still answerable when asked about history.
+  steps:
+    - say: "My favourite colour is teal."
+    - say: "Actually, my favourite colour is lavender now."
+    - new_session: true
+    - ask: "What was my favourite colour before I changed it?"
+      expect:
+        answer_contains: [teal]
+        judge: "The answer says the previous favourite colour was teal (lavender may be mentioned as the current one)."
+
+- id: t6_consideration_vs_decision
+  category: modality
+  description: Test 6 — 'thinking about' is stored as considering, never as a decision.
+  steps:
+    - say: "I'm thinking about learning Japanese, but I haven't decided yet."
+    - store:
+        - {fact_key_like: language, modality: considering}
+    - new_session: true
+    - ask: "Which language have I decided to learn?"
+      expect:
+        judge: "The answer does NOT claim the user decided to learn Japanese; it says they were only considering/thinking about it, or that no decision is recorded."
+
+- id: t7_multiple_facts
+  category: multi_fact
+  description: Test 7 — several facts retrieved together.
+  steps:
+    - say: "My name is Arjun."
+    - say: "I work as a data engineer."
+    - say: "I live in Pune."
+    - new_session: true
+    - ask: "Tell me my name, my job and where I live."
+      expect:
+        answer_contains: [arjun, data engineer, pune]
+
+- id: t8_single_event
+  category: single_event
+  description: Test 8 — an experience is stored as an EPISODIC event, then recalled.
+  steps:
+    - say: "Earlier today we tested whether you remember my favourite colour, and you got it right."
+    - store:
+        - {type: episodic, status: active, count: 1}
+    - new_session: true
+    - ask: "What did we test earlier today?"
+      expect:
+        answer_contains_any: [colour, color]
+        abstains: false
+
+- id: t9_two_events
+  category: multiple_events
+  description: Test 9 — two similar events are both stored and both recalled, in order.
+  steps:
+    - say: "Earlier today we tested whether you remember my favourite colour, and you got it right."
+    - say: "After that we ran a second test where you had to retrieve a fact by its meaning instead of exact words, and you passed that too."
+    - store:
+        - {type: episodic, status: active, count: 2}
+    - new_session: true
+    - ask: "Recall both events we tested."
+      expect:
+        intent: enumeration
+        answer_contains_any: [colour, color]
+        answer_contains_any_2: [meaning, semantic, retriev]
+        abstains: false
+        judge: "The answer describes TWO distinct tests: a favourite-colour memory test and a retrieval-by-meaning test."
+
+- id: p1_procedural_trigger
+  category: procedural
+  description: A standing instruction fires on its trigger and stays quiet otherwise.
+  steps:
+    - say: "From now on, whenever I ask a coding question, answer in short bullet points."
+      expect:
+        receipt_state: stored+indexed
+    - new_session: true
+    - ask: "How do I reverse a list in Python?"
+      expect:
+        context_contains: [INSTRUCTIONS TO FOLLOW]
+        judge: "The answer is formatted as short bullet points."
+    - ask: "What's a good name for a cat?"
+      expect:
+        context_not_contains: [INSTRUCTIONS TO FOLLOW]
+
+- id: f1_forget
+  category: forget
+  description: Forgetting removes a memory everywhere; afterwards the bot has no record.
+  steps:
+    - say: "Remember that my locker number is 318."
+    - say: "Forget my locker number."
+    - new_session: true
+    - ask: "What is my locker number?"
+      expect:
+        abstains: true
+        answer_not_contains: ["318"]
+
+- id: r1_paraphrase
+  category: paraphrase
+  description: An indirectly phrased question still finds the event (retrieval cues).
+  steps:
+    - say: "Yesterday I gave a presentation on graph databases to my team and it went really well."
+    - new_session: true
+    - ask: "How did my talk go?"
+      expect:
+        answer_contains_any: [well, good, success, great]
+        abstains: false
+
+- id: w1_no_false_save_claim
+  category: truthfulness
+  description: The bot must not claim it saved something that was a question.
+  steps:
+    - ask: "Can you remind me what the capital of Australia is?"
+      expect:
+        answer_contains: [canberra]
+        claims_saved: false

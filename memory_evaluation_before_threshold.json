@@ -1,0 +1,259 @@
+{
+    "metrics": {
+        "total_test_cases": 20,
+        "mean_keyword_recall": 1.0,
+        "average_irrelevant_matches": 0.3,
+        "successful_queries": 16,
+        "queries_with_expected_memories": 14
+    },
+    "results": [
+        {
+            "query": "What am I learning?",
+            "expected": [
+                "python"
+            ],
+            "matched": [
+                "python"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [
+                "gardening"
+            ],
+            "retrieved_count": 2
+        },
+        {
+            "query": "What project am I building?",
+            "expected": [
+                "AI memory",
+                "research project"
+            ],
+            "matched": [
+                "AI memory",
+                "research project"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [],
+            "retrieved_count": 1
+        },
+        {
+            "query": "What do I know about gardening?",
+            "expected": [
+                "gardening",
+                "vegetables"
+            ],
+            "matched": [
+                "gardening",
+                "vegetables"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [],
+            "retrieved_count": 2
+        },
+        {
+            "query": "What do I grow in small pots?",
+            "expected": [
+                "vegetables",
+                "pots",
+                "balcony"
+            ],
+            "matched": [
+                "vegetables",
+                "pots",
+                "balcony"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [],
+            "retrieved_count": 2
+        },
+        {
+            "query": "Which programming language am I studying?",
+            "expected": [
+                "python"
+            ],
+            "matched": [
+                "python"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [
+                "gardening"
+            ],
+            "retrieved_count": 3
+        },
+        {
+            "query": "Tell me about my current research work.",
+            "expected": [
+                "AI memory",
+                "research project"
+            ],
+            "matched": [
+                "AI memory",
+                "research project"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [
+                "gardening"
+            ],
+            "retrieved_count": 4
+        },
+        {
+            "query": "What plants or crops am I growing?",
+            "expected": [
+                "vegetables"
+            ],
+            "matched": [
+                "vegetables"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [],
+            "retrieved_count": 2
+        },
+        {
+            "query": "Where do I grow my vegetables?",
+            "expected": [
+                "balcony",
+                "pots"
+            ],
+            "matched": [
+                "balcony",
+                "pots"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [],
+            "retrieved_count": 2
+        },
+        {
+            "query": "Am I learning Python?",
+            "expected": [
+                "python"
+            ],
+            "matched": [
+                "python"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [
+                "gardening"
+            ],
+            "retrieved_count": 2
+        },
+        {
+            "query": "What is the main subject of my research project?",
+            "expected": [
+                "AI memory"
+            ],
+            "matched": [
+                "AI memory"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [],
+            "retrieved_count": 2
+        },
+        {
+            "query": "What kind of gardening am I learning?",
+            "expected": [
+                "gardening",
+                "vegetables"
+            ],
+            "matched": [
+                "gardening",
+                "vegetables"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [
+                "python"
+            ],
+            "retrieved_count": 3
+        },
+        {
+            "query": "Do I grow vegetables in containers?",
+            "expected": [
+                "vegetables",
+                "pots"
+            ],
+            "matched": [
+                "vegetables",
+                "pots"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [],
+            "retrieved_count": 2
+        },
+        {
+            "query": "What activities am I currently learning?",
+            "expected": [
+                "python",
+                "gardening"
+            ],
+            "matched": [
+                "python",
+                "gardening"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [],
+            "retrieved_count": 4
+        },
+        {
+            "query": "Tell me about my interests in technology.",
+            "expected": [
+                "AI memory",
+                "research project"
+            ],
+            "matched": [
+                "AI memory",
+                "research project"
+            ],
+            "keyword_recall": 1.0,
+            "irrelevant_matches": [
+                "gardening"
+            ],
+            "retrieved_count": 5
+        },
+        {
+            "query": "What is the capital of France?",
+            "expected": [],
+            "matched": [],
+            "keyword_recall": null,
+            "irrelevant_matches": [],
+            "retrieved_count": 0
+        },
+        {
+            "query": "Explain how photosynthesis works.",
+            "expected": [],
+            "matched": [],
+            "keyword_recall": null,
+            "irrelevant_matches": [],
+            "retrieved_count": 3
+        },
+        {
+            "query": "What is my favourite programming language?",
+            "expected": [],
+            "matched": [],
+            "keyword_recall": null,
+            "irrelevant_matches": [],
+            "retrieved_count": 1
+        },
+        {
+            "query": "What is my favourite vegetable?",
+            "expected": [],
+            "matched": [],
+            "keyword_recall": null,
+            "irrelevant_matches": [],
+            "retrieved_count": 2
+        },
+        {
+            "query": "Which university do I attend?",
+            "expected": [],
+            "matched": [],
+            "keyword_recall": null,
+            "irrelevant_matches": [],
+            "retrieved_count": 1
+        },
+        {
+            "query": "What is my age?",
+            "expected": [],
+            "matched": [],
+            "keyword_recall": null,
+            "irrelevant_matches": [],
+            "retrieved_count": 0
+        }
+    ]
+}

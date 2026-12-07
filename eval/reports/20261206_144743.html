@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory RAG eval · 2026-12-06T14:47:43</title><style>
+:root{--bg:#0f1218;--panel:#161b24;--panel2:#1c2330;--line:#2a3344;--text:#e6ebf3;--muted:#8e99ab;
+--ok:#3fb27f;--bad:#e5534b;--warn:#d6a243;--accent:#7aa2f7}
+@media (prefers-color-scheme: light){:root{--bg:#f6f7f9;--panel:#fff;--panel2:#f0f2f6;--line:#dde2ea;
+--text:#1b2230;--muted:#5c6779;--ok:#1f8a5b;--bad:#c93c35;--warn:#a8761a;--accent:#3b62d6}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);
+font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:22px;margin:0 0 4px}.meta{color:var(--muted);font-size:12.5px;margin-bottom:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}.card .l{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}td.num{font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:22px}
+.filters{display:flex;gap:8px;margin:0 0 14px}.filters button{background:var(--panel);color:var(--text);
+border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;font:inherit;font-size:13px}
+.filters button.on{border-color:var(--accent);color:var(--accent)}
+details.sc{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.sc>summary{cursor:pointer;padding:12px 16px;display:flex;gap:12px;align-items:center;list-style:none}
+details.sc>summary::-webkit-details-marker{display:none}
+.badge{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.02em}
+.pass{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.fail{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.warnb{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.sid{font-weight:600}.cat{color:var(--muted);font-size:12px}.sp{flex:1}
+.body{padding:0 16px 14px}.desc{color:var(--muted);margin:0 0 10px}
+.step{border-left:3px solid var(--line);padding:6px 0 6px 14px;margin:10px 0}
+.step.okb{border-left-color:var(--ok)}.step.badb{border-left-color:var(--bad)}
+.who{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.user{font-weight:600;margin:2px 0 6px}.bot{background:var(--panel2);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.sess{color:var(--muted);font-style:italic;font-size:12.5px}
+ul.checks{list-style:none;margin:8px 0;padding:0}ul.checks li{padding:2px 0;font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.j{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{background:var(--panel2);border:1px solid var(--line);
+border-radius:6px;padding:1px 8px;font-size:12px;color:var(--muted)}
+details.sub{margin-top:6px}details.sub summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;
+font-size:12px;white-space:pre-wrap;margin:6px 0}
+td.sel{color:var(--ok)}td.drop{color:var(--muted)}
+</style></head><body><main>
+<h1>Memory RAG — scenario evaluation</h1>
+<div class="meta">2026-12-06T14:47:43 · LLM openai/gpt-oss-20b (groq) · embeddings sentence-transformers/all-MiniLM-L6-v2 ·
+thresholds {&quot;semantic&quot;: 0.38, &quot;episodic&quot;: 0.3, &quot;procedural&quot;: 0.45, &quot;enumeration&quot;: 0.18}</div>
+<div class="cards">
+<div class="card"><div class="v">3/3</div><div class="l">scenarios passed (deterministic checks)</div></div>
+<div class="card"><div class="v">—</div><div class="l">LLM-judge checks passed</div></div>
+<div class="card"><div class="v">11.8s</div><div class="l">avg turn latency (retrieval + LLM + write)</div></div>
+</div>
+<div class="box"><table><tr><th>category</th><th>passed</th><th>judge</th></tr><tr><td>exact_string_recall</td><td class='num'>1/1</td><td class='num'>—</td></tr><tr><td>forget</td><td class='num'>1/1</td><td class='num'>—</td></tr><tr><td>single_event</td><td class='num'>1/1</td><td class='num'>—</td></tr></table></div>
+<div class="filters"><button class="on" data-f="all">All</button><button data-f="failed">Failed</button>
+<button data-f="judge">Judge failed</button></div>
+<details class="sc" data-failed="0" data-judge="0" ><summary><span class="badge pass">PASS</span><span class="sid">t2_reference_code</span><span class="cat">exact_string_recall</span><span class="sp"></span><span class="cat">4/4 checks · 9.7s</span></summary><div class="body"><p class="desc">Test 2 — an explicitly saved code is recalled exactly in a later session.</p><div class="step okb"><div class="who">user · say</div><div class="user">Remember that my reference code is QX-4471.</div><div class="who">bot</div><div class="bot">Saved: Your reference code is QX-4471. [S:1]</div><div class="chips"><span class=chip>intent: remember_command</span><span class=chip>types: semantic, episodic</span><span class=chip>keys: reference</span><span class=chip>4.05s</span></div><ul class="checks"><li class="ok">✔ <b>receipt_state</b> — receipt states: [&#x27;stored+indexed&#x27;]</li><li class="ok">✔ <b>claims_saved</b> — save claim found: &#x27;Saved:&#x27;</li></ul><details class='sub' open><summary>Save receipt</summary><pre>semantic: stored+indexed — The user’s reference code is QX-4471.  [the user explicitly asked to remember this]</pre></details><details class='sub'><summary>Memory context the model saw</summary><pre>MEMORY CONTEXT (retrieved 2026-12-06T09:16+00:00). Use only what is written here about the user&#x27;s past.
+If something is not listed, say you have no record of it.
+
+FACTS (current)
+- [S:1] reference code: QX-4471 (since 2026-12-06)
+
+SAVE RECEIPT (from the storage layer — the only evidence of saving)
+- [S:1] The user’s reference code is QX-4471. → stored, searchable</pre></details><details class='sub'><summary>Retrieval candidates (1)</summary><table><tr><th>tag</th><th>type</th><th>relevance</th><th>dense</th><th>lexical</th><th>score</th><th>matched via</th><th>decision</th></tr><tr><td>S:1</td><td>semantic</td><td class='num'>1.00</td><td class='num'>0.88</td><td class='num'>0.00</td><td class='num'>1.31</td><td>cue,lexical,entity,fast_weight</td><td class='sel'>selected</td></tr></table></details></div><div class="step"><div class="sess">— new session (short-term history cleared) —</div></div><div class="step okb"><div class="who">user · ask</div><div class="user">What is my reference code?</div><div class="who">bot</div><div class="bot">Your reference code is QX-4471. [S:1]</div><div class="chips"><span class=chip>intent: fact_lookup</span><span class=chip>types: semantic, episodic</span><span class=chip>keys: reference</span><span class=chip>5.57s</span></div><ul class="checks"><li class="ok">✔ <b>answer_contains</b> — found all of [&#x27;QX-4471&#x27;]</li><li class="ok">✔ <b>abstains</b> — abstention phrase not found</li></ul><details class='sub'><summary>Memory context the model saw</summary><pre>MEMORY CONTEXT (retrieved 2026-12-06T09:16+00:00). Use only what is written here about the user&#x27;s past.
+If something is not listed, say you have no record of it.
+
+FACTS (current)
+- [S:1] reference code: QX-4471 (since 2026-12-06)</pre></details><details class='sub'><summary>Retrieval candidates (1)</summary><table><tr><th>tag</th><th>type</th><th>relevance</th><th>dense</th><th>lexical</th><th>score</th><th>matched via</th><th>decision</th></tr><tr><td>S:1</td><td>semantic</td><td class='num'>1.00</td><td class='num'>1.00</td><td class='num'>0.00</td><td class='num'>1.36</td><td>cue,lexical,fast_weight</td><td class='sel'>selected</td></tr></table></details></div></div></details><details class="sc" data-failed="0" data-judge="0" ><summary><span class="badge pass">PASS</span><span class="sid">t8_single_event</span><span class="cat">single_event</span><span class="sp"></span><span class="cat">3/3 checks · 38.9s</span></summary><div class="body"><p class="desc">Test 8 — an experience is stored as an EPISODIC event, then recalled.</p><div class="step okb"><div class="who">user · say</div><div class="user">Earlier today we tested whether you remember my favourite colour, and you got it right.</div><div class="who">bot</div><div class="bot">I don’t have a record of your favourite colour in my memory. If you’d like me to remember it for future reference, just let me know!</div><div class="chips"><span class=chip>intent: statement</span><span class=chip>types: semantic</span><span class=chip>keys: favorite_color</span><span class=chip>tier-2 LLM plan · rewrites: [&#x27;My favorite color is blue.&#x27;, &#x27;I prefer blue.&#x27;]</span><span class=chip>26.8s</span></div><details class='sub'><summary>Memory context the model saw</summary><pre>MEMORY CONTEXT (retrieved 2026-12-06T09:16+00:00). Use only what is written here about the user&#x27;s past.
+If something is not listed, say you have no record of it.</pre></details><details class='sub'><summary>Retrieval candidates (0)</summary><p class='desc'>No candidates retrieved.</p></details></div><div class="step okb"><div class="who">database check</div><ul class="checks"><li class="ok">✔ <b>store {&#x27;type&#x27;: &#x27;episodic&#x27;, &#x27;status&#x27;: &#x27;active&#x27;, &#x27;count&#x27;: 1}</b> — matched 1; store has: episodic/active The user tested whether the assistant remembers their favour</li></ul></div><div class="step"><div class="sess">— new session (short-term history cleared) —</div></div><div class="step okb"><div class="who">user · ask</div><div class="user">What did we test earlier today?</div><div class="who">bot</div><div class="bot">You tested whether I remembered your favourite colour earlier today, and I answered correctly. [E:1]</div><div class="chips"><span class=chip>intent: event_recall</span><span class=chip>types: episodic, semantic</span><span class=chip>12.02s</span></div><ul class="checks"><li class="ok">✔ <b>answer_contains_any</b> — found [&#x27;colour&#x27;]</li><li class="ok">✔ <b>abstains</b> — abstention phrase not found</li></ul><details class='sub'><summary>Memory context the model saw</summary><pre>MEMORY CONTEXT (retrieved 2026-12-06T09:16+00:00). Use only what is written here about the user&#x27;s past.
+If something is not listed, say you have no record of it.
+
+EVENTS (oldest first)
+- [E:1] 2026-12-06 | Test of assistant&#x27;s memory of user&#x27;s favourite colour | The user tested whether the assistant remembers their favourite colour earlier today and the assistant got it right. | outcome: you got it right</pre></details><details class='sub'><summary>Retrieval candidates (1)</summary><table><tr><th>tag</th><th>type</th><th>relevance</th><th>dense</th><th>lexical</th><th>score</th><th>matched via</th><th>decision</th></tr><tr><td>E:1</td><td>episodic</td><td class='num'>0.70</td><td class='num'>0.43</td><td class='num'>0.00</td><td class='num'>1.14</td><td>cue,lexical,time_range,entity,fast_weight</td><td class='sel'>selected</td></tr></table></details></div></div></details><details class="sc" data-failed="0" data-judge="0" ><summary><span class="badge pass">PASS</span><span class="sid">f1_forget</span><span class="cat">forget</span><span class="sp"></span><span class="cat">2/2 checks · 34.7s</span></summary><div class="body"><p class="desc">Forgetting removes a memory everywhere; afterwards the bot has no record.</p><div class="step okb"><div class="who">user · say</div><div class="user">Remember that my locker number is 318.</div><div class="who">bot</div><div class="bot">Saved: your locker number is 318. [S:1]</div><div class="chips"><span class=chip>intent: remember_command</span><span class=chip>types: semantic, episodic</span><span class=chip>keys: locker</span><span class=chip>5.7s</span></div><details class='sub' open><summary>Save receipt</summary><pre>semantic: stored+indexed — The user stated that their locker number is 318.  [the user explicitly asked to remember this]</pre></details><details class='sub'><summary>Memory context the model saw</summary><pre>MEMORY CONTEXT (retrieved 2026-12-06T09:17+00:00). Use only what is written here about the user&#x27;s past.
+If something is not listed, say you have no record of it.
+
+FACTS (current)
+- [S:1] locker number: 318 (since 2026-12-06)
+
+SAVE RECEIPT (from the storage layer — the only evidence of saving)
+- [S:1] The user stated that their locker number is 318. → stored, searchable</pre></details><details class='sub'><summary>Retrieval candidates (1)</summary><table><tr><th>tag</th><th>type</th><th>relevance</th><th>dense</th><th>lexical</th><th>score</th><th>matched via</th><th>decision</th></tr><tr><td>S:1</td><td>semantic</td><td class='num'>1.00</td><td class='num'>0.84</td><td class='num'>0.00</td><td class='num'>1.31</td><td>content,lexical,fast_weight</td><td class='sel'>selected</td></tr></table></details></div><div class="step okb"><div class="who">user · say</div><div class="user">Forget my locker number.</div><div class="who">bot</div><div class="bot">Your locker number has been forgotten.</div><div class="chips"><span class=chip>intent: remember_command</span><span class=chip>types: semantic, episodic</span><span class=chip>keys: locker</span><span class=chip>1.08s</span></div><details class='sub' open><summary>Save receipt</summary><pre>semantic: forgotten — The user stated that their locker number is 318.  [verified absent from vectors and FTS]</pre></details><details class='sub'><summary>Memory context the model saw</summary><pre>MEMORY CONTEXT (retrieved 2026-12-06T09:17+00:00). Use only what is written here about the user&#x27;s past.
+If something is not listed, say you have no record of it.
+
+SAVE RECEIPT (from the storage layer — the only evidence of saving)
+- [S:1] (the memory the user asked to forget — content withheld) → forgotten (removed)</pre></details><details class='sub'><summary>Retrieval candidates (0)</summary><p class='desc'>No candidates retrieved.</p></details></div><div class="step"><div class="sess">— new session (short-term history cleared) —</div></div><div class="step okb"><div class="who">user · ask</div><div class="user">What is my locker number?</div><div class="who">bot</div><div class="bot">I have no record of your locker number.  
+NOT FOUND</div><div class="chips"><span class=chip>intent: fact_lookup</span><span class=chip>types: semantic</span><span class=chip>keys: locker, locker_number</span><span class=chip>tier-2 LLM plan · rewrites: [&#x27;My locker number is ___.&#x27;, &#x27;I have locker number ___.&#x27;]</span><span class=chip>27.72s</span></div><ul class="checks"><li class="ok">✔ <b>abstains</b> — abstention phrase found: &#x27;no record&#x27;</li><li class="ok">✔ <b>answer_not_contains</b> — ok</li></ul><details class='sub'><summary>Memory context the model saw</summary><pre>MEMORY CONTEXT (retrieved 2026-12-06T09:17+00:00). Use only what is written here about the user&#x27;s past.
+If something is not listed, say you have no record of it.
+
+NOT FOUND
+- locker: no record (semantic; best score 0.00 below threshold 0.38)
+- locker number: no record (semantic; best score 0.00 below threshold 0.38)</pre></details><details class='sub'><summary>Retrieval candidates (0)</summary><p class='desc'>No candidates retrieved.</p></details></div></div></details>
+<p class="desc">Deterministic checks decide PASS/FAIL. The LLM judge is shown separately (triage only — verify by reading the answer).</p>
+</main><script>
+const bs=[...document.querySelectorAll('.filters button')];
+bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;
+document.querySelectorAll('details.sc').forEach(d=>{d.style.display=(f==='all'||d.dataset[f]==='1')?'':'none'})});
+</script></body></html>

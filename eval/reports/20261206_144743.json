@@ -1,0 +1,706 @@
+{
+ "meta": {
+  "ts": "2026-12-06T14:47:43",
+  "model": "openai/gpt-oss-20b",
+  "provider": "groq",
+  "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "runs": 1,
+  "judge": true,
+  "thresholds": {
+   "semantic": 0.38,
+   "episodic": 0.3,
+   "procedural": 0.45,
+   "enumeration": 0.18
+  },
+  "args": {
+   "only": "t2_reference_code,t8_single_event,f1_forget",
+   "category": null,
+   "file": null,
+   "runs": 1,
+   "no_judge": false,
+   "no_open": true
+  }
+ },
+ "results": [
+  {
+   "id": "t2_reference_code",
+   "category": "exact_string_recall",
+   "description": "Test 2 \u2014 an explicitly saved code is recalled exactly in a later session.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 9.7,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 4,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Remember that my reference code is QX-4471.",
+     "answer": "Saved: Your reference code is QX-4471. [S:1]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:16+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:1] reference code: QX-4471 (since 2026-12-06)\n\nSAVE RECEIPT (from the storage layer \u2014 the only evidence of saving)\n- [S:1] The user\u2019s reference code is QX-4471. \u2192 stored, searchable",
+     "intent": "remember_command",
+     "plan": {
+      "query": "Remember that my reference code is QX-4471.",
+      "intent": "remember_command",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "reference"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.9,
+      "tier": 1
+     },
+     "receipt": {
+      "turn_id": 1,
+      "items": [
+       {
+        "memory_id": "b6239928-bc8c-45f0-a7ea-4f26b8dc010d",
+        "seq_no": 1,
+        "type": "semantic",
+        "state": "stored+indexed",
+        "content": "The user\u2019s reference code is QX-4471.",
+        "note": "the user explicitly asked to remember this",
+        "needs_review": false,
+        "gate": {
+         "action": "store",
+         "confidence": 0.95,
+         "explanation": "the user explicitly asked to remember this",
+         "score": 0.7541,
+         "factors": {
+          "importance": 0.9,
+          "relevance": 0.8152,
+          "novelty": 0.5085,
+          "repetition": 0.0,
+          "confidence": 0.9,
+          "temporal": 1.0,
+          "usefulness": 0.913,
+          "familiarity": 0.983
+         },
+         "rule": "explicit"
+        }
+       }
+      ],
+      "explicit": true,
+      "error": null
+     },
+     "candidates": [
+      {
+       "id": "b6239928-bc8c-45f0-a7ea-4f26b8dc010d",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 0.8842,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical",
+        "entity",
+        "fast_weight"
+       ],
+       "score": 1.3075,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.1375,
+        "recency": 0.0,
+        "salience": 0.08,
+        "confidence": 0.09,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 0.8842,
+        "lexical": 0.0,
+        "salience": 0.8,
+        "confidence": 0.9,
+        "recency": 1.0,
+        "type_prior": 0.5501,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 1.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 1.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "receipt_state",
+       "passed": true,
+       "detail": "receipt states: ['stored+indexed']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "claims_saved",
+       "passed": true,
+       "detail": "save claim found: 'Saved:'",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 4.05,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my reference code?",
+     "answer": "Your reference code is QX-4471. [S:1]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:16+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:1] reference code: QX-4471 (since 2026-12-06)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "What is my reference code?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "reference"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.85,
+      "tier": 1
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "b6239928-bc8c-45f0-a7ea-4f26b8dc010d",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 1.0,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 1.3571,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.1871,
+        "recency": 0.0,
+        "salience": 0.08,
+        "confidence": 0.09,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 1.0,
+        "lexical": 0.0,
+        "salience": 0.8,
+        "confidence": 0.9,
+        "recency": 1.0,
+        "type_prior": 0.7483,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 1.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['QX-4471']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 5.57,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "t8_single_event",
+   "category": "single_event",
+   "description": "Test 8 \u2014 an experience is stored as an EPISODIC event, then recalled.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 38.9,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 3,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+     "answer": "I don\u2019t have a record of your favourite colour in my memory. If you\u2019d like me to remember it for future reference, just let me know!",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:16+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "statement",
+     "plan": {
+      "query": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+      "intent": "statement",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "favorite_color"
+      ],
+      "time_range": [
+       "2026-12-06",
+       null
+      ],
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "My favorite color is blue.",
+       "I prefer blue."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 26.8,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "store",
+     "text": "database check",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "store {'type': 'episodic', 'status': 'active', 'count': 1}",
+       "passed": true,
+       "detail": "matched 1; store has: episodic/active The user tested whether the assistant remembers their favour",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What did we test earlier today?",
+     "answer": "You tested whether I remembered your favourite colour earlier today, and I answered correctly. [E:1]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:16+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nEVENTS (oldest first)\n- [E:1] 2026-12-06 | Test of assistant's memory of user's favourite colour | The user tested whether the assistant remembers their favourite colour earlier today and the assistant got it right. | outcome: you got it right",
+     "intent": "event_recall",
+     "plan": {
+      "query": "What did we test earlier today?",
+      "intent": "event_recall",
+      "target_types": [
+       "episodic",
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": [
+       "2026-12-06",
+       null
+      ],
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 1
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "0100fca4-376b-4559-bf91-387f3f5644ac",
+       "tag": "E:1",
+       "type": "episodic",
+       "relevance": 0.6988,
+       "dense": 0.4256,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical",
+        "time_range",
+        "entity",
+        "fast_weight"
+       ],
+       "score": 1.1431,
+       "parts": {
+        "relevance": 0.6988,
+        "type_prior": 0.1906,
+        "recency": 0.0987,
+        "salience": 0.06,
+        "confidence": 0.095,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 0.6988,
+        "dense": 0.4256,
+        "lexical": 0.0,
+        "salience": 0.6,
+        "confidence": 0.95,
+        "recency": 0.9797,
+        "type_prior": 0.7624,
+        "t_episodic": 1.0,
+        "t_semantic": 0.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 1.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "answer_contains_any",
+       "passed": true,
+       "detail": "found ['colour']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 12.02,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "f1_forget",
+   "category": "forget",
+   "description": "Forgetting removes a memory everywhere; afterwards the bot has no record.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 34.7,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Remember that my locker number is 318.",
+     "answer": "Saved: your locker number is 318. [S:1]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:17+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:1] locker number: 318 (since 2026-12-06)\n\nSAVE RECEIPT (from the storage layer \u2014 the only evidence of saving)\n- [S:1] The user stated that their locker number is 318. \u2192 stored, searchable",
+     "intent": "remember_command",
+     "plan": {
+      "query": "Remember that my locker number is 318.",
+      "intent": "remember_command",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "locker"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.9,
+      "tier": 1
+     },
+     "receipt": {
+      "turn_id": 1,
+      "items": [
+       {
+        "memory_id": "11613d79-7146-4164-b675-2fe0b1772553",
+        "seq_no": 1,
+        "type": "semantic",
+        "state": "stored+indexed",
+        "content": "The user stated that their locker number is 318.",
+        "note": "the user explicitly asked to remember this",
+        "needs_review": false,
+        "gate": {
+         "action": "store",
+         "confidence": 0.95,
+         "explanation": "the user explicitly asked to remember this",
+         "score": 0.7232,
+         "factors": {
+          "importance": 0.8,
+          "relevance": 0.8407,
+          "novelty": 0.5157,
+          "repetition": 0.0,
+          "confidence": 0.9,
+          "temporal": 1.0,
+          "usefulness": 0.8681,
+          "familiarity": 0.9686
+         },
+         "rule": "explicit"
+        }
+       }
+      ],
+      "explicit": true,
+      "error": null
+     },
+     "candidates": [
+      {
+       "id": "11613d79-7146-4164-b675-2fe0b1772553",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 0.8407,
+       "lexical": 0.0,
+       "hits": [
+        "content",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 1.3085,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.1384,
+        "recency": 0.0,
+        "salience": 0.08,
+        "confidence": 0.09,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 0.8407,
+        "lexical": 0.0,
+        "salience": 0.8,
+        "confidence": 0.9,
+        "recency": 1.0,
+        "type_prior": 0.5538,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 1.0,
+        "key_none": 0.0,
+        "h_content": 1.0,
+        "h_cue": 0.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [],
+     "latency_s": 5.7,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "Forget my locker number.",
+     "answer": "Your locker number has been forgotten.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:17+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nSAVE RECEIPT (from the storage layer \u2014 the only evidence of saving)\n- [S:1] (the memory the user asked to forget \u2014 content withheld) \u2192 forgotten (removed)",
+     "intent": "remember_command",
+     "plan": {
+      "query": "Forget my locker number.",
+      "intent": "remember_command",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "locker"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.9,
+      "tier": 1
+     },
+     "receipt": {
+      "turn_id": null,
+      "items": [
+       {
+        "memory_id": "11613d79-7146-4164-b675-2fe0b1772553",
+        "seq_no": 1,
+        "type": "semantic",
+        "state": "forgotten",
+        "content": "The user stated that their locker number is 318.",
+        "note": "verified absent from vectors and FTS",
+        "needs_review": false,
+        "gate": null
+       }
+      ],
+      "explicit": true,
+      "error": null
+     },
+     "candidates": [],
+     "checks": [],
+     "latency_s": 1.08,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my locker number?",
+     "answer": "I have no record of your locker number.  \nNOT FOUND",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:17+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nNOT FOUND\n- locker: no record (semantic; best score 0.00 below threshold 0.38)\n- locker number: no record (semantic; best score 0.00 below threshold 0.38)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "What is my locker number?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "locker",
+       "locker_number"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "My locker number is ___.",
+       "I have locker number ___."
+      ],
+      "subqueries": [],
+      "confidence": 0.85,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase found: 'no record'",
+       "kind": "deterministic"
+      },
+      {
+       "name": "answer_not_contains",
+       "passed": true,
+       "detail": "ok",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 27.72,
+     "error": null,
+     "passed": true
+    }
+   ]
+  }
+ ]
+}

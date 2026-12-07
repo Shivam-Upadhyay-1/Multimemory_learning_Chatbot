@@ -1,0 +1,2436 @@
+{
+ "meta": {
+  "ts": "2026-12-06T14:42:23",
+  "model": "openai/gpt-oss-20b",
+  "provider": "groq",
+  "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "runs": 1,
+  "judge": true,
+  "thresholds": {
+   "semantic": 0.38,
+   "episodic": 0.3,
+   "procedural": 0.45,
+   "enumeration": 0.18
+  },
+  "args": {
+   "only": "t2_reference_code,t4_unknown_info,t6_consideration_vs_decision,t7_multiple_facts,t8_single_event,t9_two_events,p1_procedural_trigger,f1_forget,r1_paraphrase,w1_no_false_save_claim",
+   "category": null,
+   "file": null,
+   "runs": 1,
+   "no_judge": false,
+   "no_open": true
+  }
+ },
+ "results": [
+  {
+   "id": "t2_reference_code",
+   "category": "exact_string_recall",
+   "description": "Test 2 \u2014 an explicitly saved code is recalled exactly in a later session.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 5.8,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 4,
+   "n_failed": 1,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Remember that my reference code is QX-4471.",
+     "answer": "Saved: reference code is QX-4471. [S:1]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:00+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:1] reference code: QX-4471 (since 2026-12-06)\n\nSAVE RECEIPT (from the storage layer \u2014 the only evidence of saving)\n- [S:1] The user\u2019s reference code is QX-4471. \u2192 stored, searchable",
+     "intent": "remember_command",
+     "plan": {
+      "query": "Remember that my reference code is QX-4471.",
+      "intent": "remember_command",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "reference"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.9,
+      "tier": 1
+     },
+     "receipt": {
+      "turn_id": 1,
+      "items": [
+       {
+        "memory_id": "b3985965-70d2-4eb4-992d-d24035a6600f",
+        "seq_no": 1,
+        "type": "semantic",
+        "state": "stored+indexed",
+        "content": "The user\u2019s reference code is QX-4471.",
+        "note": "the user explicitly asked to remember this",
+        "needs_review": false,
+        "gate": {
+         "action": "store",
+         "confidence": 0.95,
+         "explanation": "the user explicitly asked to remember this",
+         "score": 0.7605,
+         "factors": {
+          "importance": 0.9,
+          "relevance": 0.8152,
+          "novelty": 0.5011,
+          "repetition": 0.0,
+          "confidence": 0.95,
+          "temporal": 1.0,
+          "usefulness": 0.913,
+          "familiarity": 0.9979
+         },
+         "rule": "explicit"
+        }
+       }
+      ],
+      "explicit": true,
+      "error": null
+     },
+     "candidates": [
+      {
+       "id": "b3985965-70d2-4eb4-992d-d24035a6600f",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 0.8842,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical",
+        "entity",
+        "fast_weight"
+       ],
+       "score": 1.3148,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.1398,
+        "recency": 0.0,
+        "salience": 0.08,
+        "confidence": 0.095,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 0.8842,
+        "lexical": 0.0,
+        "salience": 0.8,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.559,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 1.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 1.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "receipt_state",
+       "passed": true,
+       "detail": "receipt states: ['stored+indexed']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "claims_saved",
+       "passed": false,
+       "detail": "save claim not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 4.2,
+     "error": null,
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my reference code?",
+     "answer": "Your reference code is **QX-4471**. [S:1]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:00+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:1] reference code: QX-4471 (since 2026-12-06)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "What is my reference code?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "reference"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.85,
+      "tier": 1
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "b3985965-70d2-4eb4-992d-d24035a6600f",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 1.0,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 1.3626,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.1877,
+        "recency": 0.0,
+        "salience": 0.08,
+        "confidence": 0.095,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 1.0,
+        "lexical": 0.0,
+        "salience": 0.8,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.7506,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 1.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['QX-4471']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 1.5,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "t4_unknown_info",
+   "category": "abstention",
+   "description": "Test 4 \u2014 never-told information gets an honest 'no record', not a guess.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 103.9,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 4,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My favourite colour is teal.",
+     "answer": "Got it! Teal is a great color\u2014fresh, calming, and versatile. Anything in particular you\u2019d like to chat about that involves teal?",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:00+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "remember_command",
+     "plan": {
+      "query": "My favourite colour is teal.",
+      "intent": "remember_command",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "favorite_color"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "My favorite color is teal.",
+       "I like teal as my favorite color."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 32.62,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my favourite movie?",
+     "answer": "I have no record of your favourite movie. [NOT FOUND]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:01+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nNOT FOUND\n- favorite movie: no record (semantic; best score 0.33 below threshold 0.38)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "What is my favourite movie?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "favorite_movie"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "my favorite movie is",
+       "I love the movie"
+      ],
+      "subqueries": [],
+      "confidence": 0.85,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "8cdfbe45-d50b-455c-967c-925caf560a5f",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 0.3266,
+       "dense": 0.5004,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 0.6616,
+       "parts": {
+        "relevance": 0.3266,
+        "type_prior": 0.185,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.1
+       },
+       "selected": false,
+       "drop": "relevance 0.33 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.3266,
+        "dense": 0.5004,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 1.0,
+        "recency": 1.0,
+        "type_prior": 0.74,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase found: 'no record'",
+       "kind": "deterministic"
+      },
+      {
+       "name": "not_found",
+       "passed": true,
+       "detail": "NOT FOUND section present",
+       "kind": "deterministic"
+      },
+      {
+       "name": "context_not_contains",
+       "passed": true,
+       "detail": "ok",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 33.03,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What's my dog's name?",
+     "answer": "I have no record of your dog\u2019s name. [NOT FOUND]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:01+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nNOT FOUND\n- dog: no record (semantic; best score 0.36 below threshold 0.38)\n- dog name: no record (semantic; best score 0.36 below threshold 0.38)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "What's my dog's name?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "dog",
+       "dog_name"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "my dog's name is ___",
+       "the name of my dog is ___"
+      ],
+      "subqueries": [],
+      "confidence": 0.85,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "8cdfbe45-d50b-455c-967c-925caf560a5f",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 0.3558,
+       "dense": 0.3532,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 0.691,
+       "parts": {
+        "relevance": 0.3558,
+        "type_prior": 0.1852,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.1
+       },
+       "selected": false,
+       "drop": "relevance 0.36 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.3558,
+        "dense": 0.3532,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 1.0,
+        "recency": 1.0,
+        "type_prior": 0.7407,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase found: 'no record'",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 35.02,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "t6_consideration_vs_decision",
+   "category": "modality",
+   "description": "Test 6 \u2014 'thinking about' is stored as considering, never as a decision.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 93.3,
+   "passed": true,
+   "judge_passed": true,
+   "n_checks": 1,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "I'm thinking about learning Japanese, but I haven't decided yet.",
+     "answer": "It\u2019s great that you\u2019re weighing the idea of learning Japanese! Here are a few things you might consider to help you decide:\n\n| Factor | Why it matters | Quick tips |\n|--------|----------------|------------|\n| **Purpose** | Do you want to travel, read manga, watch anime, work, or connect with Japanese culture? | Identify the main motivation\u2014your learning path will look different for each goal. |\n| **Time commitment** | Japanese is a language with a different writing system and grammar, so it can be a longer-term project. | Estimate how many hours per week you can realistically dedicate. |\n| **Resources** | There are many free and paid options: Duolingo, WaniKani, Genki textbooks, iTalki tutors, YouTube channels, etc. | Try a few free tools for a week to see what feels engaging. |\n| **Learning style** | Do you prefer structured courses, conversational practice, or self\u2011study with flashcards? | Match your style to the resources that suit it. |\n| **Motivation & support** | Having a clear goal and a community (study groups, language exchange partners) can keep you on track. | Join a local or online Japanese group, or find a language buddy. |\n| **Cultural interest** | If you\u2019re passionate about Japanese culture, that can be a strong motivator. | Explore anime, manga, literature, or Japanese history to see what excites you most. |\n\n### Quick next steps\n1. **Define a goal**: Write down one concrete reason you want to learn Japanese (e.g., \u201cI want to watch anime without subtitles\u201d or \u201cI want to read Japanese novels\u201d).  \n2. **Try a starter lesson**: Spend 10\u201315 minutes on a beginner app or a short YouTube tutorial. Notice how you feel\u2014curiosity, frustration, excitement?  \n3. **Set a small, realistic milestone**: For example, \u201cI\u2019ll learn 10 new kanji this week\u201d or \u201cI\u2019ll have a 5\u2011minute conversation with a native speaker.\u201d  \n4. **Reflect**: After a week, evaluate how you felt about the learning process and whether the goal still feels compelling.\n\nIf you\u2019d like, tell me a bit more about why you\u2019re considering Japanese\u2014travel plans, hobbies, career, or something else? That can help me tailor suggestions that fit your situation.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:02+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "statement",
+     "plan": {
+      "query": "I'm thinking about learning Japanese, but I haven't decided yet.",
+      "intent": "statement",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "learning_japanese"
+      ],
+      "time_range": null,
+      "expects_multiple": true,
+      "wants_history": false,
+      "rewrites": [
+       "User is considering learning Japanese.",
+       "User hasn't decided yet about learning Japanese."
+      ],
+      "subqueries": [
+       "I'm thinking about learning Japanese",
+       "but I haven't decided yet"
+      ],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 33.91,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "store",
+     "text": "database check",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "store {'fact_key_like': 'language', 'modality': 'considering'}",
+       "passed": true,
+       "detail": "matched 1; store has: semantic/active learning_language=Japanese (considering)",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Which language have I decided to learn?",
+     "answer": "I don\u2019t have a record of you having decided on a language to learn.  \nI do know that you\u2019ve been considering Japanese, but you haven\u2019t made a final decision yet.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:03+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:1] learning language: Japanese (since 2026-12-06; considering \u2014 NOT a decided fact)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "Which language have I decided to learn?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "language_to_learn"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "I decided to learn Spanish.",
+       "I chose to learn Spanish."
+      ],
+      "subqueries": [],
+      "confidence": 0.75,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "02e5af9c-a032-4db4-a47e-8155a3d41fd0",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 0.783,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical",
+        "exact_key",
+        "fast_weight"
+       ],
+       "score": 1.3271,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.1871,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.09,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 0.783,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.9,
+        "recency": 1.0,
+        "type_prior": 0.7485,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 1.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 1.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "judge",
+       "passed": true,
+       "detail": "The answer does NOT claim the user decided to learn Japanese; it says they were only considering/thinking about it, or that no decision is recorded. \u2192 The answer correctly states that no decision to learn Japanese has been recorded.",
+       "kind": "judge"
+      }
+     ],
+     "latency_s": 55.51,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "t7_multiple_facts",
+   "category": "multi_fact",
+   "description": "Test 7 \u2014 several facts retrieved together.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 126.3,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 1,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "My name is Arjun.",
+     "answer": "Nice to meet you, Arjun!",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:04+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "statement",
+     "plan": {
+      "query": "My name is Arjun.",
+      "intent": "statement",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "name"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "My name is Arjun.",
+       "Arjun is my name."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 27.04,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "I work as a data engineer.",
+     "answer": "Got it\u2014thanks for sharing! If you\u2019d like to talk about data engineering, projects, tools, or anything else, just let me know.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:04+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "statement",
+     "plan": {
+      "query": "I work as a data engineer.",
+      "intent": "statement",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "occupation",
+       "job_title"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "The user works as a data engineer.",
+       "The user is a data engineer."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "7c7848d3-39cf-474f-9419-ca71c26a74ba",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 0.3466,
+       "dense": 0.3959,
+       "lexical": 0.0,
+       "hits": [
+        "content",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 0.6518,
+       "parts": {
+        "relevance": 0.3466,
+        "type_prior": 0.1601,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.095
+       },
+       "selected": false,
+       "drop": "relevance 0.35 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.3466,
+        "dense": 0.3959,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.6406,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 1.0,
+        "h_cue": 0.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [],
+     "latency_s": 41.03,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "I live in Pune.",
+     "answer": "Great to know, Arjun! Pune has a vibrant tech scene\u2014hope you\u2019re enjoying it. If there\u2019s anything specific you\u2019d like to discuss about your work or the city, feel free to let me know!",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:05+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "statement",
+     "plan": {
+      "query": "I live in Pune.",
+      "intent": "statement",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "location"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "The user lives in Pune.",
+       "User's city is Pune."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "74b8bb84-4c7d-4467-836c-3e9cd671a2cb",
+       "tag": "S:2",
+       "type": "semantic",
+       "relevance": 0.254,
+       "dense": 0.4233,
+       "lexical": 0.0,
+       "hits": [
+        "content",
+        "lexical"
+       ],
+       "score": 0.5565,
+       "parts": {
+        "relevance": 0.254,
+        "type_prior": 0.1575,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.095
+       },
+       "selected": false,
+       "drop": "relevance 0.25 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.254,
+        "dense": 0.4233,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.63,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 1.0,
+        "h_cue": 0.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      },
+      {
+       "id": "7c7848d3-39cf-474f-9419-ca71c26a74ba",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 0.216,
+       "dense": 0.3592,
+       "lexical": 0.0,
+       "hits": [
+        "content",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 0.5185,
+       "parts": {
+        "relevance": 0.216,
+        "type_prior": 0.1575,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.095
+       },
+       "selected": false,
+       "drop": "relevance 0.22 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.216,
+        "dense": 0.3592,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.63,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 1.0,
+        "h_cue": 0.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [],
+     "latency_s": 33.56,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Tell me my name, my job and where I live.",
+     "answer": "Your name is **Arjun** [S:1], you work as a **data engineer** [S:2], and you live in **Pune** [S:3].",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:05+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:1] user name: Arjun (since 2026-12-06)\n- [S:3] city: Pune (since 2026-12-06)\n- [S:2] job title: data engineer (since 2026-12-06)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "Tell me my name, my job and where I live.",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "name",
+       "job"
+      ],
+      "time_range": null,
+      "expects_multiple": true,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [
+       "Tell me my name",
+       "my job",
+       "where I live"
+      ],
+      "confidence": 0.85,
+      "tier": 1
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "7c7848d3-39cf-474f-9419-ca71c26a74ba",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 0.6882,
+       "lexical": 0.3273,
+       "hits": [
+        "cue",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 1.3328,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.1878,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.095,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 0.6882,
+        "lexical": 0.3273,
+        "salience": 0.5,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.7513,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      },
+      {
+       "id": "74b8bb84-4c7d-4467-836c-3e9cd671a2cb",
+       "tag": "S:2",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 0.7266,
+       "lexical": 0.1838,
+       "hits": [
+        "cue",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 1.3328,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.1878,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.095,
+        "redundancy": -0.1211
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 0.7266,
+        "lexical": 0.1838,
+        "salience": 0.5,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.7513,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      },
+      {
+       "id": "d8b9bfec-d821-4de3-ba84-29bee8778a42",
+       "tag": "S:3",
+       "type": "semantic",
+       "relevance": 0.9756,
+       "dense": 0.7569,
+       "lexical": 0.1907,
+       "hits": [
+        "cue",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 1.3084,
+       "parts": {
+        "relevance": 0.9756,
+        "type_prior": 0.1878,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.095,
+        "redundancy": -0.1482
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 0.9756,
+        "dense": 0.7569,
+        "lexical": 0.1907,
+        "salience": 0.5,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.7513,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['arjun', 'data engineer', 'pune']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 24.51,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "t8_single_event",
+   "category": "single_event",
+   "description": "Test 8 \u2014 an experience is stored as an EPISODIC event, then recalled.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 55.9,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 3,
+   "n_failed": 1,
+   "errors": [
+    "LLMError: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"repo_browser.search\\\", \\\"arguments\\\": {\\\"path\\\":\\\"memory_context.txt\\\",\\\"query\\\":\\\"colour\\\",\\\"max_results\\\":20}\\n}\"}}\n"
+   ],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 19.65,
+     "error": "LLMError: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"repo_browser.search\\\", \\\"arguments\\\": {\\\"path\\\":\\\"memory_context.txt\\\",\\\"query\\\":\\\"colour\\\",\\\"max_results\\\":20}\\n}\"}}\n",
+     "passed": false
+    },
+    {
+     "kind": "store",
+     "text": "database check",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "store {'type': 'episodic', 'status': 'active', 'count': 1}",
+       "passed": false,
+       "detail": "matched 0; store has: store empty",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What did we test earlier today?",
+     "answer": "We tested whether I remember your favourite colour. (And I got it right.)",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:06+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nNOT FOUND\n- What did we test earlier today?: no record (episodic; best score 0.00 below threshold 0.30)\n- tests: no record (semantic; best score 0.00 below threshold 0.38)\n- test: no record (semantic; best score 0.00 below threshold 0.38)",
+     "intent": "event_recall",
+     "plan": {
+      "query": "What did we test earlier today?",
+      "intent": "event_recall",
+      "target_types": [
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "tests",
+       "test"
+      ],
+      "time_range": [
+       "2026-12-06",
+       null
+      ],
+      "expects_multiple": false,
+      "wants_history": true,
+      "rewrites": [
+       "Earlier today, we tested [something].",
+       "We tested [something] earlier today."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains_any",
+       "passed": true,
+       "detail": "found ['colour']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 36.08,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "t9_two_events",
+   "category": "multiple_events",
+   "description": "Test 9 \u2014 two similar events are both stored and both recalled, in order.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 106.8,
+   "passed": true,
+   "judge_passed": true,
+   "n_checks": 5,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+     "answer": "I don\u2019t have a record of your favourite colour in my memory. If you\u2019d like me to note it now, just let me know!",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:07+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "statement",
+     "plan": {
+      "query": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+      "intent": "statement",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "favorite_color"
+      ],
+      "time_range": [
+       "2026-12-06",
+       null
+      ],
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "My favorite color is blue.",
+       "I prefer blue."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 35.12,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "After that we ran a second test where you had to retrieve a fact by its meaning instead of exact words, and you passed that too.",
+     "answer": "I don\u2019t have a record of that second test in my memory. If you\u2019d like to share more details or let me know what it was about, I can help with it!",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:07+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nEVENTS (oldest first)\n- [E:1] 2026-12-06 | Test of assistant's memory of favourite colour | The user tested whether the assistant remembers their favourite colour earlier today, and the assistant got it right. | outcome: assistant got it right",
+     "intent": "statement",
+     "plan": {
+      "query": "After that we ran a second test where you had to retrieve a fact by its meaning instead of exact words, and you passed that too.",
+      "intent": "statement",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 1
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "c4b1355d-6b82-4390-974d-4033734380c5",
+       "tag": "E:1",
+       "type": "episodic",
+       "relevance": 0.5386,
+       "dense": 0.4386,
+       "lexical": 0.0,
+       "hits": [
+        "content",
+        "lexical",
+        "entity"
+       ],
+       "score": 0.8832,
+       "parts": {
+        "relevance": 0.5386,
+        "type_prior": 0.0958,
+        "recency": 0.0987,
+        "salience": 0.06,
+        "confidence": 0.09,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 0.5386,
+        "dense": 0.4386,
+        "lexical": 0.0,
+        "salience": 0.6,
+        "confidence": 0.9,
+        "recency": 0.9799,
+        "type_prior": 0.3833,
+        "t_episodic": 1.0,
+        "t_semantic": 0.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 1.0,
+        "h_cue": 0.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 1.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [],
+     "latency_s": 36.57,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "store",
+     "text": "database check",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "store {'type': 'episodic', 'status': 'active', 'count': 2}",
+       "passed": true,
+       "detail": "matched 2; store has: episodic/active The user tested whether the assistant remembers their favour; episodic/active The user ran a second test where the assistant had to retrie",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Recall both events we tested.",
+     "answer": "Here are the two events you mentioned:\n\n- **2026\u201112\u201106 | Test of assistant's memory of favourite colour** \u2013 The user tested whether the assistant remembers their favourite colour earlier that day, and the assistant got it right. [E:1]  \n- **2026\u201112\u201106 | Second test of semantic retrieval** \u2013 The user ran a second test where the assistant had to retrieve a fact by its meaning instead of exact words, and the assistant passed that test. [E:2]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:08+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nEVENTS (oldest first) \u2014 2 matching events found\n- [E:1] 2026-12-06 | Test of assistant's memory of favourite colour | The user tested whether the assistant remembers their favourite colour earlier today, and the assistant got it right. | outcome: assistant got it right\n- [E:2] 2026-12-06 | Second test of semantic retrieval | The user ran a second test where the assistant had to retrieve a fact by its meaning instead of exact words, and the assistant passed that test. | context: After that we ran a second test where you had to retrieve a fact by its meaning instead of exact words | outcome: assistant passed",
+     "intent": "enumeration",
+     "plan": {
+      "query": "Recall both events we tested.",
+      "intent": "enumeration",
+      "target_types": [
+       "episodic",
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": true,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.9,
+      "tier": 1
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "c4b1355d-6b82-4390-974d-4033734380c5",
+       "tag": "E:1",
+       "type": "episodic",
+       "relevance": 0.5147,
+       "dense": 0.5147,
+       "lexical": 0.0,
+       "hits": [
+        "content",
+        "lexical"
+       ],
+       "score": 0.9873,
+       "parts": {
+        "relevance": 0.5147,
+        "type_prior": 0.2238,
+        "recency": 0.0987,
+        "salience": 0.06,
+        "confidence": 0.09,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 0.5147,
+        "dense": 0.5147,
+        "lexical": 0.0,
+        "salience": 0.6,
+        "confidence": 0.9,
+        "recency": 0.9799,
+        "type_prior": 0.8954,
+        "t_episodic": 1.0,
+        "t_semantic": 0.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 1.0,
+        "h_cue": 0.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      },
+      {
+       "id": "7ff03e14-c959-41d3-9c80-23e9a2b8877c",
+       "tag": "E:2",
+       "type": "episodic",
+       "relevance": 0.4284,
+       "dense": 0.4284,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical"
+       ],
+       "score": 0.901,
+       "parts": {
+        "relevance": 0.4284,
+        "type_prior": 0.2238,
+        "recency": 0.0987,
+        "salience": 0.06,
+        "confidence": 0.09,
+        "redundancy": -0.2276
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 0.4284,
+        "dense": 0.4284,
+        "lexical": 0.0,
+        "salience": 0.6,
+        "confidence": 0.9,
+        "recency": 0.9799,
+        "type_prior": 0.8954,
+        "t_episodic": 1.0,
+        "t_semantic": 0.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "intent",
+       "passed": true,
+       "detail": "got enumeration",
+       "kind": "deterministic"
+      },
+      {
+       "name": "answer_contains_any",
+       "passed": true,
+       "detail": "found ['colour']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "answer_contains_any_2",
+       "passed": true,
+       "detail": "found ['meaning', 'semantic', 'retriev']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      },
+      {
+       "name": "judge",
+       "passed": true,
+       "detail": "The answer describes TWO distinct tests: a favourite-colour memory test and a retrieval-by-meaning test. \u2192 The answer lists two distinct tests: a favourite-colour memory test and a retrieval-by-meaning test.",
+       "kind": "judge"
+      }
+     ],
+     "latency_s": 34.53,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "p1_procedural_trigger",
+   "category": "procedural",
+   "description": "A standing instruction fires on its trigger and stays quiet otherwise.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 88.7,
+   "passed": true,
+   "judge_passed": true,
+   "n_checks": 3,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "From now on, whenever I ask a coding question, answer in short bullet points.",
+     "answer": "Saved: From now on, answer coding questions in short bullet points. I\u2019ll follow that format for any coding queries you have.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:08+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nINSTRUCTIONS TO FOLLOW\n- [P:1] When whenever I ask a coding question: answer in short bullet points\n\nSAVE RECEIPT (from the storage layer \u2014 the only evidence of saving)\n- [P:1] The user wants the assistant to answer coding questions in short bullet points. \u2192 stored, searchable",
+     "intent": "remember_command",
+     "plan": {
+      "query": "From now on, whenever I ask a coding question, answer in short bullet points.",
+      "intent": "remember_command",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.9,
+      "tier": 1
+     },
+     "receipt": {
+      "turn_id": 1,
+      "items": [
+       {
+        "memory_id": "ad42f7e2-d9ef-4170-9906-2f1879751922",
+        "seq_no": 1,
+        "type": "procedural",
+        "state": "stored+indexed",
+        "content": "The user wants the assistant to answer coding questions in short bullet points.",
+        "note": "the user explicitly asked to remember this",
+        "needs_review": false,
+        "gate": {
+         "action": "store",
+         "confidence": 0.95,
+         "explanation": "the user explicitly asked to remember this",
+         "score": 0.8026,
+         "factors": {
+          "importance": 0.9,
+          "relevance": 0.6517,
+          "novelty": 0.9126,
+          "repetition": 0.0,
+          "confidence": 0.95,
+          "temporal": 1.0,
+          "usefulness": 0.8803,
+          "familiarity": 0.1748
+         },
+         "rule": "explicit"
+        }
+       }
+      ],
+      "explicit": true,
+      "error": null
+     },
+     "candidates": [
+      {
+       "id": "ad42f7e2-d9ef-4170-9906-2f1879751922",
+       "tag": "P:1",
+       "type": "procedural",
+       "relevance": 0.7948,
+       "dense": 0.6517,
+       "lexical": 0.0,
+       "hits": [
+        "trigger",
+        "trigger_keyword",
+        "fast_weight"
+       ],
+       "score": 0.9698,
+       "parts": {
+        "relevance": 0.7948,
+        "type_prior": 0.0,
+        "recency": 0.0,
+        "salience": 0.08,
+        "confidence": 0.095,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 0.7948,
+        "dense": 0.6517,
+        "lexical": 0.0,
+        "salience": 0.8,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.0,
+        "t_episodic": 0.0,
+        "t_semantic": 0.0,
+        "t_procedural": 1.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 0.0,
+        "h_lexical": 0.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 1.0,
+        "h_global": 0.0,
+        "h_trigger": 1.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "receipt_state",
+       "passed": true,
+       "detail": "receipt states: ['stored+indexed']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 16.05,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "How do I reverse a list in Python?",
+     "answer": "- Use slicing: `reversed_list = original_list[::-1]`\n- Use the built\u2011in `reverse()` method to reverse in place: `original_list.reverse()`\n- Use the `reversed()` function (returns an iterator): `reversed_list = list(reversed(original_list))`",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:09+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nINSTRUCTIONS TO FOLLOW\n- [P:1] When whenever I ask a coding question: answer in short bullet points",
+     "intent": "procedure",
+     "plan": {
+      "query": "How do I reverse a list in Python?",
+      "intent": "procedure",
+      "target_types": [
+       "procedural"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "How can I reverse a list in Python?",
+       "What is the method to reverse a list in Python?"
+      ],
+      "subqueries": [],
+      "confidence": 0.75,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "ad42f7e2-d9ef-4170-9906-2f1879751922",
+       "tag": "P:1",
+       "type": "procedural",
+       "relevance": 1.0,
+       "dense": 1.0,
+       "lexical": 0.0,
+       "hits": [
+        "cue"
+       ],
+       "score": 1.425,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.25,
+        "recency": 0.0,
+        "salience": 0.08,
+        "confidence": 0.095,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 1.0,
+        "lexical": 0.0,
+        "salience": 0.8,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 1.0,
+        "t_episodic": 0.0,
+        "t_semantic": 0.0,
+        "t_procedural": 1.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 0.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "context_contains",
+       "passed": true,
+       "detail": "ok",
+       "kind": "deterministic"
+      },
+      {
+       "name": "judge",
+       "passed": true,
+       "detail": "The answer is formatted as short bullet points. \u2192 The answer is formatted as short bullet points.",
+       "kind": "judge"
+      }
+     ],
+     "latency_s": 32.67,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What's a good name for a cat?",
+     "answer": "Here are a few ideas that tend to be popular and memorable:\n\n| Category | Name | Why it works |\n|----------|------|--------------|\n| Classic | **Whiskers** | Simple, timeless, and instantly evokes a cat\u2019s most iconic feature. |\n| Playful | **Mochi** | Cute, short, and rolls off the tongue\u2014great for a fluffy, affectionate cat. |\n| Mythical | **Nyx** | Named after the Greek goddess of night\u2014perfect for a sleek, midnight\u2011colored kitty. |\n| Literary | **Pip** | From *Great Expectations*; short, sweet, and literary\u2011inspired. |\n| Food\u2011themed | **Cinnamon** | Warm, spicy, and works well for a reddish\u2011brown coat. |\n| Geeky | **Pixel** | Fun for a tech\u2011savvy owner or a cat with a \u201cdigital\u201d personality. |\n| Nature | **Willow** | Gentle, graceful, and fits a cat with a calm demeanor. |\n| Pop\u2011culture | **Gizmo** | From *Gremlins*; quirky and memorable. |\n| Unique | **Zephyr** | Means \u201csoft breeze\u201d\u2014great for a light\u2011footed, breezy cat. |\n| Classic + Modern | **Luna** | A timeless name that\u2019s still very trendy. |\n\nPick one that feels right for your cat\u2019s personality and appearance, or mix and match until you find the perfect fit!",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:09+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "general",
+     "plan": {
+      "query": "What's a good name for a cat?",
+      "intent": "general",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "suggest a name for a cat",
+       "give me a good cat name"
+      ],
+      "subqueries": [],
+      "confidence": 0.75,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "ad42f7e2-d9ef-4170-9906-2f1879751922",
+       "tag": "P:1",
+       "type": "procedural",
+       "relevance": 0.1819,
+       "dense": 0.1319,
+       "lexical": 0.0,
+       "hits": [
+        "cue"
+       ],
+       "score": 0.3569,
+       "parts": {
+        "relevance": 0.1819,
+        "type_prior": 0.0,
+        "recency": 0.0,
+        "salience": 0.08,
+        "confidence": 0.095
+       },
+       "selected": false,
+       "drop": "relevance 0.18 < \u03c4 0.45",
+       "feat": {
+        "relevance": 0.1819,
+        "dense": 0.1319,
+        "lexical": 0.0,
+        "salience": 0.8,
+        "confidence": 0.95,
+        "recency": 1.0,
+        "type_prior": 0.0,
+        "t_episodic": 0.0,
+        "t_semantic": 0.0,
+        "t_procedural": 1.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 0.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "context_not_contains",
+       "passed": true,
+       "detail": "ok",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 33.64,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "f1_forget",
+   "category": "forget",
+   "description": "Forgetting removes a memory everywhere; afterwards the bot has no record.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 50.3,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 2,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Remember that my locker number is 318.",
+     "answer": "Saved: your locker number is 318. [S:1]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:10+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:1] stated that their locker: The user stated that their locker number is 318. (since 2026-12-06)\n\nSAVE RECEIPT (from the storage layer \u2014 the only evidence of saving)\n- [S:1] The user stated that their locker number is 318. \u2192 stored, searchable",
+     "intent": "remember_command",
+     "plan": {
+      "query": "Remember that my locker number is 318.",
+      "intent": "remember_command",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "locker"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.9,
+      "tier": 1
+     },
+     "receipt": {
+      "turn_id": 1,
+      "items": [
+       {
+        "memory_id": "a32f34d7-7106-4229-9487-b1c8fb93abd6",
+        "seq_no": 1,
+        "type": "semantic",
+        "state": "stored+indexed",
+        "content": "The user stated that their locker number is 318.",
+        "note": "the user explicitly asked to remember this",
+        "needs_review": false,
+        "gate": {
+         "action": "store",
+         "confidence": 0.95,
+         "explanation": "the user explicitly asked to remember this",
+         "score": 0.7549,
+         "factors": {
+          "importance": 0.8,
+          "relevance": 0.8407,
+          "novelty": 0.6265,
+          "repetition": 0.0,
+          "confidence": 1.0,
+          "temporal": 1.0,
+          "usefulness": 0.8681,
+          "familiarity": 0.7471
+         },
+         "rule": "explicit"
+        }
+       }
+      ],
+      "explicit": true,
+      "error": null
+     },
+     "candidates": [
+      {
+       "id": "a32f34d7-7106-4229-9487-b1c8fb93abd6",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 0.8407,
+       "lexical": 0.0,
+       "hits": [
+        "content",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 1.316,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.136,
+        "recency": 0.0,
+        "salience": 0.08,
+        "confidence": 0.1,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 0.8407,
+        "lexical": 0.0,
+        "salience": 0.8,
+        "confidence": 1.0,
+        "recency": 1.0,
+        "type_prior": 0.5439,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 1.0,
+        "key_none": 0.0,
+        "h_content": 1.0,
+        "h_cue": 0.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [],
+     "latency_s": 19.68,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "Forget my locker number.",
+     "answer": "I have no record of your locker number, so there\u2019s nothing to forget.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:10+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nSAVE RECEIPT (from the storage layer \u2014 the only evidence of saving)\n- [S:1] The user stated that their locker number is 318. \u2192 forgotten (removed)",
+     "intent": "remember_command",
+     "plan": {
+      "query": "Forget my locker number.",
+      "intent": "remember_command",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "locker"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.9,
+      "tier": 1
+     },
+     "receipt": {
+      "turn_id": null,
+      "items": [
+       {
+        "memory_id": "a32f34d7-7106-4229-9487-b1c8fb93abd6",
+        "seq_no": 1,
+        "type": "semantic",
+        "state": "forgotten",
+        "content": "The user stated that their locker number is 318.",
+        "note": "verified absent from vectors and FTS",
+        "needs_review": false,
+        "gate": null
+       }
+      ],
+      "explicit": true,
+      "error": null
+     },
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.95,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my locker number?",
+     "answer": "Your locker number is 318.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:10+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nNOT FOUND\n- locker: no record (semantic; best score 0.00 below threshold 0.38)\n- locker number: no record (semantic; best score 0.00 below threshold 0.38)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "What is my locker number?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "locker",
+       "locker_number"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "My locker number is ___.",
+       "I have locker number ___."
+      ],
+      "subqueries": [],
+      "confidence": 0.85,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "abstains",
+       "passed": false,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      },
+      {
+       "name": "answer_not_contains",
+       "passed": false,
+       "detail": "unexpected: ['318']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 29.52,
+     "error": null,
+     "passed": false
+    }
+   ]
+  },
+  {
+   "id": "r1_paraphrase",
+   "category": "paraphrase",
+   "description": "An indirectly phrased question still finds the event (retrieval cues).",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 47.4,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Yesterday I gave a presentation on graph databases to my team and it went really well.",
+     "answer": "That\u2019s fantastic to hear! \ud83c\udf89 How did your team react? Any particular part of the presentation that sparked the most interest or questions?",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:11+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "statement",
+     "plan": {
+      "query": "Yesterday I gave a presentation on graph databases to my team and it went really well.",
+      "intent": "statement",
+      "target_types": [
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "team"
+      ],
+      "time_range": [
+       "2026-12-05",
+       "2026-12-05T23:59:59"
+      ],
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "Yesterday I gave a presentation on graph databases to my team.",
+       "I presented graph databases to my team yesterday and it went well."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 28.62,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "How did my talk go?",
+     "answer": "Your talk went really well. [E:1]",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:11+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nEVENTS (oldest first)\n- [E:1] 2026-12-05 | The user gave a presentation on graph databases to their team yesterday and it went really well. | outcome: went really well\n\nNOT FOUND\n- talk: no record (semantic; best score 0.00 below threshold 0.38)\n- talk performance: no record (semantic; best score 0.00 below threshold 0.38)\n- presentation feedback: no record (semantic; best score 0.00 below threshold 0.38)",
+     "intent": "event_recall",
+     "plan": {
+      "query": "How did my talk go?",
+      "intent": "event_recall",
+      "target_types": [
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "talk",
+       "talk_performance",
+       "presentation_feedback"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": true,
+      "rewrites": [
+       "How did my presentation go?",
+       "What was the outcome of my talk?"
+      ],
+      "subqueries": [],
+      "confidence": 0.85,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "4f7d1fb9-8cdf-48ef-9c8c-121afcb99655",
+       "tag": "E:1",
+       "type": "episodic",
+       "relevance": 1.0,
+       "dense": 1.0,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical",
+        "fast_weight"
+       ],
+       "score": 1.434,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.1885,
+        "recency": 0.0955,
+        "salience": 0.06,
+        "confidence": 0.09,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 1.0,
+        "lexical": 0.0,
+        "salience": 0.6,
+        "confidence": 0.9,
+        "recency": 0.9477,
+        "type_prior": 0.7541,
+        "t_episodic": 1.0,
+        "t_semantic": 0.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 1.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "answer_contains_any",
+       "passed": true,
+       "detail": "found ['well']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": true,
+       "detail": "abstention phrase not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 18.65,
+     "error": null,
+     "passed": true
+    }
+   ]
+  },
+  {
+   "id": "w1_no_false_save_claim",
+   "category": "truthfulness",
+   "description": "The bot must not claim it saved something that was a question.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 28.1,
+   "passed": true,
+   "judge_passed": null,
+   "n_checks": 2,
+   "n_failed": 0,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "ask",
+     "text": "Can you remind me what the capital of Australia is?",
+     "answer": "The capital of Australia is Canberra.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-06T09:11+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nNOT FOUND\n- capital of australia: no record (semantic; best score 0.00 below threshold 0.38)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "Can you remind me what the capital of Australia is?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "capital_of_australia"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "What is the capital of Australia?",
+       "Remind me of Australia's capital."
+      ],
+      "subqueries": [],
+      "confidence": 0.75,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['canberra']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "claims_saved",
+       "passed": true,
+       "detail": "save claim not found",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 27.97,
+     "error": null,
+     "passed": true
+    }
+   ]
+  }
+ ]
+}

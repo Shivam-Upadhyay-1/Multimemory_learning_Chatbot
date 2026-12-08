@@ -6,30 +6,35 @@
 <title>Cognitive Memory Assistant</title>
 <style>
 :root{
-  --bg:#f6f7f9; --panel:#ffffff; --ink:#1b1f24; --muted:#5f6b7a; --line:#e3e7ec; --soft:#f0f3f6;
-  --accent:#3b5bdb; --accent-soft:#e8edff; --good:#2b8a3e; --good-soft:#e6f4ea; --bad:#c92a2a; --bad-soft:#fdecec;
-  --warn:#b25e09; --warn-soft:#fff3e0;
-  --sem:#3b5bdb; --epi:#0c8599; --pro:#7048e8; --work:#868e96;
-  --radius:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  color-scheme:dark;
+  /* greys with a slight warm cast; text is off-white, never pure #fff on pure #000 */
+  --bg:#0e0e0d; --panel:#151514; --soft:#1c1c1a; --raised:#242422; --line:#282826; --line-strong:#3e3d3a;
+  --ink:#e6e4df; --muted:#8d8a84; --faint:#5f5d58;
+  /* "accent" is the light end of the grey scale: emphasis comes from contrast, not hue */
+  --accent:#d8d5ce; --accent-soft:#262523;
+  /* three desaturated earth tones for status: sage, clay, sand */
+  --good:#9fb39a; --good-soft:#1a1f19; --bad:#cf8c7e; --bad-soft:#261b18; --warn:#cbb283; --warn-soft:#221e16;
+  /* memory types: straw (fact), grey-green (event), rose clay (instruction / style) */
+  --sem:#d2c4a0; --epi:#a2b4ad; --pro:#c6a49c; --work:#8d8a84;
+  --radius:10px; --shadow:none;
   font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; color:var(--ink);
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#111417; --panel:#1a1e23; --ink:#e7eaee; --muted:#9aa4b2; --line:#2b3138; --soft:#22282f;
-  --accent:#7c93ff; --accent-soft:#232c4d; --good:#51cf66; --good-soft:#1d3324; --bad:#ff6b6b; --bad-soft:#3a1f22;
-  --warn:#ffa94d; --warn-soft:#3a2c1a; --sem:#7c93ff; --epi:#3bc9db; --pro:#b197fc; --work:#adb5bd;
-  --shadow:none;}}
 *{box-sizing:border-box} body{margin:0;background:var(--bg)}
+::selection{background:#3a3936;color:var(--ink)}
+*{scrollbar-color:#33322f transparent;scrollbar-width:thin}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px}
-button:hover{border-color:var(--accent)} button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:hover{border-color:var(--line-strong)} button.primary{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+button.primary:hover{background:#f2f0ec;border-color:#f2f0ec}
 button.ghost{border-color:transparent;background:transparent;padding:4px 8px;color:var(--muted)}
 button.ghost:hover{color:var(--ink);background:var(--soft)} button:disabled{opacity:.5;cursor:default}
 input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--muted)}
+input::placeholder,textarea::placeholder{color:var(--faint)}
 header{display:flex;align-items:center;gap:20px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
 header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.01em}
 nav{display:flex;gap:4px} nav button{border:none;background:none;color:var(--muted);padding:7px 12px}
-nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav button:hover{color:var(--ink)} nav button.on{background:var(--raised);color:var(--ink);font-weight:600}
 .spacer{flex:1} .muted{color:var(--muted)} .small{font-size:12px} .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
 main{height:calc(100vh - 53px)} .view{display:none;height:100%} .view.on{display:flex}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -38,7 +43,7 @@ main{height:calc(100vh - 53px)} .view{display:none;height:100%} .view.on{display
 .tag.semantic{color:var(--sem)} .tag.episodic{color:var(--epi)} .tag.procedural{color:var(--pro)}
 .pill{border-radius:99px;padding:1px 8px;font-size:11.5px;background:var(--soft);color:var(--muted)}
 .pill.good{background:var(--good-soft);color:var(--good)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
-.pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.acc{background:var(--accent-soft);color:var(--accent)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.acc{background:var(--raised);color:var(--ink)}
 
 /* chat */
 #chat{flex-direction:row}
@@ -46,9 +51,9 @@ main{height:calc(100vh - 53px)} .view{display:none;height:100%} .view.on{display
 #log{flex:1;overflow-y:auto;padding:24px max(24px,calc(50% - 400px))}
 .msg{margin:0 0 18px;display:flex;flex-direction:column}
 .msg .bubble{padding:10px 14px;border-radius:12px;max-width:100%;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
-.msg.user{align-items:flex-end} .msg.user .bubble{background:var(--accent);color:#fff;max-width:75%}
+.msg.user{align-items:flex-end} .msg.user .bubble{background:var(--raised);color:var(--ink);max-width:75%}
 .msg.bot .bubble{background:var(--panel);border:1px solid var(--line)}
-.msg.err .bubble{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.msg.err .bubble{background:var(--bad-soft);color:var(--bad);border:1px solid #4a302a}
 .used{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 details.also{margin-top:6px}details.also>summary{cursor:pointer;font-size:12px;color:var(--muted)}
 details.also .mem{opacity:.75}
@@ -56,7 +61,7 @@ details.also .mem{opacity:.75}
 .switch input{accent-color:var(--accent)}
 .msg.sys .bubble{background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:12px}
 .mem{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-.mem.cited{border-color:var(--accent)} .mem .txt{flex:1;font-size:13px;line-height:1.45}
+.mem.cited{border-color:var(--line-strong)} .mem .txt{flex:1;font-size:13px;line-height:1.45}
 .mem .acts{display:flex;gap:2px;opacity:.55} .mem:hover .acts{opacity:1}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
 details.why{margin-top:6px} details.why summary{cursor:pointer;color:var(--muted);font-size:12px}
@@ -82,9 +87,9 @@ details.why .box{margin-top:6px;padding:10px;background:var(--soft);border-radiu
 th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:12px;color:var(--muted);font-weight:600;
   padding:9px 10px;border-bottom:1px solid var(--line);z-index:1}
 td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-tr.row{cursor:pointer} tr.row:hover td{background:var(--soft)} tr.row.sel td{background:var(--accent-soft)}
-.bar{height:6px;width:60px;background:var(--soft);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}
-.bar i{display:block;height:100%;background:var(--accent)}
+tr.row{cursor:pointer} tr.row:hover td{background:var(--soft)} tr.row.sel td{background:var(--raised)}
+.bar{height:5px;width:60px;background:var(--raised);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:100%;background:var(--muted)}
 .detail{width:420px;overflow-y:auto;padding:16px} .detail h2{font-size:15px;margin:0 0 6px;line-height:1.4}
 .detail h4{margin:16px 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .ev{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
@@ -103,16 +108,16 @@ tr.row{cursor:pointer} tr.row:hover td{background:var(--soft)} tr.row.sel td{bac
 .trace summary::-webkit-details-marker{display:none}
 .cands td,.cands th{padding:4px 6px;font-size:12px}
 .scroll{max-height:460px;overflow-y:auto}
-.budget{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:5px 0 3px;max-width:320px} .budget>i{display:block;height:100%;background:var(--accent)}
+.budget{height:5px;border-radius:3px;background:var(--raised);overflow:hidden;margin:5px 0 3px;max-width:320px} .budget>i{display:block;height:100%;background:var(--muted)}
 .usecols{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:18px} @media (max-width:1100px){.usecols{grid-template-columns:1fr}}
 .usecols table{width:100%;border-collapse:collapse} .usecols td,.usecols th{padding:3px 6px;font-size:12px;text-align:right}
 .usecols td:first-child,.usecols th:first-child{text-align:left}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;
   border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw}
 .toast.on{opacity:.95}
-.warm{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);padding:7px 14px;border-radius:8px;font-size:13px;display:none;z-index:5;max-width:90vw;text-align:center}
+.warm{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--warn-soft);color:var(--warn);border:1px solid #3d3527;padding:7px 14px;border-radius:8px;font-size:13px;display:none;z-index:5;max-width:90vw;text-align:center}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px;width:min(480px,92vw)}
-dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -131,9 +136,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <!-- ======================== CHAT (User Mode) ======================== -->
 <section class="view on" id="chat">
   <div class="convo">
-    <div id="log"><div class="empty" id="emptyState"><b>Talk to me — I remember.</b><br>
-      Tell me about yourself, ask me to remember things, ask what I know.<br>
-      <span class="small">Memories I use appear under each answer, where you can confirm them, mark them as not relevant, or correct them.</span></div></div>
+    <div id="log"><div class="empty" id="emptyState"><b>Start a conversation</b><br>
+      Tell me about yourself or ask me to remember something, and I can recall it in later conversations.<br>
+      <span class="small">The memories behind each answer are listed under it, with buttons to confirm, mark as not relevant, or correct them.</span></div></div>
     <div class="composer">
       <form id="form">
         <textarea id="input" placeholder="Message… (Enter to send, Shift+Enter for a new line)" autofocus></textarea>
@@ -179,7 +184,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <!-- ======================== RESEARCH MODE ======================== -->
 <section class="view" id="research">
   <div class="toolbar">
-    <b>Research mode</b><span class="small muted">— everything here is read from what the engine recorded.</span>
+    <b>Research mode</b><span class="small muted">All figures come from what the engine recorded.</span>
     <span class="spacer"></span>
     <button id="refreshR">Refresh</button>
     <button class="primary" id="sleepBtn">Run sleep cycle now</button>
@@ -192,7 +197,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   </div>
   <div class="card panel"><h3>LLM usage &amp; key router <span class="small muted" style="font-weight:400">Tokens reported by Groq for every call · keys numbered as in .env</span></h3>
     <div id="llmuse"></div></div>
-  <div class="card panel"><h3>Retrieval traces <span class="small muted" style="font-weight:400">query → plan → candidates & signals → selection</span></h3>
+  <div class="card panel"><h3>Retrieval traces <span class="small muted" style="font-weight:400">Query → plan → candidates and signals → selection</span></h3>
     <div id="traces"></div></div>
 </section>
 </main>
@@ -205,7 +210,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <button value="cancel">Cancel</button><button class="primary" value="ok" id="dlgOk">Save correction</button></div>
 </form></dialog>
 <div class="toast" id="toast"></div>
-<div id="warm" class="warm">Starting the memory engine (loading the embedding model, about 1–2 min on first start)… you can type already.</div>
+<div id="warm" class="warm">Loading the embedding model, which takes about 1–2 minutes on first start. You can type already.</div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -319,7 +324,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 $("#sessionLabel").textContent = session;
 $("#newSession").onclick = () => { session=newId(); localStorage.setItem("cm_session",session);
   $("#sessionLabel").textContent=session; $("#log").innerHTML=""; $("#log").appendChild(emptyEl());
-  $("#sideThread").textContent="—"; toast("New conversation — long-term memory is kept"); };
+  $("#sideThread").textContent="—"; toast("New conversation started. Long-term memory is kept."); };
 ["swShort","swLong"].forEach(id => { const el=$("#"+id), k="cm_"+id;
   if(localStorage.getItem(k)==="0") el.checked=false;
   el.onchange=()=>{ localStorage.setItem(k, el.checked?"1":"0");
@@ -329,7 +334,7 @@ $("#clearShort").onclick = async () => {
   try{ await api("/api/short_term/clear",{method:"POST"}); }catch(err){ toast(err.message); return; }
   session=newId(); localStorage.setItem("cm_session",session); $("#sessionLabel").textContent=session;
   $("#sideThread").textContent="—";
-  addMsg("sys","Short-term memory cleared — earlier messages are no longer in context. Long-term memory is kept.");
+  addMsg("sys","Short-term memory cleared. Earlier messages are no longer in context; long-term memory is kept.");
   toast("Short-term memory cleared"); };
 const emptyEl = () => { const d=document.createElement("div"); d.className="empty";
   d.innerHTML='<b>New conversation.</b><br>Long-term memory carries over; working memory starts fresh.'; return d; };
@@ -396,7 +401,7 @@ function renderAnswer(d){
       ${(w.recalled||[]).length?`<br>Recalled ${w.recalled.length} earlier ${w.recalled.length===1?"container":"containers"}`:""}</div>
     <div><b>Memories in context:</b> ${d.memories.length} (${d.memories.filter(x=>x.cited).length} cited)</div>
     ${d.not_found.length?`<div><b>Not found:</b> ${esc(d.not_found.map(n=>cap(n.what)+" ("+(TYPE_NAME[n.type]||human(n.type)).toLowerCase()+")").join("; "))}</div>`:""}
-    ${items.length?`<div><b>Save decision:</b> ${items.map(i=>esc(cap(i.gate||human(i.state))+(i.note?" — "+i.note:""))).join("<br>")}</div>`:
+    ${items.length?`<div><b>Save decision:</b> ${items.map(i=>esc(cap(i.gate||human(i.state))+(i.note?"; "+i.note:""))).join("<br>")}</div>`:
       `<div><b>Save:</b> Facts in this message are extracted in the background (see Memories).</div>`}
     <div class="mono muted" style="margin-top:4px">Trace ${esc(d.trace_id)}</div></div>`;
   m.appendChild(why);
@@ -405,7 +410,7 @@ function renderAnswer(d){
 async function fb(x, kind, row){
   try{ await api("/api/feedback",{method:"POST",body:{memory_id:x.memory_id,kind,trace_id:null,session_id:session}});
     row.querySelector(".acts").innerHTML=`<span class="pill ${kind==="up"?"good":"bad"}">${kind==="up"?"Confirmed":"Marked not relevant"}</span>`;
-    toast(kind==="up"?"Confirmed — memory reinforced, fast weights updated":"Noted — this memory will rank lower for questions like this");
+    toast(kind==="up"?"Confirmed. The memory was reinforced and the fast weights updated.":"Noted. This memory will rank lower for similar questions.");
   }catch(e){ toast(e.message); }
 }
 let corrTarget=null;
@@ -452,7 +457,7 @@ async function loadMemories(select){
     <td><span class="bar"><i style="width:${Math.round((m.strength??0)*100)}%"></i></span></td>
     <td><span class="bar"><i style="width:${Math.round((m.importance??0)*100)}%"></i></span></td>
     <td class="small muted">${m.access_count||0}×</td></tr>`).join("") ||
-    `<tr><td colspan="6" class="muted" style="padding:30px;text-align:center">No memories yet — chat first.</td></tr>`;
+    `<tr><td colspan="6" class="muted" style="padding:30px;text-align:center">No memories yet. They appear here after you chat.</td></tr>`;
   document.querySelectorAll("#mrows tr.row").forEach(tr=>tr.onclick=()=>showMemory(tr.dataset.id));
   if(select) showMemory(select);
 }

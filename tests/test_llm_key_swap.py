@@ -62,6 +62,64 @@ def test_calls_are_spread_evenly_over_all_keys(tmp_path, monkeypatch):
     assert len(seen) == 15 and set(seen.values()) == {2}
 
 
+def test_rotation_is_strict_even_when_the_clock_does_not_move(tmp_path, monkeypatch):
+    """Windows' clock ticks every ~15 ms: calls in one tick must still rotate key 1 → 2 → … → 15 → 1."""
+    order = []
+    c = _client(tmp_path, monkeypatch, {f"TEST_LLM_KEY_{i}": f"k{i}" for i in range(1, 16)},
+                lambda r: order.append(_key(r)) or httpx.Response(200, json=OK))
+    monkeypatch.setattr("memory.llm.time.time", lambda: 1000.0)
+    for _ in range(45):
+        c.chat(MSG)
+    assert order == [f"k{i}" for i in range(1, 16)] * 3
+
+
+def test_rotation_keeps_every_key_under_a_per_minute_limit(tmp_path, monkeypatch):
+    """Mock Groq with a per-key limit of 2 requests/minute: 30 calls in one minute over 15 keys → no 429 at all,
+    while a single key would be limited from the third call."""
+    clock = [1000.0]
+    window: dict[str, list[float]] = {}
+    limited = []
+
+    def groq(r):
+        k = _key(r)
+        recent = [x for x in window.get(k, []) if clock[0] - x < 60]
+        if len(recent) >= 2:
+            limited.append(k)
+            return httpx.Response(429, text=MINUTE.replace("tokens per minute (TPM)", "requests per minute (RPM)")
+                                  % k, headers={"retry-after": "30"})
+        window[k] = recent + [clock[0]]
+        return httpx.Response(200, json=OK)
+
+    def tick():
+        clock[0] += 1.5                               # 30 calls spread over 45 s: well inside one minute
+        return clock[0]
+    c = _client(tmp_path, monkeypatch, {f"TEST_LLM_KEY_{i}": f"k{i}" for i in range(1, 16)}, groq)
+    monkeypatch.setattr("memory.llm.time.time", lambda: clock[0])
+    for _ in range(30):
+        tick()
+        assert c.chat(MSG) == "hello"
+    assert limited == []
+
+    one = _client(tmp_path, monkeypatch, {"TEST_LLM_KEY_1": "solo"}, groq)
+    one.chat(MSG); one.chat(MSG)
+    with pytest.raises(QuotaExhausted, match="rate-limited"):
+        one.chat(MSG)                                 # same per-minute limit, nothing to rotate to
+    assert limited == ["solo"]
+
+
+def test_limit_hit_switches_key_within_the_same_call(tmp_path, monkeypatch):
+    """The changing mechanism: a 429 is not returned to the chat, the same call is re-sent on the next key."""
+    seen = []
+
+    def handler(r):
+        seen.append(_key(r))
+        return httpx.Response(429, text=MINUTE % _key(r)) if _key(r) in ("k1", "k2") else \
+            httpx.Response(200, json=OK)
+    c = _client(tmp_path, monkeypatch, {f"TEST_LLM_KEY_{i}": f"k{i}" for i in range(1, 5)}, handler)
+    assert c.chat(MSG) == "hello"
+    assert seen == ["k1", "k2", "k3"]
+
+
 def test_rate_limited_key_is_skipped_until_reset(tmp_path, monkeypatch):
     seen = []
 

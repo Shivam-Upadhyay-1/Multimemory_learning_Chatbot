@@ -56,7 +56,8 @@ Legend: ✅ done · ⚠️ partial · ⬜ not started
 - ✅ `memory/llm.py`: `KeyPool` + `PooledLLMClient` (alias `GrokClient`) route every call over all keys in `.env`
   (`GROQ_API_KEY_1` … `GROQ_API_KEY_15`); rate-limited keys rest per model until their reset, same-account keys rest
   together, invalid keys are dropped, `.env` hot-reloads. `scripts/check_llm.py` checks each key. Events
-  `llm_key_rested` / `llm_key_disabled`; `GET /api/research/llm` (per-key health). 13 tests in
+  `llm_key_rested` / `llm_key_disabled`; `GET /api/research/llm` (per-key health). Strict per-call round-robin
+  (counter, not clock). 16 tests in
   `tests/test_llm_key_swap.py`. Not yet: a Research-tab panel for `/api/research/llm`.
 
 ## Stage 1 — Architecture & experimental design

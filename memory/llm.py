@@ -99,7 +99,8 @@ class _Key:
     org: Optional[str] = None                   # Groq organisation (learned from 429 bodies); limits are per org
     disabled: Optional[str] = None              # e.g. "HTTP 401 (invalid key)" — skipped until .env changes
     in_flight: int = 0
-    last_used: float = 0.0
+    last_used: float = 0.0                      # wall time, for the dashboard
+    turn: int = 0                               # rotation order: the key used longest ago has the lowest
     calls: int = 0
     ok: int = 0
     rate_limited: int = 0
@@ -110,12 +111,13 @@ class _Key:
 
 
 class KeyPool:
-    """Router over several API keys. Each call goes to the least-busy, least-recently-used key that is not resting
-    for that model; a key that hits a limit rests (per model) until its reset, and keys sharing a Groq organisation
+    """Router over several API keys. Calls rotate round-robin: every call goes to the next key (the least-busy,
+    least-recently-used one not resting for that model), so no key takes the per-minute load alone; a key that hits a limit rests (per model) until its reset, and keys sharing a Groq organisation
     rest together because Groq counts limits per organisation, not per key."""
 
     def __init__(self, entries: list[tuple[str, str]], on_event: Optional[Callable[[str, dict], None]] = None):
         self._lock = threading.Lock()
+        self._tick = 0                          # call counter (a clock can tie: ~15 ms ticks on Windows)
         self.keys: list[_Key] = []
         self.on_event = on_event
         self.load(entries)
@@ -157,7 +159,11 @@ class KeyPool:
                 rem, reset = k.budget.get(model, (None, 0.0))
                 return rem is not None and reset > now and rem < est_tokens
 
-            k = min(ready, key=lambda k: (k.in_flight, low_budget(k), k.last_used))
+            # strict round-robin over ready keys: every call moves on to the next key, so the per-minute load
+            # is spread evenly; a key already busy or short of this minute's tokens is passed over first
+            k = min(ready, key=lambda k: (k.in_flight, low_budget(k), k.turn))
+            self._tick += 1
+            k.turn = self._tick
             k.in_flight += 1
             k.calls += 1
             k.last_used = now

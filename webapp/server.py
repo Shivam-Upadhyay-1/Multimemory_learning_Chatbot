@@ -335,9 +335,18 @@ def learning():
 
 @app.get("/api/research/llm")
 def llm_keys():
-    """Key router health: per key (by env-var name) calls, rate limits, resting time; never the keys."""
-    llm = mem().llm
-    return llm.stats() if hasattr(llm, "stats") else {"keys": []}
+    """Key router health (per key, by env-var name: calls, rate limits, resting time; never the keys) and token
+    usage: last 24 h and all time from the llm_usage table, plus tokens in the last minute per model."""
+    m = mem()
+    live = m.llm.stats() if hasattr(m.llm, "stats") else {"keys": []}
+    usage_all = m.llm_usage(hours=None)
+    answers = (usage_all["by_purpose"].get("answer") or {}).get("calls", 0)
+    return {**live,
+            "usage_24h": m.llm_usage(hours=24.0),
+            "usage_all": usage_all,
+            "tokens_per_message": round(usage_all["total"]["total_tokens"] / answers) if answers else None,
+            "last_minute": (live.get("usage") or {}).get("last_minute", {}),
+            "limits": m.settings.llm.token_limits}
 
 
 def _has_col(store, table, col) -> bool:

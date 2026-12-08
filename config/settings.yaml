@@ -20,6 +20,9 @@ llm:
   pool_max_wait_s: 20             # every key resting and the first frees up within this → wait instead of failing
   pool_minute_cooldown_s: 10      # per-minute 429 with no retry time given → rest that key this long
   pool_daily_cooldown_s: 3600     # daily 429 with no retry time given → rest that key this long
+  token_limits:                   # Groq limits per ACCOUNT and model (tokens), only for "budget left" in Research.
+    openai/gpt-oss-120b: {per_day: 200000, per_minute: 8000}
+    # openai/gpt-oss-20b: {per_day: …, per_minute: …}   ← copy from console.groq.com → Settings → Limits
   temperature: 0.4
   extraction_temperature: 0.0     # NFR5
   timeout_s: 60

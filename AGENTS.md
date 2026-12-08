@@ -38,7 +38,7 @@ must be shown by a controlled experiment against a non-learned baseline.
 | 4 | Consolidation & Replay — "sleep": replay, cluster, dedupe, conflicts, episodes → facts, decay | `memory/lifecycle/consolidation.py` (+ `retention.py`); `MemoryService.sleep()`, idle scheduler, `scripts/sleep.py` |
 | 5 | Cognitive Runtime & Decision Engine | `memory/runtime.py`, `memory/service.py`, `memory/read/router.py`; API in `webapp/server.py` |
 | 6 | Retrieval & Context Integration | `memory/read/*`, `memory/attention/heuristic.py`, `memory/read/composer.py` |
-| 7 | Foundation Model Integration | `memory/llm.py` (Groq, OpenAI-compatible, key router over N keys) |
+| 7 | Foundation Model Integration | `memory/llm.py` (Groq, OpenAI-compatible, key router over N keys, token usage tracking → `llm_usage`) |
 | 8 | Research Evaluation & Monitoring | `eval/` (scenarios, baselines A/B, ablations, compare), `webapp/` Research mode (events, traces, learners, metrics) |
 
 ## 3. Decisions already made (do not re-litigate)

@@ -54,13 +54,14 @@ def main() -> None:
         sys.exit("no complete reports yet — run eval/run_eval.py (with --system A / B / --ablate …)")
     ms = {s: compute(d) for s, (_, d) in latest.items()}
     fmt = lambda x: f"{x['passed']}/{x['total']} ({round(100 * x['rate'])}%)" if x["total"] else "–"  # noqa: E731
-    lines = ["| system | model | scenarios | answer checks | " + " | ".join(METRICS) + " | internal checks | latency mean / p90 | report |",
-             "|---|---|---|---|" + "---|" * len(METRICS) + "---|---|---|"]
+    lines = ["| system | model | scenarios | answer checks | " + " | ".join(METRICS) + " | internal checks | latency mean / p90 | tokens / turn | report |",
+             "|---|---|---|---|" + "---|" * len(METRICS) + "---|---|---|---|"]
     for s, m in ms.items():
         internal = fmt(m["internal_checks"]) if s not in ("A_plain_llm", "B_plain_rag") else "n/a"
         lines.append(f"| {s} | {m['model']} | {m['scenarios']} | {fmt(m['answer_checks'])} | "
                      + " | ".join(fmt(m[k]) for k in METRICS)
-                     + f" | {internal} | {m['latency_s']['mean']} / {m['latency_s']['p90']} s | {latest[s][0]} |")
+                     + f" | {internal} | {m['latency_s']['mean']} / {m['latency_s']['p90']} s"
+                     + f" | {(m.get('tokens') or {}).get('per_turn') or '–'} | {latest[s][0]} |")
     cats = {s: _cats(d) for s, (_, d) in latest.items()}
     allc = sorted({c for v in cats.values() for c in v})
     lines += ["", "Scenarios whose answer-level checks all passed, per category:", "",

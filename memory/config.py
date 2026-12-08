@@ -41,6 +41,8 @@ class LLMSettings(BaseModel):
     pool_max_wait_s: float = 20.0             # all keys cooling, the first frees up within this → wait for it
     pool_minute_cooldown_s: float = 10.0      # per-minute 429 without a retry time → rest that key this long
     pool_daily_cooldown_s: float = 3600.0     # daily 429 without a retry time → rest that key this long
+    # Groq limits per account and model, for "budget left" in the Research view: {model: {per_day, per_minute}}
+    token_limits: dict[str, dict[str, int]] = {}
 
     @property
     def api_key(self) -> Optional[str]:

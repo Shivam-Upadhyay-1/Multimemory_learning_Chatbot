@@ -53,6 +53,8 @@ class MemoryService:
         self.llm = llm
         if hasattr(llm, "on_event"):      # key router: rested / rejected keys show up in the research event log
             llm.on_event = self._llm_event
+        if hasattr(llm, "on_usage"):      # token usage of every call → llm_usage table (Research view, cost)
+            llm.on_usage = self.store.add_llm_usage
         self.worker = OutboxWorker(self.store, self.index, self.embedder)
         self.writer = Writer(self.store, self.index, self.embedder, llm, s, self.worker)
         self.qu = QueryUnderstanding(llm, s.read.tier2_enabled, s.read.tier2_confidence)
@@ -366,6 +368,22 @@ class MemoryService:
         if n <= sum(v for k, v in seen.items() if k != "seed"):
             return {"retrained": False, "examples": n}
         return {"retrained": True, **clf.retrain()}
+
+    def llm_usage(self, hours: Optional[float] = 24.0) -> dict:
+        """Token usage from the llm_usage table: last `hours` (None = all time), with the budget left per model
+        when `llm.token_limits` gives a per-day limit (limit × number of keys, assuming one account per key)."""
+        from datetime import timedelta
+        since = iso(utcnow() - timedelta(hours=hours)) if hours else None
+        out = self.store.llm_usage_summary(since)
+        n_keys = len(getattr(self.llm, "pool", []) or [])
+        for model, row in out["by_model"].items():
+            lim = (self.settings.llm.token_limits.get(model) or {}).get("per_day")
+            if lim and n_keys and hours == 24.0:
+                cap = lim * n_keys
+                row["capacity"] = cap
+                row["left"] = max(0, cap - row["total_tokens"])
+        out["window_hours"] = hours
+        return out
 
     def _llm_event(self, kind: str, meta: dict) -> None:
         what = ", ".join(meta.get("keys") or [meta.get("key", "?")])

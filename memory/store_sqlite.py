@@ -11,6 +11,7 @@ import sqlite3
 import threading
 import uuid
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Optional
 
@@ -452,6 +453,31 @@ class SQLiteStore:
         """Inside an open transaction: one row per memory operation (Research Mode reads these)."""
         c.execute("INSERT INTO memory_events(memory_id,event_type,reason,ts,metadata_json) VALUES (?,?,?,?,?)",
                   (memory_id, event_type, reason, iso(utcnow()), json.dumps(meta or {}, default=str)))
+
+    # ------------------------------------------------------------------ LLM token usage (008)
+    def add_llm_usage(self, rec: dict[str, Any]) -> None:
+        ts = rec.get("ts")
+        ts = iso(datetime.fromtimestamp(ts, timezone.utc)) if isinstance(ts, (int, float)) else (ts or iso(utcnow()))
+        with self.tx() as c:
+            c.execute("INSERT INTO llm_usage(ts,key_label,model,purpose,prompt_tokens,completion_tokens,"
+                      "reasoning_tokens,total_tokens,latency_ms) VALUES (?,?,?,?,?,?,?,?,?)",
+                      (ts, rec.get("key", "?"), rec.get("model", "?"), rec.get("purpose", "answer"),
+                       rec.get("prompt_tokens", 0), rec.get("completion_tokens", 0), rec.get("reasoning_tokens", 0),
+                       rec.get("total_tokens", 0), rec.get("latency_ms")))
+
+    def llm_usage_summary(self, since: Optional[str] = None) -> dict[str, Any]:
+        """Token totals by model, purpose and key (since an ISO time, or all time)."""
+        where, args = ("WHERE ts >= ?", (since,)) if since else ("", ())
+        cols = ("COUNT(*) AS calls, SUM(prompt_tokens) AS prompt_tokens, SUM(completion_tokens) AS completion_tokens,"
+                " SUM(reasoning_tokens) AS reasoning_tokens, SUM(total_tokens) AS total_tokens")
+        out: dict[str, Any] = {}
+        for name, col in (("by_model", "model"), ("by_purpose", "purpose"), ("by_key", "key_label")):
+            out[name] = {r[0]: {k: (r[k] or 0) for k in r.keys()[1:]}
+                         for r in self.q(f"SELECT {col}, {cols} FROM llm_usage {where} GROUP BY {col} "
+                                         f"ORDER BY SUM(total_tokens) DESC", args)}
+        r = self.q(f"SELECT {cols} FROM llm_usage {where}", args)[0]
+        out["total"] = {k: (r[k] or 0) for k in r.keys()}
+        return out
 
     def event(self, memory_id: Optional[str], event_type: str, reason: str = "",
               meta: Optional[dict[str, Any]] = None) -> None:

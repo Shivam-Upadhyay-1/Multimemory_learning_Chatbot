@@ -28,6 +28,8 @@ def main() -> None:
 
     s = load_settings()
     llm = build_llm(s, on_event=lambda kind, meta: print(f"      ! {kind}: {meta}"))
+    last: dict = {}
+    llm.on_usage = lambda rec: last.update(rec)
     model = s.llm.model if args.main else (s.llm.aux_model or s.llm.model)
     n = args.calls or min(2 * len(llm.pool), 30)
     print(f"{len(llm.pool)} key(s) in the pool · model {model} · {n} calls\n")
@@ -41,7 +43,8 @@ def main() -> None:
         try:
             llm.chat([{"role": "user", "content": "Reply with the single word: ok"}], model=model, max_tokens=64)
             served = [k for k, v in ok_counts().items() if v > before.get(k, 0)]
-            print(f"  call {i:>2} → {', '.join(served) or '?':<22} {time.time() - t0:5.2f}s")
+            print(f"  call {i:>2} → {', '.join(served) or '?':<22} {time.time() - t0:5.2f}s  "
+                  f"{last.get('prompt_tokens', 0)} in + {last.get('completion_tokens', 0)} out tokens")
         except LLMError as e:
             failures += 1
             print(f"  call {i:>2} → FAILED: {e}")
@@ -52,7 +55,9 @@ def main() -> None:
         status = k["disabled"] or ", ".join(f"resting {m} ({r['reason']}, {r['seconds_left']:.0f}s)"
                                             for m, r in k["resting"].items()) or "ready"
         print(f"  {k['label']:<22} {k['calls']:>5} {k['ok']:>4} {k['rate_limited']:>5}  {status}")
-    print(f"\n{n - failures}/{n} calls succeeded.")
+    u = llm.usage()["by_model"].get(model, {})
+    print(f"\n{n - failures}/{n} calls succeeded · {u.get('total_tokens', 0)} tokens used "
+          f"({u.get('reasoning_tokens', 0)} of them hidden reasoning)")
     sys.exit(1 if failures else 0)
 
 

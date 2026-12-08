@@ -7,6 +7,10 @@ for that model until its reset time (per-minute or daily) and the call moves str
 rate limit costs one fast extra request instead of a wait. Keys of the same Groq organisation rest together
 (Groq limits are per organisation). 401 disables a key until .env changes. .env is re-read when it changes.
 
+Token usage: every successful call's `usage` (prompt / completion / reasoning tokens) is counted by model, purpose
+(answer, extraction, query_rewrite, topic_tiebreak, wm_summary, sleep, …) and key in `UsageMeter`, and handed to
+`on_usage` (MemoryService persists it in `llm_usage`; the eval runner puts it in its reports).
+
 `chat_json()` asks for schema-constrained output (response_format=json_schema), falls back to
 json_object if the endpoint rejects the schema, validates with Pydantic and retries with the
 validation error fed back (W3).
@@ -51,6 +55,74 @@ def _extract_json(text: str) -> str:
         text = m.group(1).strip()
     start = min((i for i in (text.find("{"), text.find("[")) if i >= 0), default=-1)
     return text[start:] if start > 0 else text
+
+
+# which part of the system made a call: chat_json schema → purpose label (plain chat() calls are "answer")
+PURPOSES = {
+    "ExtractionResult": "extraction", "LLMQueryPlan": "query_rewrite", "TopicRoute": "topic_tiebreak",
+    "CheckpointSummary": "wm_summary", "ConsolidationProposal": "sleep", "Verdict": "eval_judge",
+    "Batch": "classifier_data",
+}
+
+
+def usage_of(data: dict) -> dict:
+    """Token counts from an OpenAI-compatible response (`usage`), incl. gpt-oss hidden reasoning tokens."""
+    u = data.get("usage") or {}
+    prompt, completion = int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0)
+    details = u.get("completion_tokens_details") or {}
+    return {"prompt_tokens": prompt, "completion_tokens": completion,
+            "total_tokens": int(u.get("total_tokens") or prompt + completion),
+            "reasoning_tokens": int(details.get("reasoning_tokens") or 0)}
+
+
+class UsageMeter:
+    """Running token totals (since start) by model, purpose and key, plus a 60 s window per model."""
+
+    FIELDS = ("calls", "prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens")
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self.by_model: dict[str, dict] = {}
+        self.by_purpose: dict[str, dict] = {}
+        self.by_key: dict[str, dict] = {}
+        self._window: dict[str, list[tuple[float, int]]] = {}
+
+    def _add(self, table: dict, name: str, u: dict) -> None:
+        row = table.setdefault(name, dict.fromkeys(self.FIELDS, 0))
+        row["calls"] += 1
+        for f in self.FIELDS[1:]:
+            row[f] += u.get(f, 0)
+
+    def add(self, key: str, model: str, purpose: str, u: dict, now: float) -> None:
+        with self._lock:
+            self._add(self.by_model, model, u)
+            self._add(self.by_purpose, purpose, u)
+            self._add(self.by_key, key, u)
+            w = [x for x in self._window.get(model, []) if now - x[0] < 60] + [(now, u.get("total_tokens", 0))]
+            self._window[model] = w
+
+    def snapshot(self) -> dict:
+        now = time.time()
+        with self._lock:
+            return {"by_model": {k: dict(v) for k, v in self.by_model.items()},
+                    "by_purpose": {k: dict(v) for k, v in self.by_purpose.items()},
+                    "by_key": {k: dict(v) for k, v in self.by_key.items()},
+                    "last_minute": {m: sum(n for ts, n in w if now - ts < 60) for m, w in self._window.items()}}
+
+
+def usage_delta(before: dict, after: dict, exclude: tuple[str, ...] = ("eval_judge",)) -> dict:
+    """Tokens spent between two UsageMeter snapshots, by purpose, plus a total that leaves out `exclude`
+    (the eval judge is measurement, not the system's cost)."""
+    out: dict = {"by_purpose": {}}
+    for p, row in after["by_purpose"].items():
+        prev = before["by_purpose"].get(p, {})
+        d = {f: row[f] - prev.get(f, 0) for f in UsageMeter.FIELDS}
+        if d["calls"]:
+            out["by_purpose"][p] = d
+    kept = [d for p, d in out["by_purpose"].items() if p not in exclude]
+    for f in UsageMeter.FIELDS:
+        out[f] = sum(d[f] for d in kept)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------- key pool
@@ -254,6 +326,9 @@ class PooledLLMClient:
         self.http = httpx.Client(base_url=s.base_url.rstrip("/"), timeout=s.timeout_s)
         self._schema_ok = True           # flips to False if the endpoint rejects json_schema
         self.pool = KeyPool(entries, on_event)
+        self.meter = UsageMeter()                 # token usage since start (by model / purpose / key)
+        self.on_usage: Optional[Callable[[dict], None]] = None   # one record per successful call (persisted)
+        self._tl = threading.local()              # purpose of the call in flight on this thread
         from .config import PROJECT_ROOT
         self.env_path = PROJECT_ROOT / ".env"
         self._env_mtime = self._env_stamp()
@@ -274,7 +349,22 @@ class PooledLLMClient:
 
     def stats(self) -> dict:
         return {"base_url": self.s.base_url, "model": self.s.model, "aux_model": self.s.aux_model,
-                **self.pool.stats()}
+                **self.pool.stats(), "usage": self.meter.snapshot()}
+
+    def usage(self) -> dict:
+        return self.meter.snapshot()
+
+    def _record(self, k: "_Key", model: str, data: dict, latency_s: float) -> None:
+        u = usage_of(data)
+        purpose = getattr(self._tl, "purpose", None) or "answer"
+        now = time.time()
+        self.meter.add(k.label, model, purpose, u, now)
+        if self.on_usage:
+            try:
+                self.on_usage({"ts": now, "key": k.label, "model": model, "purpose": purpose,
+                               "latency_ms": int(latency_s * 1000), **u})
+            except Exception:  # noqa: BLE001 — accounting must never break a call
+                pass
 
     # ------------------------------------------------------------------ .env hot reload
     def _env_stamp(self) -> float:
@@ -317,6 +407,7 @@ class PooledLLMClient:
                     time.sleep(max(wait, 0.05))
                     continue
                 self._raise_unavailable(model)
+            t0 = time.time()
             try:
                 r = self.http.post("/chat/completions", json=payload,
                                    headers={"Authorization": f"Bearer {k.key}"})
@@ -358,7 +449,9 @@ class PooledLLMClient:
                 self.pool.release(k, error=True)
                 raise LLMError(f"HTTP {r.status_code}: {r.text[:400]}")
             self.pool.release(k, ok=True)
-            return r.json()
+            data = r.json()
+            self._record(k, model, data, time.time() - t0)
+            return data
         raise LLMError("exhausted retries")
 
     def _raise_unavailable(self, model: str) -> None:
@@ -377,7 +470,9 @@ class PooledLLMClient:
             f"frees up in {_fmt_wait(s['soonest_s'])}. Try again shortly or add keys ({env}_1 … {env}_N) to .env.")
 
     def chat(self, messages: list[dict], *, temperature: Optional[float] = None,
-             model: Optional[str] = None, max_tokens: int = 1024, response_format: Optional[dict] = None) -> str:
+             model: Optional[str] = None, max_tokens: int = 1024, response_format: Optional[dict] = None,
+             purpose: Optional[str] = None) -> str:
+        """purpose labels the call in token accounting (default "answer"; chat_json sets it from the schema)."""
         payload = {
             "model": model or self.s.model,
             "messages": messages,
@@ -389,7 +484,11 @@ class PooledLLMClient:
             payload["reasoning_effort"] = self.s.reasoning_effort
         if response_format:
             payload["response_format"] = response_format
-        data = self._post(payload)
+        self._tl.purpose = purpose or "answer"
+        try:
+            data = self._post(payload)
+        finally:
+            self._tl.purpose = None
         return data["choices"][0]["message"].get("content") or ""
 
     def chat_json(self, messages: list[dict], schema: type[T], *, temperature: float = 0.0,
@@ -407,7 +506,8 @@ class PooledLLMClient:
                 rf = {"type": "json_object"}       # json_object mode requires the word "JSON" in the prompt
                 send = msgs + [schema_hint]
             try:
-                raw = self.chat(send, temperature=temperature, model=model, max_tokens=2048, response_format=rf)
+                raw = self.chat(send, temperature=temperature, model=model, max_tokens=2048, response_format=rf,
+                                purpose=PURPOSES.get(schema.__name__, schema.__name__))
             except LLMError as e:
                 err = str(e)
                 if "HTTP 400" in err and ("json_validate_failed" in err or "failed_generation" in err):

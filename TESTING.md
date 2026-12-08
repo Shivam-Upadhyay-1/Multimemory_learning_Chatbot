@@ -55,6 +55,7 @@ Under each answer only the memories the answer **used** are shown; others that w
 | 18 | Pin / restore | Memories → Pin a memory; set status filter "Archived" → Restore | Pinned memories never fade; archived ones come back |
 | 19 | Sleep / consolidation | Mention the same habit in 3 conversations (e.g. "I had oat milk in my coffee again") → Research → **Run sleep cycle now** | A consolidated fact appears (Memories); Research shows the sleep summary |
 | 20 | Research view | Research tab after a few chats | Real counts; retrieval traces show candidates, scores and why each was selected/dropped; learning modules show *baseline (not switched on)* until enough data |
+| 21 | LLM usage | Chat a few messages → Research → *LLM usage & key router* | Tokens per model (with today's budget left for 120b), per purpose (answer / extraction / helpers), per key; calls spread over the keys |
 
 ## Notes on what you will see
 

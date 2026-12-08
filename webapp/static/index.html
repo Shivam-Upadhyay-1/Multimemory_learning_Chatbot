@@ -103,6 +103,10 @@ tr.row{cursor:pointer} tr.row:hover td{background:var(--soft)} tr.row.sel td{bac
 .trace summary::-webkit-details-marker{display:none}
 .cands td,.cands th{padding:4px 6px;font-size:12px}
 .scroll{max-height:460px;overflow-y:auto}
+.budget{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:5px 0 3px;max-width:320px} .budget>i{display:block;height:100%;background:var(--accent)}
+.usecols{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:18px} @media (max-width:1100px){.usecols{grid-template-columns:1fr}}
+.usecols table{width:100%;border-collapse:collapse} .usecols td,.usecols th{padding:3px 6px;font-size:12px;text-align:right}
+.usecols td:first-child,.usecols th:first-child{text-align:left}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;
   border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw}
 .toast.on{opacity:.95}
@@ -186,6 +190,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <div class="card panel"><h3>Memory events <select id="evtype" style="margin-left:auto;font-weight:400"></select></h3>
       <div class="scroll" id="events"></div></div>
   </div>
+  <div class="card panel"><h3>LLM usage &amp; key router <span class="small muted" style="font-weight:400">tokens Groq reported for every call · keys shown by .env name</span></h3>
+    <div id="llmuse"></div></div>
   <div class="card panel"><h3>Retrieval traces <span class="small muted" style="font-weight:400">query → plan → candidates & signals → selection</span></h3>
     <div id="traces"></div></div>
 </section>
@@ -431,7 +437,27 @@ async function loadResearch(){
     <div class="small muted" style="margin-top:8px">Learned modules switch on only after they beat their non-learned baseline on held-out data with a significant margin.</div>`;
   const cur=$("#evtype").value;
   $("#evtype").innerHTML='<option value="">all events</option>'+et.map(e=>`<option value="${esc(e.type)}">${esc(e.type)} (${e.count})</option>`).join("");
-  $("#evtype").value=cur; loadEvents(); loadTraces();
+  $("#evtype").value=cur; loadEvents(); loadTraces(); loadLLM();
+}
+const kfmt=n=>n==null?"—":n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(1)+"k":String(n);
+async function loadLLM(){
+  let u; try{ u=await api("/api/research/llm"); }catch(e){ $("#llmuse").innerHTML='<div class="muted small">Not available.</div>'; return; }
+  const d=u.usage_24h||{by_model:{},by_purpose:{},by_key:{},total:{}};
+  const models=Object.entries(d.by_model).map(([m,r])=>{
+    const lim=(u.limits||{})[m]||{}, pm=(u.last_minute||{})[m]||0, keys=(u.keys||[]).length||1;
+    const day=r.capacity?`<div class="budget"><i style="width:${Math.max(1,Math.min(100,100*r.total_tokens/r.capacity)).toFixed(1)}%"></i></div>
+      <div class="small muted">${kfmt(r.total_tokens)} of ${kfmt(r.capacity)} today · ${kfmt(r.left)} left</div>`:`<div class="small muted">${kfmt(r.total_tokens)} tokens · no daily limit set</div>`;
+    const min=lim.per_minute?`<div class="small muted">last minute: ${kfmt(pm)} of ${kfmt(lim.per_minute*keys)}</div>`:"";
+    return `<div style="margin-bottom:10px"><b class="mono" style="font-size:12px">${esc(m)}</b> <span class="small muted">${r.calls} calls</span>${day}${min}</div>`;}).join("")||'<div class="muted small">No calls in the last 24 h.</div>';
+  const purposes=Object.entries(d.by_purpose).map(([p,r])=>`<tr><td>${esc(p)}</td><td>${r.calls}</td><td>${kfmt(r.prompt_tokens)}</td><td>${kfmt(r.completion_tokens)}</td><td><b>${kfmt(r.total_tokens)}</b></td></tr>`).join("");
+  const keys=(u.keys||[]).map(k=>{ const t=(d.by_key[k.label]||{}).total_tokens;
+    const st=k.disabled?`<span class="pill bad">${esc(k.disabled)}</span>`:Object.keys(k.resting||{}).length?Object.entries(k.resting).map(([m,r])=>`<span class="pill" title="${esc(m)}">${esc(m.split("/").pop())}: ${esc(r.reason)} limit, ${Math.round(r.seconds_left)}s</span>`).join(" "):'<span class="pill good">ready</span>';
+    return `<tr><td class="mono">${esc(k.label)}</td><td>${k.calls}</td><td>${kfmt(t||0)}</td><td>${k.rate_limited}</td><td>${st}</td></tr>`;}).join("");
+  $("#llmuse").innerHTML=`<div class="small muted" style="margin-bottom:10px">Last 24 h: <b>${kfmt(d.total.total_tokens)}</b> tokens in ${d.total.calls||0} calls
+      · all time ${kfmt(u.usage_all.total.total_tokens)} · per chat message ≈ ${kfmt(u.tokens_per_message)}</div>
+    <div class="usecols"><div><div class="small muted" style="margin-bottom:6px">Per model (24 h, budget = limit × keys)</div>${models}</div>
+      <div><div class="small muted" style="margin-bottom:6px">Per purpose (24 h)</div><table><tr><th>purpose</th><th>calls</th><th>in</th><th>out</th><th>total</th></tr>${purposes||'<tr><td class="muted">—</td></tr>'}</table></div>
+      <div><div class="small muted" style="margin-bottom:6px">Per key (since start · tokens 24 h)</div><table><tr><th>key</th><th>calls</th><th>tokens</th><th>429s</th><th>status</th></tr>${keys||'<tr><td class="muted">—</td></tr>'}</table></div></div>`;
 }
 async function loadEvents(){
   const t=$("#evtype").value; const evs=await api("/api/research/events?limit=150"+(t?"&type="+encodeURIComponent(t):""));

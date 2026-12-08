@@ -16,7 +16,10 @@ llm:
   aux_model: openai/gpt-oss-20b   # helper calls: query rewrite, topic tie-break, checkpoint summaries, sleep.
                                   # Groq quotas are per model, so this keeps them off the answer model's budget
   reasoning_effort: low           # gpt-oss hidden reasoning tokens count against the quota; low = far fewer
-  api_key_env: GROQ_API_KEY
+  api_key_env: GROQ_API_KEY       # key pool: GROQ_API_KEY, GROQ_API_KEY_1 … _N and/or GROQ_API_KEYS=k1,k2,… in .env
+  pool_max_wait_s: 20             # every key resting and the first frees up within this → wait instead of failing
+  pool_minute_cooldown_s: 10      # per-minute 429 with no retry time given → rest that key this long
+  pool_daily_cooldown_s: 3600     # daily 429 with no retry time given → rest that key this long
   temperature: 0.4
   extraction_temperature: 0.0     # NFR5
   timeout_s: 60

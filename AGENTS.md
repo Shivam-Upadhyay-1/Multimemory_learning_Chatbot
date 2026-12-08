@@ -38,12 +38,13 @@ must be shown by a controlled experiment against a non-learned baseline.
 | 4 | Consolidation & Replay — "sleep": replay, cluster, dedupe, conflicts, episodes → facts, decay | `memory/lifecycle/consolidation.py` (+ `retention.py`); `MemoryService.sleep()`, idle scheduler, `scripts/sleep.py` |
 | 5 | Cognitive Runtime & Decision Engine | `memory/runtime.py`, `memory/service.py`, `memory/read/router.py`; API in `webapp/server.py` |
 | 6 | Retrieval & Context Integration | `memory/read/*`, `memory/attention/heuristic.py`, `memory/read/composer.py` |
-| 7 | Foundation Model Integration | `memory/llm.py` (Groq, OpenAI-compatible) |
+| 7 | Foundation Model Integration | `memory/llm.py` (Groq, OpenAI-compatible, key router over N keys) |
 | 8 | Research Evaluation & Monitoring | `eval/` (scenarios, baselines A/B, ablations, compare), `webapp/` Research mode (events, traces, learners, metrics) |
 
 ## 3. Decisions already made (do not re-litigate)
 
-- **LLM:** Groq API (`openai/gpt-oss-120b`, key `GROQ_API_KEY` in `.env`). No Ollama, ever. Groq is swapped for
+- **LLM:** Groq API (`openai/gpt-oss-120b`), called through a **key router** over a pool of keys in `.env`
+  (`GROQ_API_KEY_1` … `GROQ_API_KEY_15`; `memory/llm.py` `KeyPool`, decision K2 in `docs/decisions.md`). No Ollama, ever. Groq is swapped for
   another provider only at deployment time; keep the LLM behind the `memory/llm.py` interface.
 - **Slow weights = the hosted LLM, frozen.** Fast learning is a lightweight external PyTorch module (e.g. Hebbian /
   associative fast-weight matrix over embeddings, online update + decay + reset) that steers retrieval, gating and
@@ -94,7 +95,7 @@ python chat_app.py                                  # legacy interim UI → http
 python rag_chat.py                                  # CLI
 python -m pytest -q                                 # ~100 s, mostly the transformers import
 python eval/run_eval.py --only t9_two_events        # one scenario, ~1 min; report in eval/reports/
-python scripts/check_llm.py                         # validate Groq key/model
+python scripts/check_llm.py                         # check every pooled Groq key + model
 python scripts/sleep.py                             # one consolidation ("sleep") cycle on the real store
 python eval/run_eval.py --system A|B --no-judge     # baselines: plain LLM / conventional RAG
 python eval/run_eval.py --ablate fast_weights,working  # ablations (see ABLATIONS in run_eval.py)

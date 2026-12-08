@@ -333,6 +333,13 @@ def learning():
     }
 
 
+@app.get("/api/research/llm")
+def llm_keys():
+    """Key router health: per key (by env-var name) calls, rate limits, resting time; never the keys."""
+    llm = mem().llm
+    return llm.stats() if hasattr(llm, "stats") else {"keys": []}
+
+
 def _has_col(store, table, col) -> bool:
     return any(r[1] == col for r in store.q(f"PRAGMA table_info({table})"))
 

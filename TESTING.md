@@ -11,8 +11,9 @@ meanwhile. To test on a throw-away store instead of your real one: `set MEMORY_D
 `$env:MEMORY_DATA_DIR="data\demo"`) before starting.
 
 **Expect:** replies in ~3–30 s (Groq free tier: several LLM calls per message share a per-minute token limit).
-If Groq's daily limit is reached the chat shows "Daily limit reached…" — put a key from another Groq account in
-`.env` (`GROQ_API_KEY=…`) and send again; no restart needed.
+Calls are spread over every key in `.env` (`GROQ_API_KEY_1` … `GROQ_API_KEY_15`); a rate-limited key is skipped
+until it resets. Only when *all* keys are at their limit does the chat show "Daily limit reached…" — add keys from
+other Groq accounts to `.env` and send again; no restart needed. `python scripts/check_llm.py` checks every key.
 
 Tabs: **Chat** (talk; memories used appear under each answer) · **Memories** (inspect / correct / pin / forget /
 restore) · **Research** (what the engine recorded: metrics, learning modules, events, retrieval traces, "run sleep").

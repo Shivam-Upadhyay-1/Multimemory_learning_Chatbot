@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
-from typing import Optional
+from typing import Mapping, Optional
 
 import yaml
 from pydantic import BaseModel
@@ -36,10 +37,42 @@ class LLMSettings(BaseModel):
     extraction_temperature: float = 0.0
     timeout_s: float = 60
     max_retries: int = 2
+    # key pool / router (memory/llm.py): every key found under api_key_env is used, see discover_api_keys()
+    pool_max_wait_s: float = 20.0             # all keys cooling, the first frees up within this → wait for it
+    pool_minute_cooldown_s: float = 10.0      # per-minute 429 without a retry time → rest that key this long
+    pool_daily_cooldown_s: float = 3600.0     # daily 429 without a retry time → rest that key this long
 
     @property
     def api_key(self) -> Optional[str]:
-        return os.getenv(self.api_key_env)
+        keys = self.api_keys
+        return keys[0][1] if keys else None
+
+    @property
+    def api_keys(self) -> list[tuple[str, str]]:
+        """Every configured key as (env-var label, key); see discover_api_keys."""
+        return discover_api_keys(self.api_key_env, os.environ)
+
+
+def discover_api_keys(base: str, env: Mapping[str, str]) -> list[tuple[str, str]]:
+    """Keys for the router, in order: BASE, BASE_1 … BASE_N (numeric order, `BASE1` also accepted), then the
+    comma-separated BASES list. Empty values and repeated keys are skipped. The label is the env-var name, so
+    logs and the dashboard can name a key without ever showing it."""
+    out: list[tuple[str, str]] = []
+    seen: set[str] = set()
+
+    def add(label: str, value: Optional[str]) -> None:
+        v = (value or "").strip().strip('"').strip("'")
+        if v and v not in seen:
+            seen.add(v)
+            out.append((label, v))
+
+    add(base, env.get(base))
+    pat = re.compile(re.escape(base) + r"_?(\d+)")
+    for _, name in sorted((int(m.group(1)), n) for n in env if (m := pat.fullmatch(n))):
+        add(name, env.get(name))
+    for i, v in enumerate((env.get(base + "S") or "").split(","), 1):
+        add(f"{base}S[{i}]", v)
+    return out
 
 
 class EmbeddingSettings(BaseModel):

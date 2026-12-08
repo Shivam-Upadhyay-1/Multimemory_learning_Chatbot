@@ -51,6 +51,8 @@ class MemoryService:
             from .llm import build_llm
             llm = build_llm(s)
         self.llm = llm
+        if hasattr(llm, "on_event"):      # key router: rested / rejected keys show up in the research event log
+            llm.on_event = self._llm_event
         self.worker = OutboxWorker(self.store, self.index, self.embedder)
         self.writer = Writer(self.store, self.index, self.embedder, llm, s, self.worker)
         self.qu = QueryUnderstanding(llm, s.read.tier2_enabled, s.read.tier2_confidence)
@@ -364,6 +366,11 @@ class MemoryService:
         if n <= sum(v for k, v in seen.items() if k != "seed"):
             return {"retrained": False, "examples": n}
         return {"retrained": True, **clf.retrain()}
+
+    def _llm_event(self, kind: str, meta: dict) -> None:
+        what = ", ".join(meta.get("keys") or [meta.get("key", "?")])
+        reason = f"{what}: {meta.get('reason')}" + (f" for {meta['model']}" if meta.get("model") else "")
+        self.store.event(None, kind, reason, meta)
 
     def events(self, memory_id: Optional[str] = None, event_type: Optional[str] = None, limit: int = 200):
         return self.store.events(memory_id, event_type, limit)

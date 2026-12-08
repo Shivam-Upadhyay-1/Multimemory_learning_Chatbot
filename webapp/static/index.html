@@ -133,7 +133,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <div class="convo">
     <div id="log"><div class="empty" id="emptyState"><b>Talk to me — I remember.</b><br>
       Tell me about yourself, ask me to remember things, ask what I know.<br>
-      <span class="small">Memories I use appear under each answer: 👍 confirm · 👎 not relevant · ✎ correct.</span></div></div>
+      <span class="small">Memories I use appear under each answer, where you can confirm them, mark them as not relevant, or correct them.</span></div></div>
     <div class="composer">
       <form id="form">
         <textarea id="input" placeholder="Message… (Enter to send, Shift+Enter for a new line)" autofocus></textarea>
@@ -190,7 +190,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <div class="card panel"><h3>Memory events <select id="evtype" style="margin-left:auto;font-weight:400"></select></h3>
       <div class="scroll" id="events"></div></div>
   </div>
-  <div class="card panel"><h3>LLM usage &amp; key router <span class="small muted" style="font-weight:400">tokens Groq reported for every call · keys shown by .env name</span></h3>
+  <div class="card panel"><h3>LLM usage &amp; key router <span class="small muted" style="font-weight:400">Tokens reported by Groq for every call · keys numbered as in .env</span></h3>
     <div id="llmuse"></div></div>
   <div class="card panel"><h3>Retrieval traces <span class="small muted" style="font-weight:400">query → plan → candidates & signals → selection</span></h3>
     <div id="traces"></div></div>
@@ -210,7 +210,89 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const TYPE_NAME = {semantic:"fact", episodic:"event", procedural:"instruction/style"};
+const TYPE_NAME = {semantic:"Fact", episodic:"Event", procedural:"Instruction / style"};
+/* ---------------- display labels: no raw identifiers, underscores or lowercase labels on screen ---------------- */
+const LABEL = {
+  // memory events
+  created:"Created", retrieved:"Retrieved", reinforced:"Reinforced", superseded:"Superseded", archived:"Archived",
+  restored:"Restored", forgotten:"Forgotten", decayed:"Decayed", feedback:"Feedback", replayed:"Replayed",
+  consolidated:"Consolidated", consolidation_rejected:"Consolidation rejected", gate_decision:"Memory gate decision",
+  classified:"Classified", classifier_trained:"Classifier trained", extraction_skipped:"Extraction skipped",
+  relationship_created:"Relationship created", fast_weight_update:"Fast-weight update", ranker_trained:"Ranker trained",
+  representation_trained:"Representation trained", retention_model_trained:"Retention model trained",
+  retention_pass:"Retention pass", sleep_started:"Sleep started", sleep_cycle:"Sleep cycle finished",
+  wm_branch_created:"Thread started", wm_branch_parked:"Thread paused", wm_branch_reactivated:"Thread resumed",
+  wm_container_created:"Container created", wm_container_frozen:"Container frozen", wm_checkpoint_created:"Checkpoint created",
+  wm_cleared:"Short-term memory cleared", wm_note_added:"Working-memory note", wm_route_tiebreak:"Topic tie-break",
+  llm_key_rested:"API key resting", llm_key_disabled:"API key disabled",
+  // question intents
+  fact_lookup:"Fact lookup", event_recall:"Event recall", enumeration:"List request", temporal_compare:"Change over time",
+  procedure:"How-to", correction:"Correction", smalltalk:"Small talk", remember_command:"Remember request",
+  general:"General question", statement:"Statement",
+  // working-memory actions
+  continue:"Continued thread", reactivate:"Resumed earlier thread", resume:"Resumed earlier thread", new:"New thread",
+  // what each LLM call was for
+  answer:"Answer", extraction:"Memory extraction", query_rewrite:"Query rewrite", topic_tiebreak:"Topic tie-break",
+  wm_summary:"Thread summary", sleep:"Sleep / consolidation", eval_judge:"Evaluation judge", classifier_data:"Classifier data",
+  // relationships
+  EXPERIENCE_SUPPORTS_FACT:"Supports fact", EXPERIENCE_DEMONSTRATES_SKILL:"Demonstrates skill",
+  SKILL_USED_IN_EXPERIENCE:"Skill used in", FACT_RELATES_TO_FACT:"Related fact", MEMORY_UPDATES_MEMORY:"Updates",
+  RELATED_EXPERIENCE:"Related event", CONTRADICTS:"Contradicts", SHARES_ENTITY:"Mentions the same thing",
+  DERIVED_FROM:"Derived from", RELATED:"Related",
+  // memory details
+  fact_key:"Topic", value:"Value", subject:"About", modality:"Certainty", kind:"Kind", skill_name:"Skill",
+  evidence_type:"Evidence", evidence_count:"Times seen", proficiency_estimate:"Proficiency", last_practiced:"Last practised",
+  trigger_text:"Applies when", instruction_text:"Instruction", scope:"Scope", occurred_at:"Happened", observed_at:"Observed",
+  valid_from:"Valid from", valid_to:"Valid until", outcome:"Outcome", participants:"People involved", needs_review:"Needs review",
+  durability:"Durability", source:"Source", priority:"Priority", sensitive:"Sensitive", explicit:"Saved on request",
+  // learner and sleep figures
+  strengthened:"Strengthened", duplicates:"Duplicates", conflicts:"Conflicts", clusters:"Clusters", proposals:"Proposals",
+  rejected:"Rejected", skills_updated:"Skills updated", evaluated:"Evaluated", kept:"Kept", protected:"Protected", at:"At",
+  // retrieval signals
+  cue:"Question match", lexical:"Keyword", content:"Content", entity:"Entity", graph:"Graph", fast_weight:"Fast weights",
+  learned:"Ranker", representation:"Query adapter", trigger:"Trigger", instruction:"Instruction",
+  // statuses
+  active:"Active", tombstoned:"Deleted", pinned:"Pinned",
+};
+const ACRONYM = {llm:"LLM", id:"ID", mrr:"MRR", auc:"AUC", f1:"F1", ci:"CI", api:"API", wm:"Working memory", k:"K"};
+const cap = s => { s = String(s ?? ""); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
+const ISO_TS = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(\.\d+)?([+-]\d{2}:?\d{2}|Z)?)?$/;
+function human(s){                       // identifier → label ("fact_lookup" → "Fact lookup")
+  if(s == null || s === "") return "";
+  if(LABEL[s]) return LABEL[s];
+  s = String(s);
+  if(/^[A-Za-z0-9_]+$/.test(s) && /[_a-z]/.test(s)){
+    const words = s.toLowerCase().split("_").filter(Boolean).map(w => ACRONYM[w] || w);
+    return cap(words.join(" "));
+  }
+  return cap(s);
+}
+function when(v){                        // a date alone stays a date (no "12:00 AM", no timezone shift)
+  const s = String(v), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if(m) return new Date(+m[1], +m[2]-1, +m[3]).toLocaleDateString(undefined, {dateStyle:"medium"});
+  const d = new Date(s); return isNaN(d) ? s : d.toLocaleString(undefined, {dateStyle:"medium", timeStyle:"short"}); }
+function shown(v, key, flags){           // a stored value → display text (flags: 0/1 columns read as No/Yes)
+  if(v === true || (flags && ["needs_review","sensitive","explicit","consolidated","pinned"].includes(key) && (v === 1 || v === 0)))
+    return v === true || v === 1 ? "Yes" : "No";
+  if(v === false) return "No";
+  if(typeof v === "number") return Number.isInteger(v) ? String(v) : String(+v.toFixed(3));
+  const s = String(v ?? "");
+  if(ISO_TS.test(s)) return when(s);
+  return human(s);
+}
+function wmWhy(r){                       // "resumed earlier thread 'x' (score 0.71)" → " (match score 0.71)"
+  if(!r) return "";
+  const m = /score\s*([0-9.]+)/.exec(r);
+  if(m) return ` (match score ${m[1]})`;
+  return /thread/i.test(r) ? "" : ` (${esc(r)})`;
+}
+const keyName = l => { const m = /(\d+)\]?$/.exec(l || ""); return m ? "Key " + m[1] : "Key"; };   // GROQ_API_KEY_3 → Key 3
+const REST = {minute:"per-minute limit", daily:"daily limit", forbidden:"no access to this model"};
+function dropText(s){                    // retrieval drop reasons → plain words
+  if(!s) return "";
+  return cap(String(s).replace(/^k=(\d+) reached$/, "top $1 already selected")
+    .replace(/< τ/, "below threshold").replace(/≪ best/, "far below best").replace(/\bsim\b/, "similarity"));
+}
 let session = localStorage.getItem("cm_session") || newId();
 localStorage.setItem("cm_session", session);
 function newId(){ return "web-" + Math.random().toString(36).slice(2, 8); }
@@ -257,7 +339,7 @@ $("#form").onsubmit = async e => {
   const text = $("#input").value.trim(); if(!text) return;
   document.querySelectorAll("#log .empty").forEach(x=>x.remove());
   addMsg("user", esc(text)); $("#input").value=""; $("#send").disabled=true;
-  const typing = addMsg("bot", '<span class="typing">thinking…</span>');
+  const typing = addMsg("bot", '<span class="typing">Thinking…</span>');
   try{
     const d = await api("/api/chat", {method:"POST", body:{message:text, session_id:session,
                                       short_term:$("#swShort").checked, long_term:$("#swLong").checked}});
@@ -278,10 +360,10 @@ function renderAnswer(d){
     d.memories.forEach(x => {
       const row=document.createElement("div"); row.className="mem"+(x.cited?" cited":"");
       row.innerHTML=`<span class="tag ${x.type}">${esc(x.tag)}</span><span class="txt">${esc(x.content)}
-        ${x.cited?'<span class="pill acc" title="the answer used this memory">used</span>':''}</span>
-        <span class="acts"><button class="ghost" title="Correct — this memory is right and useful">👍</button>
-        <button class="ghost" title="Not relevant to this question">👎</button>
-        <button class="ghost" title="This memory is wrong — correct it">✎</button></span>`;
+        ${x.cited?'<span class="pill acc" title="The answer used this memory">Used</span>':''}</span>
+        <span class="acts"><button class="ghost small" title="This memory is right and useful">Confirm</button>
+        <button class="ghost small" title="Not relevant to this question">Not relevant</button>
+        <button class="ghost small" title="This memory is wrong: correct it">Correct</button></span>`;
       const [up,down,fix]=row.querySelectorAll("button");
       up.onclick=()=>fb(x,"up",row); down.onclick=()=>fb(x,"down",row);
       fix.onclick=()=>openCorrect(x.memory_id, x.content, d.trace_id, row);
@@ -297,32 +379,32 @@ function renderAnswer(d){
   const meta=document.createElement("div"); meta.className="meta";
   const rc=d.receipt, items=(rc&&rc.items)||[];
   items.forEach(i=>{ const cls={"stored+indexed":"good",reinforced:"good",forgotten:"warn",skipped:"bad","working-only":""}[i.state]??"";
-    const label={"stored+indexed":"saved","stored+pending":"saved (indexing)",reinforced:"already known — reinforced",
-      forgotten:"forgotten",skipped:"not saved","working-only":"kept for this conversation"}[i.state]||i.state;
-    meta.insertAdjacentHTML("beforeend",`<span class="pill ${cls}" title="${esc(i.gate||i.note||"")}">${label}${i.tag?" · "+esc(i.tag):""}</span>`); });
-  if(rc&&rc.error) meta.insertAdjacentHTML("beforeend",`<span class="pill bad">${esc(rc.error)}</span>`);
-  if(d.not_found.length) meta.insertAdjacentHTML("beforeend",`<span class="pill warn" title="${esc(d.not_found.map(n=>n.what).join("; "))}">no record found</span>`);
-  if(d.long_term===false) meta.insertAdjacentHTML("beforeend",`<span class="pill warn">long-term memory off</span>`);
-  if(d.short_term===false) meta.insertAdjacentHTML("beforeend",`<span class="pill warn">short-term memory off</span>`);
-  meta.insertAdjacentHTML("beforeend",`<span class="small muted">${d.latency_ms} ms · ${esc(d.intent||"")}</span>`);
+    const label={"stored+indexed":"Saved","stored+pending":"Saved (indexing)",reinforced:"Already known, reinforced",
+      forgotten:"Forgotten",skipped:"Not saved","working-only":"Kept for this conversation","stored+failed":"Save failed"}[i.state]||human(i.state);
+    meta.insertAdjacentHTML("beforeend",`<span class="pill ${cls}" title="${esc(cap(i.gate||i.note||""))}">${label}${i.tag?" · "+esc(i.tag):""}</span>`); });
+  if(rc&&rc.error) meta.insertAdjacentHTML("beforeend",`<span class="pill bad">${esc(cap(rc.error))}</span>`);
+  if(d.not_found.length) meta.insertAdjacentHTML("beforeend",`<span class="pill warn" title="${esc(d.not_found.map(n=>cap(n.what)).join("; "))}">No record found</span>`);
+  if(d.long_term===false) meta.insertAdjacentHTML("beforeend",`<span class="pill warn">Long-term memory off</span>`);
+  if(d.short_term===false) meta.insertAdjacentHTML("beforeend",`<span class="pill warn">Short-term memory off</span>`);
+  meta.insertAdjacentHTML("beforeend",`<span class="small muted">${d.latency_ms} ms · ${esc(human(d.intent))}</span>`);
   m.appendChild(meta);
   const w=d.working||{};
   const why=document.createElement("details"); why.className="why";
   why.innerHTML=`<summary>How this answer was built</summary><div class="box">
-    <div><b>Intent:</b> ${esc(d.intent)}</div>
-    <div><b>Working memory:</b> ${esc(w.action||"—")} thread “${esc(w.branch_title||"")}” ${w.reason?"— "+esc(w.reason):""}
-      ${(w.recalled||[]).length?`<br>recalled ${w.recalled.length} earlier container(s)`:""}</div>
+    <div><b>Question type:</b> ${esc(human(d.intent)||"—")}</div>
+    <div><b>Working memory:</b> ${w.action?esc(human(w.action)):"—"}${w.branch_title?` “${esc(cap(w.branch_title))}”`:""}${wmWhy(w.reason)}
+      ${(w.recalled||[]).length?`<br>Recalled ${w.recalled.length} earlier ${w.recalled.length===1?"container":"containers"}`:""}</div>
     <div><b>Memories in context:</b> ${d.memories.length} (${d.memories.filter(x=>x.cited).length} cited)</div>
-    ${d.not_found.length?`<div><b>Not found:</b> ${esc(d.not_found.map(n=>n.what+" ("+n.type+")").join("; "))}</div>`:""}
-    ${items.length?`<div><b>Save decision:</b> ${items.map(i=>esc((i.gate||i.state)+(i.note?" — "+i.note:""))).join("<br>")}</div>`:
-      `<div><b>Save:</b> facts in this message are extracted in the background (see Memories).</div>`}
-    <div class="mono muted" style="margin-top:4px">trace ${esc(d.trace_id)}</div></div>`;
+    ${d.not_found.length?`<div><b>Not found:</b> ${esc(d.not_found.map(n=>cap(n.what)+" ("+(TYPE_NAME[n.type]||human(n.type)).toLowerCase()+")").join("; "))}</div>`:""}
+    ${items.length?`<div><b>Save decision:</b> ${items.map(i=>esc(cap(i.gate||human(i.state))+(i.note?" — "+i.note:""))).join("<br>")}</div>`:
+      `<div><b>Save:</b> Facts in this message are extracted in the background (see Memories).</div>`}
+    <div class="mono muted" style="margin-top:4px">Trace ${esc(d.trace_id)}</div></div>`;
   m.appendChild(why);
   $("#log").scrollTop=$("#log").scrollHeight;
 }
 async function fb(x, kind, row){
   try{ await api("/api/feedback",{method:"POST",body:{memory_id:x.memory_id,kind,trace_id:null,session_id:session}});
-    row.querySelector(".acts").innerHTML=`<span class="pill ${kind==="up"?"good":"bad"}">${kind==="up"?"confirmed":"marked not relevant"}</span>`;
+    row.querySelector(".acts").innerHTML=`<span class="pill ${kind==="up"?"good":"bad"}">${kind==="up"?"Confirmed":"Marked not relevant"}</span>`;
     toast(kind==="up"?"Confirmed — memory reinforced, fast weights updated":"Noted — this memory will rank lower for questions like this");
   }catch(e){ toast(e.message); }
 }
@@ -336,7 +418,7 @@ $("#dlg").addEventListener("close", async () => {
   const text=$("#dlgText").value.trim(); if(!text) return;
   try{ const r=await api("/api/feedback",{method:"POST",body:{memory_id:corrTarget.mid,kind:"wrong",text,trace_id:corrTarget.trace,session_id:session}});
     const it=(r.correction&&r.correction.items||[])[0];
-    if(corrTarget.row) corrTarget.row.querySelector(".acts").innerHTML='<span class="pill warn">corrected</span>';
+    if(corrTarget.row) corrTarget.row.querySelector(".acts").innerHTML='<span class="pill warn">Corrected</span>';
     toast(it?`Corrected → ${it.content}`:"Correction recorded"); if($("#memories").classList.contains("on")) loadMemories(corrTarget.mid);
   }catch(e){ toast(e.message); }
 });
@@ -346,8 +428,8 @@ async function refreshSide(d){
       ["Archived (restorable)",s.archived],["Older values kept",s.superseded]].map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join("");
   }catch(e){}
   if(d){ const w=d.working||{};
-    $("#sideThread").innerHTML=w.branch_title?`<b style="color:var(--ink)">${esc(w.branch_title)}</b><br>${esc(w.action||"")} · ${w.history_turns||0} turns in context`:"—";
-    $("#sideLast").innerHTML=`${d.memories.length} memories retrieved, ${d.memories.filter(x=>x.cited).length} cited<br>${d.latency_ms} ms`; }
+    $("#sideThread").innerHTML=w.branch_title?`<b style="color:var(--ink)">${esc(cap(w.branch_title))}</b><br>${esc(human(w.action))} · ${w.history_turns||0} turns in context`:"—";
+    $("#sideLast").innerHTML=`${d.memories.length} ${d.memories.length===1?"memory":"memories"} retrieved, ${d.memories.filter(x=>x.cited).length} cited<br>${d.latency_ms} ms`; }
 }
 refreshSide();
 (async function warmup(){
@@ -362,11 +444,11 @@ async function loadMemories(select){
   const q=new URLSearchParams({q:$("#mq").value,type:$("#mtype").value,status:$("#mstatus").value});
   for(const [k,v] of [...q]) if(!v) q.delete(k);
   const rows=await api("/api/memories?"+q);
-  $("#mcount").textContent=rows.length+" memories";
+  $("#mcount").textContent=rows.length+(rows.length===1?" memory":" memories");
   $("#mrows").innerHTML=rows.map(m=>`<tr class="row${m.id===(select||mSel)?" sel":""}" data-id="${m.id}">
-    <td>${esc(m.content)}${m.pinned?' <span class="pill acc">pinned</span>':""}</td>
+    <td>${esc(m.content)}${m.pinned?' <span class="pill acc">Pinned</span>':""}</td>
     <td><span class="tag ${m.type}">${esc(m.tag)}</span></td>
-    <td><span class="pill ${m.status==="active"?"good":m.status==="archived"?"warn":""}">${m.status}</span></td>
+    <td><span class="pill ${m.status==="active"?"good":m.status==="archived"?"warn":""}">${human(m.status)}</span></td>
     <td><span class="bar"><i style="width:${Math.round((m.strength??0)*100)}%"></i></span></td>
     <td><span class="bar"><i style="width:${Math.round((m.importance??0)*100)}%"></i></span></td>
     <td class="small muted">${m.access_count||0}×</td></tr>`).join("") ||
@@ -377,24 +459,25 @@ async function loadMemories(select){
 async function showMemory(id){
   mSel=id; document.querySelectorAll("#mrows tr.row").forEach(tr=>tr.classList.toggle("sel",tr.dataset.id===id));
   let m; try{ m=await api("/api/memories/"+id); }catch(e){ $("#mdetail").innerHTML=`<div class="muted">${esc(e.message)}</div>`; return; }
-  const det=Object.entries(m.details||{}).filter(([k,v])=>v!==null&&v!==""&&!["memory_id"].includes(k)&&typeof v!=="object");
+  const HIDE=["memory_id","id","seq_no","source_turn_ids","turn_id","turn_ids","event_seq","content_hash","idempotency_key"];
+  const det=Object.entries(m.details||{}).filter(([k,v])=>v!==null&&v!==""&&!HIDE.includes(k)&&typeof v!=="object");
   $("#mdetail").innerHTML=`
     <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><span class="tag ${m.type}">${esc(m.tag)} · ${TYPE_NAME[m.type]}</span>
-      <span class="pill ${m.status==="active"?"good":"warn"}">${m.status}</span>${m.pinned?'<span class="pill acc">pinned</span>':""}</div>
+      <span class="pill ${m.status==="active"?"good":"warn"}">${human(m.status)}</span>${m.pinned?'<span class="pill acc">Pinned</span>':""}</div>
     <h2>${esc(m.content)}</h2>
-    <div class="small muted">created ${ago(m.created_at)} · used ${m.access_count||0}× · repeated ${m.reinforcement_count||0}×</div>
+    <div class="small muted">Created ${ago(m.created_at)} · Used ${m.access_count||0}× · Repeated ${m.reinforcement_count||0}×</div>
     <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
-      <button id="dCorrect">✎ Correct</button>
-      <button id="dPin">${m.pinned?"Unpin":"📌 Pin (never fade)"}</button>
+      <button id="dCorrect">Correct</button>
+      <button id="dPin">${m.pinned?"Unpin":"Pin (never fade)"}</button>
       ${m.status==="archived"?'<button id="dRestore">Restore</button>':""}
       <button id="dForget" style="color:var(--bad)">Forget</button></div>
     <h4>Retention</h4>
-    ${[["strength",m.strength],["importance",m.importance],["confidence",m.confidence]].map(([k,v])=>
+    ${[["Strength",m.strength],["Importance",m.importance],["Confidence",m.confidence]].map(([k,v])=>
       `<div class="kv small"><span>${k}</span><span><span class="bar"><i style="width:${Math.round((v??0)*100)}%"></i></span> ${(v??0).toFixed(2)}</span></div>`).join("")}
-    ${det.length?`<h4>Details</h4>${det.map(([k,v])=>`<div class="kv small"><span class="muted">${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}`:""}
-    ${m.cues.length?`<h4>Example questions (retrieval cues)</h4><div class="small">${m.cues.map(c=>"• "+esc(c)).join("<br>")}</div>`:""}
-    ${m.relationships.length?`<h4>Relationships</h4>${m.relationships.slice(0,12).map(r=>`<div class="small">${esc(r.relationship_type||r.type)} → ${esc(r.other_content||r.target_content||r.target||"")}</div>`).join("")}`:""}
-    <h4>History</h4>${m.events.map(e=>`<div class="ev"><span class="t">${ago(e.ts)}</span><span><b>${esc(e.event_type)}</b> ${esc(e.reason||"")}</span></div>`).join("")||'<div class="muted small">—</div>'}`;
+    ${det.length?`<h4>Details</h4>${det.map(([k,v])=>`<div class="kv small"><span class="muted">${esc(human(k))}</span><span>${esc(shown(v,k,true))}</span></div>`).join("")}`:""}
+    ${m.cues.length?`<h4>Example questions (retrieval cues)</h4><div class="small">${m.cues.map(c=>"• "+esc(cap(c))).join("<br>")}</div>`:""}
+    ${m.relationships.length?`<h4>Relationships</h4>${m.relationships.slice(0,12).map(r=>`<div class="small"><b>${esc(human(r.relationship||r.relationship_type))}</b> → ${esc(r.content||r.other_content||"")}</div>`).join("")}`:""}
+    <h4>History</h4>${m.events.map(e=>`<div class="ev"><span class="t">${cap(ago(e.ts))}</span><span><b>${esc(human(e.event_type))}</b> ${esc(cap(e.reason||""))}</span></div>`).join("")||'<div class="muted small">—</div>'}`;
   $("#dCorrect").onclick=()=>openCorrect(m.id,m.content,null,null);
   $("#dPin").onclick=async()=>{ await api(`/api/memories/${m.id}/pin`,{method:"POST",body:{pinned:!m.pinned}}); loadMemories(m.id); };
   if($("#dRestore")) $("#dRestore").onclick=async()=>{ await api(`/api/memories/${m.id}/restore`,{method:"POST"}); toast("Restored"); loadMemories(m.id); };
@@ -418,25 +501,25 @@ async function loadResearch(){
   const pc=v=>v==null?"—":Math.round(v*100)+"%";
   const ev=mt.memory_ops;
   $("#rstats").innerHTML=[["Answers given",mt.answered],["Answers citing memory",pc(mt.citation_rate)],["Answers with “no record”",pc(mt.abstention_rate)],
-    ["Avg context tokens",mt.avg_context_tokens],["Latency p50 / p90",mt.latency_ms.n?`${(mt.latency_ms.p50/1000).toFixed(1)} / ${(mt.latency_ms.p90/1000).toFixed(1)} s`:"—"],
+    ["Average context tokens",mt.avg_context_tokens],["Latency p50 / p90",mt.latency_ms.n?`${(mt.latency_ms.p50/1000).toFixed(1)} / ${(mt.latency_ms.p90/1000).toFixed(1)} s`:"—"],
     ["Memories created",ev.created],["Reinforced",ev.reinforced],["Superseded (corrections)",ev.superseded],["Archived by decay",ev.archived],
-    ["Forgotten on request",ev.forgotten],["Fast-weight updates",ev.fast_weight_update],["Feedback 👍 / 👎 / ✎",`${mt.feedback.up||0} / ${mt.feedback.down||0} / ${mt.feedback.wrong||0}`]]
+    ["Forgotten on request",ev.forgotten],["Fast-weight updates",ev.fast_weight_update],["Feedback: confirmed / not relevant / corrected",`${mt.feedback.up||0} / ${mt.feedback.down||0} / ${mt.feedback.wrong||0}`]]
     .map(([l,v])=>`<div class="card stat"><div class="l">${l}</div><div class="v">${v??0}</div></div>`).join("");
-  const st=(on)=>on?'<span class="pill good">active</span>':'<span class="pill">baseline (not switched on)</span>';
-  const fmt=o=>o?Object.entries(o).filter(([k,v])=>typeof v!=="object").map(([k,v])=>`${esc(k)}=${esc(v)}`).join(" · "):"never trained yet";
+  const st=(on)=>on?'<span class="pill good">Active</span>':'<span class="pill">Baseline (not switched on)</span>';
+  const fmt=(o,none="Not trained yet")=>o?Object.entries(o).filter(([k,v])=>v!==null&&typeof v!=="object").map(([k,v])=>`${esc(human(k))} ${esc(shown(v,k))}`).join(" · "):none;
   const fw=ln.fast_weights;
   $("#learners").innerHTML=`
-    <div class="learner"><div class="hd">Fast weights <span class="small muted">(${esc(fw.rule)} rule, online)</span> ${fw.enabled?'<span class="pill good">on</span>':'<span class="pill bad">off (ablation)</span>'}</div>
-      <div class="small muted">${fw.stats?`${fw.stats.n_updates} updates · ‖W‖ ${fw.stats.w_norm} · ${fw.stats.probe} associations held`:""}</div></div>
-    <div class="learner"><div class="hd">Retrieval ranker ${st(ln.ranker.active)}</div><div class="small muted mono">${fmt(ln.ranker.last_training)}</div></div>
-    <div class="learner"><div class="hd">Representation (query adapter) ${st(ln.representation.active)}</div><div class="small muted mono">${fmt(ln.representation.last_training)}</div></div>
-    <div class="learner"><div class="hd">Retention utility ${st(ln.retention.active)}</div><div class="small muted mono">${fmt(ln.retention.last_training)}</div>
-      <div class="small muted">last retention pass: ${fmt(ln.retention.last_pass)}</div></div>
-    <div class="learner"><div class="hd">Sleep / consolidation</div><div class="small muted mono">${ln.sleep.last?fmt(ln.sleep.last):"no sleep cycle yet"}</div>
-      <div class="small muted">next automatic: ${esc(ln.sleep.due[1]||"")}</div></div>
+    <div class="learner"><div class="hd">Fast weights <span class="small muted">(${esc(cap(fw.rule))} rule, online)</span> ${fw.enabled?'<span class="pill good">On</span>':'<span class="pill bad">Off (ablation)</span>'}</div>
+      <div class="small muted">${fw.stats?`${fw.stats.n_updates} updates · Weight norm ${(+fw.stats.w_norm).toFixed(2)} · ${fw.stats.probe} associations held`:""}</div></div>
+    <div class="learner"><div class="hd">Retrieval ranker ${st(ln.ranker.active)}</div><div class="small muted">${fmt(ln.ranker.last_training)}</div></div>
+    <div class="learner"><div class="hd">Representation (query adapter) ${st(ln.representation.active)}</div><div class="small muted">${fmt(ln.representation.last_training)}</div></div>
+    <div class="learner"><div class="hd">Retention utility ${st(ln.retention.active)}</div><div class="small muted">${fmt(ln.retention.last_training)}</div>
+      <div class="small muted">Last retention pass: ${fmt(ln.retention.last_pass,"None yet")}</div></div>
+    <div class="learner"><div class="hd">Sleep / consolidation</div><div class="small muted">${fmt(ln.sleep.last,"No sleep cycle yet")}</div>
+      <div class="small muted">Next automatic run: ${ln.sleep.due[0]?"Due now":esc(cap(ln.sleep.due[1]||"—"))}</div></div>
     <div class="small muted" style="margin-top:8px">Learned modules switch on only after they beat their non-learned baseline on held-out data with a significant margin.</div>`;
   const cur=$("#evtype").value;
-  $("#evtype").innerHTML='<option value="">all events</option>'+et.map(e=>`<option value="${esc(e.type)}">${esc(e.type)} (${e.count})</option>`).join("");
+  $("#evtype").innerHTML='<option value="">All events</option>'+et.map(e=>`<option value="${esc(e.type)}">${esc(human(e.type))} (${e.count})</option>`).join("");
   $("#evtype").value=cur; loadEvents(); loadTraces(); loadLLM();
 }
 const kfmt=n=>n==null?"—":n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(1)+"k":String(n);
@@ -446,43 +529,43 @@ async function loadLLM(){
   const models=Object.entries(d.by_model).map(([m,r])=>{
     const lim=(u.limits||{})[m]||{}, pm=(u.last_minute||{})[m]||0, keys=(u.keys||[]).length||1;
     const day=r.capacity?`<div class="budget"><i style="width:${Math.max(1,Math.min(100,100*r.total_tokens/r.capacity)).toFixed(1)}%"></i></div>
-      <div class="small muted">${kfmt(r.total_tokens)} of ${kfmt(r.capacity)} today · ${kfmt(r.left)} left</div>`:`<div class="small muted">${kfmt(r.total_tokens)} tokens · no daily limit set</div>`;
-    const min=lim.per_minute?`<div class="small muted">last minute: ${kfmt(pm)} of ${kfmt(lim.per_minute*keys)}</div>`:"";
+      <div class="small muted">${kfmt(r.total_tokens)} of ${kfmt(r.capacity)} today · ${kfmt(r.left)} left</div>`:`<div class="small muted">${kfmt(r.total_tokens)} tokens · No daily limit set</div>`;
+    const min=lim.per_minute?`<div class="small muted">Last minute: ${kfmt(pm)} of ${kfmt(lim.per_minute*keys)}</div>`:"";
     return `<div style="margin-bottom:10px"><b class="mono" style="font-size:12px">${esc(m)}</b> <span class="small muted">${r.calls} calls</span>${day}${min}</div>`;}).join("")||'<div class="muted small">No calls in the last 24 h.</div>';
-  const purposes=Object.entries(d.by_purpose).map(([p,r])=>`<tr><td>${esc(p)}</td><td>${r.calls}</td><td>${kfmt(r.prompt_tokens)}</td><td>${kfmt(r.completion_tokens)}</td><td><b>${kfmt(r.total_tokens)}</b></td></tr>`).join("");
+  const purposes=Object.entries(d.by_purpose).map(([p,r])=>`<tr><td>${esc(human(p))}</td><td>${r.calls}</td><td>${kfmt(r.prompt_tokens)}</td><td>${kfmt(r.completion_tokens)}</td><td><b>${kfmt(r.total_tokens)}</b></td></tr>`).join("");
   const keys=(u.keys||[]).map(k=>{ const t=(d.by_key[k.label]||{}).total_tokens;
-    const st=k.disabled?`<span class="pill bad">${esc(k.disabled)}</span>`:Object.keys(k.resting||{}).length?Object.entries(k.resting).map(([m,r])=>`<span class="pill" title="${esc(m)}">${esc(m.split("/").pop())}: ${esc(r.reason)} limit, ${Math.round(r.seconds_left)}s</span>`).join(" "):'<span class="pill good">ready</span>';
-    return `<tr><td class="mono">${esc(k.label)}</td><td>${k.calls}</td><td>${kfmt(t||0)}</td><td>${k.rate_limited}</td><td>${st}</td></tr>`;}).join("");
+    const st=k.disabled?`<span class="pill bad">${esc(k.disabled)}</span>`:Object.keys(k.resting||{}).length?Object.entries(k.resting).map(([m,r])=>`<span class="pill" title="${esc(m)}">${esc(m.split("/").pop())}: ${esc(REST[r.reason]||r.reason)}, ${Math.round(r.seconds_left)} s</span>`).join(" "):'<span class="pill good">Ready</span>';
+    return `<tr><td title="${esc(k.label)} in .env">${esc(keyName(k.label))}</td><td>${k.calls}</td><td>${kfmt(t||0)}</td><td>${k.rate_limited}</td><td>${st}</td></tr>`;}).join("");
   $("#llmuse").innerHTML=`<div class="small muted" style="margin-bottom:10px">Last 24 h: <b>${kfmt(d.total.total_tokens)}</b> tokens in ${d.total.calls||0} calls
-      · all time ${kfmt(u.usage_all.total.total_tokens)} · per chat message ≈ ${kfmt(u.tokens_per_message)}</div>
+      · All time ${kfmt(u.usage_all.total.total_tokens)} · Per chat message ≈ ${kfmt(u.tokens_per_message)}</div>
     <div class="usecols"><div><div class="small muted" style="margin-bottom:6px">Per model (24 h, budget = limit × keys)</div>${models}</div>
-      <div><div class="small muted" style="margin-bottom:6px">Per purpose (24 h)</div><table><tr><th>purpose</th><th>calls</th><th>in</th><th>out</th><th>total</th></tr>${purposes||'<tr><td class="muted">—</td></tr>'}</table></div>
-      <div><div class="small muted" style="margin-bottom:6px">Per key (since start · tokens 24 h)</div><table><tr><th>key</th><th>calls</th><th>tokens</th><th>429s</th><th>status</th></tr>${keys||'<tr><td class="muted">—</td></tr>'}</table></div></div>`;
+      <div><div class="small muted" style="margin-bottom:6px">Per purpose (24 h)</div><table><tr><th>Purpose</th><th>Calls</th><th>In</th><th>Out</th><th>Total</th></tr>${purposes||'<tr><td class="muted">—</td></tr>'}</table></div>
+      <div><div class="small muted" style="margin-bottom:6px">Per key (since start · tokens 24 h)</div><table><tr><th>Key</th><th>Calls</th><th>Tokens</th><th>Limit hits</th><th>Status</th></tr>${keys||'<tr><td class="muted">—</td></tr>'}</table></div></div>`;
 }
 async function loadEvents(){
   const t=$("#evtype").value; const evs=await api("/api/research/events?limit=150"+(t?"&type="+encodeURIComponent(t):""));
-  $("#events").innerHTML=evs.map(e=>`<div class="ev"><span class="t">${ago(e.ts)}</span><span>${e.tag?`<span class="tag">${esc(e.tag)}</span> `:""}<b>${esc(e.event_type)}</b>
-    <span class="muted">${esc(e.reason||"")}</span></span></div>`).join("")||'<div class="muted small">No events yet.</div>';
+  $("#events").innerHTML=evs.map(e=>`<div class="ev"><span class="t">${cap(ago(e.ts))}</span><span>${e.tag?`<span class="tag">${esc(e.tag)}</span> `:""}<b>${esc(human(e.event_type))}</b>
+    <span class="muted">${esc(cap(e.reason||""))}</span></span></div>`).join("")||'<div class="muted small">No events yet.</div>';
 }
 async function loadTraces(){
   const tr=await api("/api/research/traces?limit=25");
   $("#traces").innerHTML=tr.map(t=>{
     const sig=t.signals||{}; const sigs=[];
-    if(sig.fast_weights&&(sig.fast_weights.boosted||[]).length) sigs.push(`fast weights boosted ${sig.fast_weights.boosted.length}`);
-    if(sig.representation) sigs.push(`adapter adjusted ${sig.representation.adjusted.length}`);
-    if(sig.learned_ranker) sigs.push(`ranker adjusted ${sig.learned_ranker.adjusted.length}`);
-    if(sig.expanded&&sig.expanded.length) sigs.push(`graph expanded ${sig.expanded.length}`);
-    return `<details class="trace"><summary><span class="small muted" style="min-width:80px">${ago(t.ts)}</span>
-      <b style="flex:1">${esc(t.query)}</b><span class="pill">${esc(t.intent)}</span>
-      <span class="pill ${t.used.length?"acc":""}">${t.used.length} cited</span>${t.not_found.length?'<span class="pill warn">not found</span>':""}</summary>
-      <div class="small" style="margin:8px 0 4px">${t.subqueries&&t.subqueries.length>1?`sub-questions: ${esc(t.subqueries.join(" | "))}<br>`:""}
-        budgets: ${Object.entries(t.budgets).map(([k,v])=>`${k} w=${v.weight} τ=${v.threshold}`).join(" · ")}
-        ${sigs.length?"<br>signals: "+esc(sigs.join(" · ")):""}</div>
-      <table class="cands"><tr><th>memory</th><th>relevance</th><th>dense</th><th>lexical</th><th>score</th><th>hits</th><th>outcome</th></tr>
+    if(sig.fast_weights&&(sig.fast_weights.boosted||[]).length) sigs.push(`Fast weights boosted ${sig.fast_weights.boosted.length}`);
+    if(sig.representation) sigs.push(`Query adapter adjusted ${sig.representation.adjusted.length}`);
+    if(sig.learned_ranker) sigs.push(`Ranker adjusted ${sig.learned_ranker.adjusted.length}`);
+    if(sig.expanded&&sig.expanded.length) sigs.push(`Graph added ${sig.expanded.length}`);
+    return `<details class="trace"><summary><span class="small muted" style="min-width:80px">${cap(ago(t.ts))}</span>
+      <b style="flex:1">${esc(t.query)}</b><span class="pill">${esc(human(t.intent))}</span>
+      <span class="pill ${t.used.length?"acc":""}">${t.used.length} cited</span>${t.not_found.length?'<span class="pill warn">Not found</span>':""}</summary>
+      <div class="small" style="margin:8px 0 4px">${t.subqueries&&t.subqueries.length>1?`Sub-questions: ${esc(t.subqueries.join(" | "))}<br>`:""}
+        Budgets: ${Object.entries(t.budgets).map(([k,v])=>`${esc(TYPE_NAME[k]||human(k))} (weight ${v.weight}, threshold ${v.threshold})`).join(" · ")}
+        ${sigs.length?"<br>Signals: "+esc(sigs.join(" · ")):""}</div>
+      <table class="cands"><tr><th>Memory</th><th>Relevance</th><th>Dense</th><th>Lexical</th><th>Score</th><th>Found by</th><th>Outcome</th></tr>
       ${t.candidates.map(c=>`<tr><td><span class="tag ${c.type}">${esc(c.tag)}</span></td><td>${c.relevance}</td><td>${c.dense}</td><td>${c.lexical}</td>
-        <td>${c.score!=null?(+c.score).toFixed(3):""}</td><td class="muted">${esc((c.hits||[]).join(", "))}</td>
-        <td>${c.selected?'<span class="pill good">selected</span>':`<span class="muted">${esc(c.drop||"")}</span>`}</td></tr>`).join("")}</table>
-      ${t.answer?`<div class="small muted" style="margin-top:6px">answer: ${esc(t.answer)}</div>`:""}</details>`;}).join("")||'<div class="muted small">No retrievals yet.</div>';
+        <td>${c.score!=null?(+c.score).toFixed(3):""}</td><td class="muted">${esc((c.hits||[]).map(human).join(", "))}</td>
+        <td>${c.selected?'<span class="pill good">Selected</span>':`<span class="muted">${esc(dropText(c.drop))}</span>`}</td></tr>`).join("")}</table>
+      ${t.answer?`<div class="small muted" style="margin-top:6px">Answer: ${esc(t.answer)}</div>`:""}</details>`;}).join("")||'<div class="muted small">No retrievals yet.</div>';
 }
 </script>
 </body>

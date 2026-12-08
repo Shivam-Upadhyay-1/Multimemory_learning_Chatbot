@@ -96,6 +96,7 @@ python rag_chat.py                                  # CLI
 python -m pytest -q                                 # ~100 s, mostly the transformers import
 python eval/run_eval.py --only t9_two_events        # one scenario, ~1 min; report in eval/reports/
 python scripts/check_llm.py                         # check every pooled Groq key + model
+python scripts/try_key_router.py                    # live: a few tiny calls, shows which key served each
 python scripts/sleep.py                             # one consolidation ("sleep") cycle on the real store
 python eval/run_eval.py --system A|B --no-judge     # baselines: plain LLM / conventional RAG
 python eval/run_eval.py --ablate fast_weights,working  # ablations (see ABLATIONS in run_eval.py)

@@ -142,6 +142,14 @@ Measured with MiniLM: question↔stored statement for true matches 0.13–0.70 (
 | T5 | Lifecycle ablations: `gate` = all gate thresholds and the write confidence floor 0 and no temporary → working-memory rule (secret refusal kept: safety, not gating); `decay` = archive threshold 0 + learned retention off; `consolidation` = new `consolidation.generalise: false` (no clustering / proposals / skill proficiency; dedupe, conflicts, replay, retention and learners still run). `consolidation.enabled` keeps its old meaning (automatic sleep). | TAS 10.3; `enabled` only gated the idle scheduler, so it could not serve as the ablation. |
 | T6 | Virtual clock: scenario step `advance_days: N` calls `MemoryService.sleep(now = utcnow() + offset)`; memories keep their real timestamps and retention / consolidation compare against the virtual now. Experiments: `run_eval.py` writes one `eval_runs` row per run into the configured store; `/api/research/experiments` lists those plus older report files; runs are never started from the UI. | Decay and consolidation act over days and never happened inside an eval; L4. |
 
+## Phase 2 of the improvement plan (2026-12-16) — offline learning experiments
+| # | Decision | Why |
+|---|---|---|
+| E1 | Learning experiments run on the real write and read paths with a scripted extractor and no answer LLM (`eval/learning_eval.py`); the rank of a target is its position among the scored candidates of a real retrieval; "using" a memory = trace labelled used + `learn_from_use`, as the runtime does after a cited answer. | Free to repeat (no quota); measures the retrieval stage the learners act on. |
+| E2 | The data is not edited until the baseline fails; instead every metric is reported on all queries and on the "hard" subset the rule baseline does not rank first. | Hand-picking wordings by the result would bias the comparison. |
+| E3 | Benchmark usage traffic (target wordings 1–3 + one cue per distractor) is shuffled with a fixed seed. | The ranker validates on the newest traces; a sorted order made the held-out set all-trivial (found in the first run). |
+| E4 | Interference is tested at two loads: the plan's 12 associations (too easy: both rules 1.0 → 1.0 on trained keys) and 48 associations, on trained and held-out wordings. Result: delta forgets MORE than Hebbian here (see tasks and plans → Phase 2, finding 1); X2's "less interference" is not supported on this data and is left for the user to decide. | A test where both conditions score 1.0 says nothing. |
+
 ## M1 — Manual-testing fixes (2026-12-06)
 - **Key-name synonyms:** a fact-key "clash" (same modifier, different head: `favorite_movie` vs `favorite_color`)
   no longer fires when the heads name the same thing (`project_type` / `project_topic`, `city` / `hometown`, …) or

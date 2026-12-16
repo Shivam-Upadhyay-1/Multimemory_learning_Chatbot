@@ -42,9 +42,35 @@ Phase 4 optimise + write-up. Branch `phase1-measurement` (not merged yet).
 - Seen for L6 step 7: after the question turn the eval's write took 12.2 s while LLM extraction was 2.8 s in total —
   most of that write time is non-LLM; profile before optimising.
 
-### Next: Phase 2 (offline learning experiments, embeddings only) — L3 steps 1–4 and 7: `eval/learning_eval.py`
-(adaptation curve with fast weights on/off, interference delta vs Hebbian — the `fast_weights.rule` option already
-exists — and a retrieval benchmark recall@k / MRR per learner).
+### Phase 2 — offline learning experiments ✅ (2026-12-16, decisions E1–E4; Phase 1 committed as c1d367d)
+- ✅ `eval/learning_eval.py` (`baseline | adaptation | interference | benchmark | all`): drives `MemoryService`
+  directly, no answer LLM, no Groq calls. Data `eval/scenarios/learning/adaptation.yaml`: 24 distractors + 16 target
+  memories, each with 5 INDIRECT wordings ("the doctor wants to prescribe amoxicillin, is that okay for me?" →
+  penicillin allergy), written through the real write path by a scripted extractor. Rank = position among the
+  scored candidates of a real retrieval. Metrics on all queries and on the "hard" subset the rules miss (rank ≠ 1).
+  Report `eval/reports/learning_20261216_152526.json`. 5 tests in `tests/test_learning_eval.py`; 218 tests pass.
+- Results (MiniLM, 16 targets, deterministic, one run):
+  | experiment | result |
+  |---|---|
+  | baseline (rules) | recall@1 0.48, recall@5 0.84, MRR 0.62 over 80 wordings; 52 % not ranked first |
+  | adaptation, fast weights on vs off | hard subset recall@1: rep 1 0 / 0, rep 2 0 / 0, rep 3 0.70 / 0, rep 4 0.38 / 0, rep 5 0.70 / 0; first wording asked again at the end 1.00 / 0. In context at rep 2: 0.94 vs 0.56. Learning transfers to NEW wordings after about two uses |
+  | benchmark, 32 held-out wordings | rules recall@1 0.44, MRR 0.57, in context 0.38 → + fast weights 0.63, 0.70, 0.72; hard subset (18) recall@1 0 → 0.39. Ranker and representation adapter stayed OFF (gate: no held-out gain — ranker val F1 0.963 = 0.963; adapter held-out MRR 0.876 → 0.878, gain 0.0016 < 0.02), so +ranker / +representation = rules and +all = +fast weights |
+  | interference, light (12 assoc.) | trained set 1 kept 1.0 → 1.0 for both rules; held-out wordings 0.63 → 0.46 (delta), 0.67 → 0.54 (Hebbian) |
+  | interference, heavy (48 assoc.) | set 1 trained 1.0 → 0.75 (delta) vs 1.0 → 0.92 (Hebbian); held-out 0.75 → 0.38 vs 0.88 → 0.50; probe recall@1 0.875 vs 0.94 |
+- ⚠️ Findings to decide on (not changed in code):
+  1. **Delta rule forgets more than Hebbian here** — contradicts decision X2 ("less interference"). Likely cause:
+     MiniLM question embeddings are highly correlated, so each delta update (η 0.7) overwrites neighbouring keys,
+     while Hebbian + norm clipping only rescales. Options: lower `fast_weights.lr` for delta, orthogonalise keys,
+     or switch the default to Hebbian — measure with `learning_eval.py interference` / `adaptation --rule hebbian`.
+  2. Slight cross-target interference: before a target was ever used, its first wording ranked first 0.44 with
+     fast weights vs 0.50 without (1 of 16 targets displaced by other targets' associations).
+  3. The ranker's labels are largely its own selections ("shown, not cited" = 0.3), so the rule baseline already
+     scores F1 ≈ 0.96 on them — it can hardly ever win. Real gains need outcome labels (feedback, L3 usage store).
+  4. Limits: 16 targets, wordings written by the developer, one embedder, one deterministic run.
+- ⬜ Not in Phase 2 (plan): L3 steps 5–6 (usage store on gpt-oss-20b, learner gate table from real traffic) → Phase 3;
+  step 8 plots of the adaptation curve / benchmark.
+
+### Next: Phase 3 (quota runs) — only when the user asks; see "Suggested next step".
 
 ## Done so far (work log)
 
@@ -272,8 +298,8 @@ exists — and a retrieval benchmark recall@k / MRR per learner).
 ---
 
 ## Suggested next step
-Follow the improvement plan (section at the top): Phase 1 is done on branch `phase1-measurement`; next is Phase 2
-(offline learning experiments, no quota). Phase 3 quota runs only after that, when the user asks: A, B, C with
+Follow the improvement plan (section at the top): Phases 1 and 2 are done on branch `phase1-measurement`. Open
+decision from Phase 2: the delta-vs-Hebbian interference finding (finding 1). Phase 3 quota runs when the user asks: A, B, C with
 `--runs 3 --strict-model --no-judge`, then one run per ablation (gate, decay, consolidation, fast_weights, working,
 episodic, semantic), then `eval/compare.py` + `eval/plots.py`.
 Tests: `python -m pytest -q` (pytest.ini limits it to `tests/`).

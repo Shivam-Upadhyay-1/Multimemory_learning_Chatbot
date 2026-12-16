@@ -73,4 +73,5 @@ python -m pytest -q                         # unit / integration tests (no LLM q
 python eval/run_eval.py --no-judge          # 25 scenarios on the real LLM (uses a lot of quota)
 python eval/run_eval.py --system A --no-judge ; python eval/run_eval.py --system B --no-judge
 python eval/compare.py ; python eval/plots.py
+python eval/learning_eval.py all            # learning-half experiments, offline (no LLM quota), ~1 min
 ```

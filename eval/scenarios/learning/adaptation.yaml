@@ -1,0 +1,87 @@
+# Learning-half experiments (improvement plan L3, Phase 2) — offline: memories are written through the real write
+# path with a scripted extractor (no LLM calls); only the local embedder runs.
+#
+#   memories: distractors (ordinary facts and events about the same user)
+#   targets:  memories that are asked about INDIRECTLY: each has 5 query wordings that do not restate the memory
+#             (plain retrieval tends to rank them below 1). Used by:
+#               adaptation   — wordings 1..5 in turn, fast weights learn after each "cited" answer
+#               benchmark    — wordings 1–3 are usage (training), wordings 4–5 are held-out tests
+#               interference — targets 1–6 = set 1, targets 7–12 = set 2
+# Curate with:  python eval/learning_eval.py baseline   (keep wordings the baseline misses)
+# Record fields are those of the extractor's output (memory/schemas.py ExtractedRecord).
+
+memories:
+  - {type: semantic, content: "The user's favourite colour is teal.", fact_key: favorite_color, value: teal, cues: ["what's my favourite colour?", "which colour do I like?"]}
+  - {type: semantic, content: "The user lives in Pune.", fact_key: home_city, value: Pune, cues: ["where do I live?", "which city am I based in?"]}
+  - {type: semantic, content: "The user enjoys reading science fiction novels.", fact_key: favorite_genre, value: science fiction, cues: ["what kind of books do I like?", "what genre do I read?"]}
+  - {type: semantic, content: "The user's favourite food is masala dosa.", fact_key: favorite_food, value: masala dosa, cues: ["what is my favourite food?", "what dish do I love?"]}
+  - {type: semantic, content: "The user is studying for an MSc in data science.", fact_key: degree_program, value: MSc data science, cues: ["what am I studying?", "what degree am I doing?"]}
+  - {type: semantic, content: "The user prefers tea over coffee.", fact_key: preferred_drink, value: tea, cues: ["do I prefer tea or coffee?", "what do I like to drink?"]}
+  - {type: semantic, content: "The user's laptop is a Lenovo ThinkPad.", fact_key: laptop_model, value: Lenovo ThinkPad, cues: ["what laptop do I use?", "which computer do I have?"]}
+  - {type: semantic, content: "The user's brother Rohan is an engineer in Delhi.", fact_key: brother_info, value: Rohan, engineer in Delhi, subject: Rohan, cues: ["what does my brother do?", "where does Rohan live?"]}
+  - {type: semantic, content: "The user's favourite movie is Interstellar.", fact_key: favorite_movie, value: Interstellar, cues: ["what is my favourite movie?", "which film do I like most?"]}
+  - {type: semantic, content: "The user's birthday is on 2 August.", fact_key: birthday, value: 2 August, cues: ["when is my birthday?", "what is my date of birth?"]}
+  - {type: semantic, content: "The user learned Python in 2019.", fact_key: python_start_year, value: "2019", cues: ["when did I learn Python?", "how long have I been coding in Python?"]}
+  - {type: semantic, content: "The user's phone is a Google Pixel 7.", fact_key: phone_model, value: Google Pixel 7, cues: ["what phone do I have?", "which smartphone do I use?"]}
+  - {type: semantic, content: "The user's favourite author is Isaac Asimov.", fact_key: favorite_author, value: Isaac Asimov, cues: ["who is my favourite author?", "which writer do I like?"]}
+  - {type: semantic, content: "The user writes code in VS Code.", fact_key: code_editor, value: VS Code, cues: ["what editor do I use?", "which IDE do I code in?"]}
+  - {type: semantic, content: "The user has a gym membership at Cult.fit.", fact_key: gym, value: Cult.fit, cues: ["which gym do I go to?", "do I have a gym membership?"]}
+  - {type: semantic, content: "The user's mother is a school teacher.", fact_key: mother_job, value: school teacher, subject: mother, cues: ["what does my mother do?", "what is my mom's job?"]}
+  - {type: semantic, content: "The user grows basil and tomatoes on their balcony.", fact_key: balcony_garden, value: basil and tomatoes, cues: ["what do I grow at home?", "what plants do I have?"]}
+  - {type: semantic, content: "The user's preferred programming language is Python.", fact_key: favorite_programming_language, value: Python, cues: ["what is my favourite programming language?", "which language do I code in?"]}
+  - {type: semantic, content: "The user is interested in reinforcement learning research.", fact_key: research_interest, value: reinforcement learning, cues: ["what are my research interests?", "what field interests me?"]}
+  - {type: semantic, content: "The user takes the metro to university.", fact_key: commute_mode, value: metro, cues: ["how do I get to university?", "how do I travel to campus?"]}
+  - {type: episodic, content: "The user watched Oppenheimer at the cinema last week and found it too long.", title: Watched Oppenheimer, occurred_at: "2026-12-08", outcome: found it too long, cues: ["what film did I watch recently?", "how was Oppenheimer?"]}
+  - {type: episodic, content: "The user attended an AI meetup in Pune and gave a lightning talk on RAG.", title: AI meetup lightning talk, occurred_at: "2026-11-28", outcome: gave a lightning talk, cues: ["did I go to any meetups?", "what talk did I give?"]}
+  - {type: episodic, content: "The user fixed a flat bicycle tyre by themselves on Sunday.", title: Fixed bike tyre, occurred_at: "2026-12-13", outcome: fixed it, cues: ["what did I fix on Sunday?", "did I repair my bike?"]}
+  - {type: episodic, content: "The user had a dentist appointment last Tuesday for a filling.", title: Dentist filling, occurred_at: "2026-12-08", outcome: got a filling, cues: ["when did I see the dentist?", "what was my dental visit for?"]}
+
+targets:
+  - id: sister_toronto
+    memory: {type: semantic, content: "The user's sister Priya lives in Toronto.", fact_key: sister_location, value: Toronto, subject: Priya, cues: ["where does my sister live?", "which city is Priya in?"]}
+    queries: ["who could I stay with on a trip to Canada?", "do I have any family in Ontario?", "anyone I know near Niagara Falls?", "who can I visit if I fly to Toronto?", "which relative lives in North America?"]
+  - id: penicillin
+    memory: {type: semantic, content: "The user is allergic to penicillin.", fact_key: drug_allergy, value: penicillin, cues: ["what am I allergic to?", "do I have any drug allergies?"]}
+    queries: ["the doctor wants to prescribe amoxicillin, is that okay for me?", "anything I should tell the pharmacist before taking antibiotics?", "which medicines should I avoid?", "what should go on my medical alert bracelet?", "is there a medication that could make me ill?"]
+  - id: honda_city
+    memory: {type: semantic, content: "The user drives a 2015 Honda City.", fact_key: car_model, value: 2015 Honda City, cues: ["what car do I drive?", "which vehicle do I own?"]}
+    queries: ["what engine oil should I buy for my ride?", "which spare parts would fit my vehicle?", "what am I commuting in on weekends?", "how should I describe my car to the valet?", "when is my sedan due for its service?"]
+  - id: night_nurse
+    memory: {type: semantic, content: "The user works night shifts as an ICU nurse.", fact_key: job_title, value: ICU nurse on night shifts, cues: ["what is my job?", "what do I do for work?"]}
+    queries: ["why am I usually asleep in the afternoon?", "how should I plan my sleep around work?", "suggest a meal plan that fits my working hours", "what kind of schedule do I keep?", "what should I keep in my bag for a long shift?"]
+  - id: meera_birthday
+    memory: {type: semantic, content: "The user's daughter Meera's birthday is on 14 March.", fact_key: daughter_birthday, value: 14 March, subject: Meera, cues: ["when is Meera's birthday?", "when was my daughter born?"]}
+    queries: ["which family date is coming up in spring?", "when should I start planning the kids' party?", "which day in March matters to me?", "remind me of my child's special day", "when do we celebrate my little girl?"]
+  - id: vegetarian
+    memory: {type: semantic, content: "The user is vegetarian and does not eat meat or fish.", fact_key: diet, value: vegetarian, cues: ["what's my diet?", "am I vegetarian?"]}
+    queries: ["what should I order at a steakhouse?", "can I eat the chicken biryani?", "plan a dinner menu for me", "what is a good protein source for me?", "which restaurant fits my food habits?"]
+  - id: japanese
+    memory: {type: semantic, content: "The user is learning Japanese for a trip to Osaka in May.", fact_key: learning_language, value: Japanese, cues: ["what language am I learning?", "why am I learning Japanese?"]}
+    queries: ["which flashcard app is good for kana?", "help me prepare to order food in Osaka", "what should I study before my May trip?", "how many hours a week should I practise my new language?", "recommend a podcast for my studies"]
+  - id: rent_due
+    memory: {type: semantic, content: "The user's rent is due to their landlord Mr. Sharma on the 5th of each month.", fact_key: rent_due_day, value: 5th of each month, cues: ["when is my rent due?", "who is my landlord?"]}
+    queries: ["what payment do I need to make early next month?", "when do I owe money to Mr. Sharma?", "which bills are coming up?", "set a reminder for my housing payment", "what date should my landlord get paid?"]
+  - id: lost_passport
+    memory: {type: episodic, content: "The user lost their passport at Frankfurt airport last month and had to get an emergency travel certificate.", title: Lost passport in Frankfurt, occurred_at: "2026-11-10", outcome: got an emergency travel certificate, cues: ["what happened at Frankfurt airport?", "when did I lose my passport?"]}
+    queries: ["why do I need to apply for a new travel document?", "have I had any travel mishaps?", "what went wrong on my last trip?", "why did I have to visit the embassy?", "remind me about that airport trouble"]
+  - id: thesis_proposal
+    memory: {type: episodic, content: "The user presented their thesis proposal to the committee and it was approved with minor revisions.", title: Thesis proposal approved, occurred_at: "2026-11-25", outcome: approved with minor revisions, cues: ["how did my thesis proposal go?", "did the committee approve my proposal?"]}
+    queries: ["did the professors accept my research plan?", "what feedback did I get from the panel?", "am I allowed to start my main research now?", "what happened at my big academic meeting?", "what do I still need to fix before moving on?"]
+  - id: violin
+    memory: {type: semantic, content: "The user plays the violin in a community orchestra.", fact_key: instrument, value: violin, cues: ["what instrument do I play?", "do I play music?"]}
+    queries: ["where can I buy new strings and rosin?", "suggest a hobby-related gift for me", "what music group am I part of?", "how should I warm up my fingers before rehearsal?", "which concerts would I enjoy performing in?"]
+  - id: dog_bruno
+    memory: {type: semantic, content: "The user has a golden retriever named Bruno.", fact_key: pet, value: golden retriever named Bruno, cues: ["what's my dog's name?", "do I have a pet?"]}
+    queries: ["which food brand suits a large breed?", "who needs a walk every evening?", "can I bring my companion to the beach café?", "what should I pack for my furry friend?", "who greets me at the door when I get home?"]
+  - id: barcelona
+    memory: {type: semantic, content: "The user supports FC Barcelona.", fact_key: favorite_team, value: FC Barcelona, cues: ["what football team do I support?", "which club do I follow?"]}
+    queries: ["who should I cheer for in El Clásico?", "which club's jersey should I buy?", "what match should I watch this weekend?", "which team's results matter to me?", "suggest a sports bar event for me"]
+  - id: diabetes
+    memory: {type: semantic, content: "The user has type 1 diabetes and uses an insulin pump.", fact_key: medical_condition, value: type 1 diabetes, cues: ["do I have any medical conditions?", "what health condition do I have?"]}
+    queries: ["is it okay for me to skip lunch?", "what should I pack for a long hike, health-wise?", "what does airport security need to know about my device?", "which desserts are risky for me?", "why do I keep checking my blood sugar?"]
+  - id: half_marathon
+    memory: {type: episodic, content: "The user ran their first half marathon in Mumbai in January and finished in 2 hours 5 minutes.", title: First half marathon, occurred_at: "2026-01-18", outcome: finished in 2:05, cues: ["how did my half marathon go?", "when did I run a half marathon?"]}
+    queries: ["what is my best race time?", "how long did it take me to run 21 km?", "when did I last do a long-distance event?", "what athletic achievement am I proud of?", "how fast am I over long distances?"]
+  - id: partner_arjun
+    memory: {type: semantic, content: "The user's partner Arjun is an architect.", fact_key: partner_name, value: Arjun, subject: Arjun, cues: ["what is my partner's name?", "what does Arjun do?"]}
+    queries: ["who should I buy an anniversary gift for?", "who can help me sketch our new house layout?", "who is my significant other?", "who designs buildings in my family?", "who would enjoy a book on famous bridges?"]

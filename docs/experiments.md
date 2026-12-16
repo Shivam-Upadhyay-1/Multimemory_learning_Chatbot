@@ -51,6 +51,14 @@ excluded automatically.
 | Retention learning (utility model) | predicts which memories will be needed better than the rule score | held-out AUC, false-forgetting rate | rule retention score | gate: +0.02 AUC, significant, no extra false forgetting |
 | Classifier (multi-label) | advisory labels match the extractor | per-label accuracy on held-out | rules only | ~92 % per label (decisions X4) |
 
+### Learning-half evidence (Phase 2, `python eval/learning_eval.py all`, offline)
+| Experiment | Measured (MiniLM, 16 indirectly-asked targets) |
+|---|---|
+| Adaptation (hard queries, fast weights on / off) | recall@1 0 → 0.70 after two uses of other wordings; the same wording again 1.00 vs 0 |
+| Retrieval benchmark, held-out wordings | rules recall@1 0.44 / MRR 0.57 / in context 0.38 → + fast weights 0.63 / 0.70 / 0.72 |
+| Ranker, representation adapter | stayed off: no held-out gain over the rules (honest negative; needs outcome labels) |
+| Interference, 48 associations | set 1 recall@1 after set 2: delta 0.75, Hebbian 0.92 (delta forgets more) |
+
 ## 3. Ablation switches
 
 `--ablate` names (see `ABLATIONS` in `eval/run_eval.py`): `fast_weights`, `working`, `graph`, `classifier`, `tier2`,

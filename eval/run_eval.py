@@ -250,6 +250,7 @@ def main() -> None:
     from memory.embedder import build_embedder
     from memory.llm import build_llm, usage_delta
 
+    sha_at_start = git_sha()                    # the code this process runs (later edits don't relabel the run)
     scenarios = load_scenarios(args)
     if not scenarios:
         sys.exit("no scenarios matched")
@@ -303,7 +304,7 @@ def main() -> None:
             "complete": not stopped and not quota_hit, "stopped": stopped,
             "models_used": sorted((usage or {}).get("by_model", {})),
             "partial": bool(args.only or args.category or args.file),
-            "git_sha": git_sha(), "thresholds": settings.read.thresholds, "args": vars(args), "token_usage": usage}
+            "git_sha": sha_at_start, "thresholds": settings.read.thresholds, "args": vars(args), "token_usage": usage}
     REPORT_DIR.mkdir(exist_ok=True)
     report = {"meta": meta, "results": results}
     (REPORT_DIR / f"{stamp}.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")

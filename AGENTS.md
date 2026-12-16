@@ -2,7 +2,8 @@
 
 Read this file first, then `tasks and plans.md` (what is done, what is next). Current work (2026-12-16): the
 user's improvement plan L1–L6 — Phases 1 (tooling) and 2 (offline learning experiments) are done on branch
-`phase1-measurement`. Phase 3 (quota runs) is blocked: the 15 Groq keys are one account (100 requests/day per
+`phase1-measurement`, plus Phase 4's quota-free parts (multi-user stores, offline profiling + prefilter, learning
+plots, report drafts in `docs/report/`). Phase 3 (quota runs) is blocked: the 15 Groq keys are one account (100 requests/day per
 model) — user decision pending. See the
 "Improvement plan" section at the top of `tasks and plans.md`.
 
@@ -59,6 +60,7 @@ must be shown by a controlled experiment against a non-learned baseline.
      the same way they think.
 - **Episodic → semantic consolidation is in scope** (Stage 3): repeated episodes become a generalized fact, originals
   stay as evidence, uncertain generalizations never become confirmed facts.
+- **Users:** one isolated store per user under `data/users/<id>/` (decision U1); `?user_id=` on every API call.
 - **Storage:** SQLite is the source of truth; the vector index is rebuildable from it (`scripts/reindex.py`).
   Embeddings: local sentence-transformers `all-MiniLM-L6-v2`. Vector index: Qdrant embedded behind the
   `VectorIndex` protocol (`FakeIndex` for tests); FAISS may replace it — only the protocol implementation changes.
@@ -108,6 +110,8 @@ python eval/run_eval.py --strict-model --runs 3     # result runs: stop on quota
 python eval/run_eval.py --file eval/scenarios/lifecycle.yaml   # gate / decay / consolidation scenarios (virtual clock)
 python eval/compare.py                              # complete runs grouped by system, model, scenarios, commit → comparison.md
 python eval/learning_eval.py all                    # offline learning experiments (adaptation, interference, benchmark), ~1 min, no LLM
+python eval/plots.py --learning                     # charts of the learning experiments
+python eval/profile_offline.py                      # non-LLM time per stage, extraction-prefilter check (offline)
 python scripts/train_representation.py --dry-run    # learned modules can be trained/measured by hand
 ```
 

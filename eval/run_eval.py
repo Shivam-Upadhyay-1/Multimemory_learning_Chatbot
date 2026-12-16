@@ -68,6 +68,7 @@ ABLATIONS = {   # name → how the full system is changed (TAS ablation study)
     "decay": lambda s: (setattr(s.retention, "archive_threshold", 0.0),
                         setattr(s.retention_learning, "enabled", False)),       # never archive
     "consolidation": lambda s: setattr(s.consolidation, "generalise", False),   # no episodes → facts / skills
+    "prefilter": lambda s: setattr(s.classifier, "prefilter", False),           # L6: extract every message (before)
 }
 
 

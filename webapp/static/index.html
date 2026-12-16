@@ -113,6 +113,8 @@ tr.row{cursor:pointer} tr.row:hover td{background:var(--soft)} tr.row.sel td{bac
 .exp table{width:100%;border-collapse:collapse} .exp td,.exp th{padding:4px 6px;font-size:12px;text-align:right;white-space:nowrap}
 .exp td:first-child,.exp th:first-child{text-align:left} .exp th.sort{cursor:pointer;text-decoration:underline dotted}
 .exp .wrap{overflow-x:auto;margin-bottom:12px}
+.userpick{display:flex;align-items:center;gap:6px;margin-left:12px} .userpick select{font-size:12px;padding:2px 4px}
+.userpick button{padding:1px 8px;font-size:12px}
 .usecols table{width:100%;border-collapse:collapse} .usecols td,.usecols th{padding:3px 6px;font-size:12px;text-align:right}
 .usecols td:first-child,.usecols th:first-child{text-align:left}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;
@@ -133,6 +135,10 @@ dialog::backdrop{background:rgba(42,36,32,.45)}
   </nav>
   <span class="spacer"></span>
   <span class="small muted" id="modelName"></span>
+  <span class="userpick" title="Each user has a separate memory store and separate learned models">
+    <label class="small muted" for="userSel">User</label>
+    <select id="userSel"></select><button id="userNew" type="button" title="Add a user">+</button>
+  </span>
 </header>
 
 <main>
@@ -306,8 +312,21 @@ function dropText(s){                    // retrieval drop reasons → plain wor
 let session = localStorage.getItem("cm_session") || newId();
 localStorage.setItem("cm_session", session);
 function newId(){ return "web-" + Math.random().toString(36).slice(2, 8); }
+async function loadUsers(){
+  try{ const u=await api("/api/users"); const list=u.users.includes(user)?u.users:[...u.users,user];
+    $("#userSel").innerHTML=list.map(x=>`<option value="${esc(x)}">${esc(x==="default"?"Default":x)}</option>`).join("");
+    $("#userSel").value=user; }catch(e){}
+}
+function switchUser(u){
+  user=u; try{ localStorage.setItem("cm_user",u); }catch(e){}
+  session=newId(); try{ localStorage.setItem("cm_session",session); }catch(e){}
+  location.reload();                                  // fresh chat, memories and research view for this user
+}
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2600); }
+let user = "default";
+try { user = localStorage.getItem("cm_user") || "default"; } catch(e) {}
 async function api(path, opts={}){
+  path += (path.includes("?") ? "&" : "?") + "user_id=" + encodeURIComponent(user);   // every call: this user's store
   const r = await fetch(path, {headers:{"Content-Type":"application/json"}, ...opts,
                                body: opts.body ? JSON.stringify(opts.body) : undefined});
   let data = null; try { data = await r.json(); } catch(e) {}
@@ -442,6 +461,14 @@ async function refreshSide(d){
     $("#sideLast").innerHTML=`${d.memories.length} ${d.memories.length===1?"memory":"memories"} retrieved, ${d.memories.filter(x=>x.cited).length} cited<br>${d.latency_ms} ms`; }
 }
 refreshSide();
+loadUsers();
+$("#userSel").onchange = e => switchUser(e.target.value);
+$("#userNew").onclick = () => {
+  const u = (prompt("New user name (lowercase letters, digits, - or _; up to 32):") || "").trim().toLowerCase();
+  if(!u) return;
+  if(!/^[a-z0-9_-]{1,32}$/.test(u)){ toast("Use 1–32 lowercase letters, digits, - or _"); return; }
+  switchUser(u);
+};
 (async function warmup(){
   try{ const r=await api("/api/ready"); if(r.ready){ $("#warm").style.display="none"; refreshSide(); return; } }catch(e){}
   $("#warm").style.display="block"; setTimeout(warmup, 3000);

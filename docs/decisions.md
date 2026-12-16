@@ -151,6 +151,13 @@ Measured with MiniLM: question↔stored statement for true matches 0.13–0.70 (
 | E3 | Benchmark usage traffic (target wordings 1–3 + one cue per distractor) is shuffled with a fixed seed. | The ranker validates on the newest traces; a sorted order made the held-out set all-trivial (found in the first run). |
 | E4 | Interference is tested at two loads: the plan's 12 associations (too easy: both rules 1.0 → 1.0 on trained keys) and 48 associations, on trained and held-out wordings. Result: delta forgets MORE than Hebbian here (see tasks and plans → Phase 2, finding 1); X2's "less interference" is not supported on this data and is left for the user to decide. | A test where both conditions score 1.0 says nothing. |
 
+## Phase 4 of the improvement plan (2026-12-16) — parts that need no quota
+| # | Decision | Why |
+|---|---|---|
+| U1 | **Multi-user = one isolated store per user** (plan L5 option B): all paths under `<main store>/users/<id>/`, id `^[a-z0-9_-]{1,32}$`, default user = the main store; `?user_id=` on every endpoint; one engine, LLM client and chat lock per user; embedding model shared with a per-store cache (no user's text or vectors cached in another user's database). No authentication: it separates data for a demo, not for production. | Isolates the database, vector index and all four learners with little code; option C (user_id column) touches every query and one missed filter leaks data. |
+| W1 | Rate-limit waiting is recorded per LLM call (`llm_usage.wait_ms`, migration 010; `rate_limit_wait_s` in eval metrics). | Live write times of 9–39 s were waiting for the 8k tokens/min limit, hidden in "non-LLM" time; non-LLM compute is 1–62 ms. |
+| O1 | **Extraction prefilter on, scope "questions"**: the extraction call is skipped only when the message is a question (not a statement), not an explicit command, and the classifier finds nothing memorable. Measured on all 106 scenario turns: 17 % of extraction calls saved, 0 memorable statements lost with the fresh and the trained classifier. Scope "all" (also statements) was rejected: the trained classifier skipped "My sister's name is Meera.". Supersedes C1's "prefilter off until measured". | Extraction is ~60 % of tokens and the binding limit is tokens/min and requests/day; losing a stated fact is the costly error, and facts are told as statements. |
+
 ## M1 — Manual-testing fixes (2026-12-06)
 - **Key-name synonyms:** a fact-key "clash" (same modifier, different head: `favorite_movie` vs `favorite_color`)
   no longer fires when the heads name the same thing (`project_type` / `project_topic`, `city` / `hometown`, …) or

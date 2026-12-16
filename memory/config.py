@@ -256,7 +256,8 @@ class GraphSettings(BaseModel):
 class ClassifierSettings(BaseModel):
     """Hybrid multi-label memory classifier (Module 02 §5)."""
     enabled: bool = True
-    prefilter: bool = False                 # skip the LLM extraction call when nothing looks memorable (off until evaluated)
+    prefilter: bool = True                  # skip the LLM extraction call when nothing looks memorable …
+    prefilter_scope: str = "questions"      # … only for questions ("questions", measured safe) or for any message ("all")
     prefilter_threshold: float = 0.15
     label_threshold: float = 0.5
     rule_weight: float = 0.4                # weight of a firing rule vs the neural model
@@ -355,15 +356,37 @@ def load_settings(path: Optional[str | Path] = None) -> Settings:
     if os.getenv("MEMORY_BACKEND"):
         s.backend = os.environ["MEMORY_BACKEND"]
     if os.getenv("MEMORY_DATA_DIR"):           # a separate store (demo / test instance); the default store is untouched
-        root = Path(os.environ["MEMORY_DATA_DIR"]).resolve()
-        s.paths.db, s.paths.qdrant, s.paths.logs = str(root / "rag_memory.db"), str(root / "qdrant"), str(root / "logs")
-        for block, attr in ((s.fast_weights, "path"), (s.ranker, "path"), (s.representation, "path"),
-                            (s.retention_learning, "path")):
-            setattr(block, attr, str(root / "models" / Path(getattr(block, attr)).name))
-        src = s.resolve(s.classifier.model_path)
-        (root / "models").mkdir(parents=True, exist_ok=True)
-        for f in src.parent.glob(f"{src.stem}*"):   # start from the trained classifier; retrain only the copy
-            if not (root / "models" / f.name).exists():
-                (root / "models" / f.name).write_bytes(f.read_bytes())
-        s.classifier.model_path = str(root / "models" / src.name)
+        rebase_data_dir(s, Path(os.environ["MEMORY_DATA_DIR"]).resolve())
     return s
+
+
+def rebase_data_dir(s: Settings, root: Path) -> Settings:
+    """Every per-store path (database, vectors, logs, all learned models) under `root`, in place. The trained
+    classifier is copied in as a starting point; only the copy is retrained."""
+    s.paths.db, s.paths.qdrant, s.paths.logs = str(root / "rag_memory.db"), str(root / "qdrant"), str(root / "logs")
+    for block, attr in ((s.fast_weights, "path"), (s.ranker, "path"), (s.representation, "path"),
+                        (s.retention_learning, "path")):
+        setattr(block, attr, str(root / "models" / Path(getattr(block, attr)).name))
+    src = s.resolve(s.classifier.model_path)
+    (root / "models").mkdir(parents=True, exist_ok=True)
+    for f in src.parent.glob(f"{src.stem}*"):
+        if not (root / "models" / f.name).exists():
+            (root / "models" / f.name).write_bytes(f.read_bytes())
+    s.classifier.model_path = str(root / "models" / src.name)
+    return s
+
+
+USER_ID = re.compile(r"^[a-z0-9_-]{1,32}$")
+DEFAULT_USER = "default"
+
+
+def settings_for_user(base: Settings, user_id: str) -> Settings:
+    """Settings for one user's isolated store (improvement plan L5, option B): a copy of `base` with every path under
+    <base store folder>/users/<user_id>/ — own database, vector index and learned models. The default user keeps
+    the base store unchanged. `user_id` must match ^[a-z0-9_-]{1,32}$ so it can never leave that folder."""
+    if not USER_ID.fullmatch(user_id or ""):
+        raise ValueError("user id must be 1–32 characters: lowercase letters, digits, '-' or '_'")
+    s = base.model_copy(deep=True)
+    if user_id == DEFAULT_USER:
+        return s
+    return rebase_data_dir(s, base.resolve(base.paths.db).parent / "users" / user_id)

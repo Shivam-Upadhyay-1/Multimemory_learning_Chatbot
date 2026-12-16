@@ -57,6 +57,7 @@ Under each answer only the memories the answer **used** are shown; others that w
 | 20 | Research view | Research tab after a few chats | Real counts; retrieval traces show candidates, scores and why each was selected/dropped; learning modules show *baseline (not switched on)* until enough data |
 | 21 | LLM usage | Chat a few messages → Research → *LLM usage & key router* | Tokens per model (with today's budget left for 120b), per purpose (answer / extraction / helpers), per key; calls spread over the keys |
 | 22 | Reply latency | Chat a few messages → Research | *Reply latency p50 / p90* tile filled; *Where the time goes* shows reply vs memory-write time, time per stage and LLM time per purpose; still there after a server restart. Each answer shows its reply time |
+| 24 | Users | Header → *User* → **+** → "alice" → tell a fact → switch back to *Default* | Alice's fact is not in Default's Memories, chat or Research; switching back to alice shows it. Each user has a separate store and learned models |
 | 23 | Experiments | Research → *Experiments* | Comparison table (complete runs grouped by system, model, scenarios, code version) and every run, sortable by date / system; a run made with `eval/run_eval.py` appears after Refresh |
 
 ## Notes on what you will see
@@ -74,4 +75,6 @@ python eval/run_eval.py --no-judge          # 25 scenarios on the real LLM (uses
 python eval/run_eval.py --system A --no-judge ; python eval/run_eval.py --system B --no-judge
 python eval/compare.py ; python eval/plots.py
 python eval/learning_eval.py all            # learning-half experiments, offline (no LLM quota), ~1 min
+python eval/plots.py --learning             # charts of those experiments → eval/reports/learning.html
+python eval/profile_offline.py              # non-LLM time per stage + extraction-prefilter check, offline
 ```

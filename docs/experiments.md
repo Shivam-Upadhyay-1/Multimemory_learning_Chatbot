@@ -63,7 +63,8 @@ excluded automatically.
 
 `--ablate` names (see `ABLATIONS` in `eval/run_eval.py`): `fast_weights`, `working`, `graph`, `classifier`, `tier2`,
 `learned_ranker`, `representation`, `episodic`, `semantic`, `procedural`, and the lifecycle ablations `gate` (store
-everything), `decay` (never archive) and `consolidation` (no episodes → facts). Decay and consolidation act over days:
+everything), `decay` (never archive), `consolidation` (no episodes → facts) and `prefilter` (extract every message:
+the before row for decision O1). Decay and consolidation act over days:
 the `advance_days: N` scenario step runs a sleep cycle at a virtual time N days later, so they happen inside the
 lifecycle scenarios (decisions T5–T6). Use `--strict-model` for every result run (T4).
 

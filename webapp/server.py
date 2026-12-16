@@ -1,5 +1,8 @@
 """Backend API (Stage 5): one engine, two modes.
 
+Every endpoint takes ?user_id=… (default "default"): each user has an isolated store — own database, vector index
+and learned models under data/users/<user_id>/ (improvement plan L5, option B); the default user is the main store.
+
     User Mode      /api/chat  /api/feedback  /api/memories[...]  (inspect · correct · forget · restore · pin)
     Research Mode  /api/research/{events,event_types,traces,learning,llm,metrics}  /api/sleep
                    /api/research/experiments[/compare | /{run_id}]   (evaluation runs: A / B / C, ablations)
@@ -11,6 +14,7 @@ feedback, attention_models, fast_learning_states) — nothing is simulated.
 """
 from __future__ import annotations
 
+import contextvars
 import json
 import logging
 import os
@@ -28,7 +32,7 @@ if any(_hf.glob("models--sentence-transformers--*")):      # model already cache
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
-from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
@@ -47,27 +51,87 @@ async def lifespan(_app):
     # load the embedder / engine in the background so the first message is not the slow one
     threading.Thread(target=rt, name="warmup", daemon=True).start()
     yield
-    if _rt is not None:
-        _rt.close()
+    for r in [_rt, *_runtimes.values()]:
+        if r is not None:
+            r.close()
+    _runtimes.clear()
 
 
 app = FastAPI(title="Cognitive Memory Assistant", version="1.0", lifespan=lifespan)
-_rt: Optional[RagRuntime] = None
+_rt: Optional[RagRuntime] = None                  # the default user's engine (main store)
+_runtimes: dict[str, RagRuntime] = {}               # other users' engines, created on first use
 _rt_lock = threading.Lock()
-_chat_lock = threading.Lock()          # one message at a time: the engine has a single writer
+_chat_locks: dict[str, threading.Lock] = {}        # one message at a time PER USER: each store has a single writer
+_USER: contextvars.ContextVar[str] = contextvars.ContextVar("user_id", default="default")
 # per-message reply / write latency and stage timings are persisted by the runtime (message_timings, L6)
 
 
-def rt() -> RagRuntime:
+@app.middleware("http")
+async def _user_scope(request: Request, call_next):
+    """?user_id=… selects the user's isolated store for this request (validated: it names a folder)."""
+    from memory.config import DEFAULT_USER, USER_ID
+    uid = request.query_params.get("user_id") or DEFAULT_USER
+    if not USER_ID.fullmatch(uid):
+        return JSONResponse({"error": "user id must be 1-32 characters: lowercase letters, digits, '-' or '_'",
+                             "kind": "user"}, status_code=400)
+    token = _USER.set(uid)
+    try:
+        return await call_next(request)
+    finally:
+        _USER.reset(token)
+
+
+def _make_runtime(uid: str) -> RagRuntime:
+    """A user's engine: own store, vector index, learned models and LLM accounting; the embedding model is shared
+    (loaded once) with a per-store cache."""
+    from memory.config import settings_for_user
+    from memory.llm import PooledLLMClient, build_llm
+    from memory.service import MemoryService
+    from memory.store_sqlite import SQLiteStore
+    base = rt("default").mem
+    s = settings_for_user(base.settings, uid)
+    store = SQLiteStore(s.resolve(s.paths.db))
+    llm = build_llm(s) if isinstance(base.llm, PooledLLMClient) else base.llm   # own on_usage / events per store
+    svc = MemoryService(s, llm=llm, embedder=base.embedder.for_store(store), store=store,
+                        index=None if s.vector.backend != "fake" else type(base.index)(),
+                        start_worker=base.worker._thread is not None)
+    return RagRuntime(svc, show_citations=False)
+
+
+def rt(user_id: Optional[str] = None) -> RagRuntime:
     global _rt
+    uid = user_id or _USER.get()
     with _rt_lock:
-        if _rt is None:
-            _rt = RagRuntime(show_citations=False)
-        return _rt
+        if uid == "default":
+            if _rt is None:
+                _rt = RagRuntime(show_citations=False)
+            return _rt
+    if uid not in _runtimes:
+        made = _make_runtime(uid)           # outside the lock: building the default engine may need it
+        with _rt_lock:
+            if uid in _runtimes:
+                made.close()
+            else:
+                _runtimes[uid] = made
+    return _runtimes[uid]
 
 
 def mem():
     return rt().mem
+
+
+def chat_lock() -> threading.Lock:
+    with _rt_lock:
+        return _chat_locks.setdefault(_USER.get(), threading.Lock())
+
+
+@app.get("/api/users")
+def users():
+    """Users with a store: the default user plus every folder under <main store>/users/."""
+    from memory.config import USER_ID
+    root = Path(rt("default").mem.settings.resolve(rt("default").mem.settings.paths.db)).parent / "users"
+    found = sorted(p.name for p in root.iterdir() if p.is_dir() and USER_ID.fullmatch(p.name)) if root.exists() else []
+    return {"current": _USER.get(), "users": ["default", *[u for u in found if u != "default"]]}
 
 
 def _tag(m: dict[str, Any]) -> str:
@@ -113,7 +177,7 @@ def chat(body: ChatIn):
     if not text:
         raise HTTPException(400, "message is empty")
     t0 = time.perf_counter()
-    with _chat_lock:
+    with chat_lock():
         res = rt().process_message(text, body.session_id, short_term=body.short_term, long_term=body.long_term)
     ms = round((time.perf_counter() - t0) * 1000)
     b = res.bundle
@@ -148,7 +212,7 @@ def feedback(body: FeedbackIn):
         raise HTTPException(404, "unknown memory")
     if body.kind not in ("up", "down", "wrong"):
         raise HTTPException(400, "kind must be up, down or wrong")
-    with _chat_lock:
+    with chat_lock():
         m.apply_feedback(body.trace_id, body.kind, body.memory_id, body.text)
         out: dict[str, Any] = {"recorded": body.kind}
         if body.kind == "wrong" and body.text and body.text.strip():
@@ -218,7 +282,7 @@ class TextIn(BaseModel):
 def correct(mid: str, body: TextIn):
     if mem().store.get_memory(mid) is None:
         raise HTTPException(404, "unknown memory")
-    with _chat_lock:
+    with chat_lock():
         mem().apply_feedback(None, "wrong", mid, body.text)
         return {"correction": _correct(mid, body.text, body.session_id)}
 
@@ -228,7 +292,7 @@ def forget(mid: str):
     m = mem()
     if m.store.get_memory(mid) is None:
         raise HTTPException(404, "unknown memory")
-    with _chat_lock:
+    with chat_lock():
         m.store.forget(mid)
         m.worker.drain()
     return {"forgotten": mid}
@@ -236,7 +300,7 @@ def forget(mid: str):
 
 @app.post("/api/memories/{mid}/restore")
 def restore(mid: str):
-    with _chat_lock:
+    with chat_lock():
         mem().retention.restore(mid)
         mem().worker.drain()
     return {"restored": mid}
@@ -433,7 +497,7 @@ def experiments():
     """Every evaluation run, newest first: rows of the store's eval_runs table (written by eval/run_eval.py), plus
     report files from before runs were recorded there."""
     rows, seen = [], set()
-    for r in mem().store.q("SELECT ts, git_sha, config, metrics FROM eval_runs ORDER BY id DESC"):
+    for r in rt("default").mem.store.q("SELECT ts, git_sha, config, metrics FROM eval_runs ORDER BY id DESC"):  # runs live in the main store
         cfg, m = json.loads(r["config"] or "{}"), json.loads(r["metrics"] or "{}")
         rid = cfg.get("id") or r["ts"]
         seen.add(rid)
@@ -477,7 +541,7 @@ def experiment(run_id: str):
 
 @app.post("/api/sleep")
 def sleep():
-    with _chat_lock:
+    with chat_lock():
         rep = mem().sleep()
     if rep is None:
         return {"status": "already sleeping"}
@@ -488,7 +552,7 @@ def sleep():
 @app.post("/api/short_term/clear")
 def clear_short_term():
     """Wipe working memory (threads, containers, checkpoints). Long-term memory is kept."""
-    with _chat_lock:
+    with chat_lock():
         counts = mem().wm.clear()
     return {"cleared": counts}
 

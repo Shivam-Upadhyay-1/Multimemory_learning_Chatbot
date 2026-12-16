@@ -79,7 +79,8 @@ def usage_of(data: dict) -> dict:
 class UsageMeter:
     """Running token totals (since start) by model, purpose and key, plus a 60 s window per model."""
 
-    FIELDS = ("calls", "prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens", "latency_ms")
+    FIELDS = ("calls", "prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens", "latency_ms",
+              "wait_ms")      # wait_ms: time spent waiting for a key that was not rate-limited (L6)
 
     def __init__(self):
         self._lock = threading.Lock()
@@ -365,8 +366,8 @@ class PooledLLMClient:
         finally:
             self._tl.trace_id = prev
 
-    def _record(self, k: "_Key", model: str, data: dict, latency_s: float) -> None:
-        u = {**usage_of(data), "latency_ms": int(latency_s * 1000)}
+    def _record(self, k: "_Key", model: str, data: dict, latency_s: float, wait_s: float = 0.0) -> None:
+        u = {**usage_of(data), "latency_ms": int(latency_s * 1000), "wait_ms": int(wait_s * 1000)}
         purpose = getattr(self._tl, "purpose", None) or "answer"
         now = time.time()
         self.meter.add(k.label, model, purpose, u, now)
@@ -407,6 +408,7 @@ class PooledLLMClient:
         model, est = payload.get("model", ""), _est_tokens(payload)
         attempts = max(8, 2 * len(self.pool) + 4)
         backoff, reloaded, transient = 1.0, False, 0
+        waited = 0.0                            # rate-limit / retry waiting before the call that succeeded
         for attempt in range(attempts):
             last = attempt == attempts - 1
             k, wait = self.pool.acquire(model, est)
@@ -416,6 +418,7 @@ class PooledLLMClient:
                     continue
                 if wait <= self.s.pool_max_wait_s and not last:
                     time.sleep(max(wait, 0.05))
+                    waited += max(wait, 0.05)
                     continue
                 self._raise_unavailable(model)
             t0 = time.time()
@@ -461,7 +464,7 @@ class PooledLLMClient:
                 raise LLMError(f"HTTP {r.status_code}: {r.text[:400]}")
             self.pool.release(k, ok=True)
             data = r.json()
-            self._record(k, model, data, time.time() - t0)
+            self._record(k, model, data, time.time() - t0, waited)
             return data
         raise LLMError("exhausted retries")
 

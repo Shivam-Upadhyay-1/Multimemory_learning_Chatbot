@@ -51,6 +51,18 @@ class Writer:
             log.warning("classification failed: %s", e)
             return None
 
+    def _prefilter_skips(self, text: str, cmd: Command, cls: dict) -> bool:
+        """Skip the extraction call? Only when the prefilter is on, the message is no explicit command, the classifier
+        finds nothing memorable and — with scope "questions" (default) — the message is a question, not a statement.
+        Facts are told as statements: the scope keeps a classifier miss from losing one (decision O1)."""
+        c = self.settings.classifier
+        if not c.prefilter or cmd.explicit or cls["worth_extracting"]:
+            return False
+        if c.prefilter_scope == "all":
+            return True
+        from ..read.query_understanding import is_statement
+        return not is_statement(text)
+
     def _learn_from_extraction(self, turn: Turn, cls: Optional[dict], extracted_types: list[str]) -> None:
         """The LLM's output is a silver label for the classifier: it keeps learning from real conversations."""
         if self.classifier is None:
@@ -171,9 +183,10 @@ class Writer:
         cmd = command or detect_command(turn.text)
         receipt = WriteReceipt(turn_id=turn.id, explicit=cmd.explicit)
         cls = self.classify(turn)
-        if cls and self.settings.classifier.prefilter and not cmd.explicit and not cls["worth_extracting"]:
+        if cls and self._prefilter_skips(turn.text, cmd, cls):
             self.store.event(None, "extraction_skipped", "classifier: nothing memorable",
-                             {"turn_id": turn.id, "confidence": cls["confidence"]})
+                             {"turn_id": turn.id, "confidence": cls["confidence"],
+                              "scope": self.settings.classifier.prefilter_scope})
             self.store.save_receipt(turn.id, [])
             return receipt
         try:

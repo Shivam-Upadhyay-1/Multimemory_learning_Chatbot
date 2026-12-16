@@ -1,6 +1,8 @@
 """Plots for the system comparison (Plotly, one self-contained HTML file).
 
-    python eval/plots.py      → eval/reports/comparison.html
+    python eval/plots.py              → eval/reports/comparison.html
+    python eval/plots.py --learning   → eval/reports/learning.html (latest learning_*.json: adaptation curve,
+                                        retrieval benchmark, interference — eval/learning_eval.py)
 
 Uses the latest complete report per system (same selection as compare.py). Also appends every complete run's
 metrics to eval/reports/runs.jsonl — the experiment-tracking log (MLflow-style, without the extra dependency).
@@ -20,7 +22,58 @@ LABELS = {"answer_checks": "All answer checks", "recall_accuracy": "Recall", "ab
           "update_correctness": "Updates", "forgetting_compliance": "Forgetting", "save_claim_honesty": "Save honesty"}
 
 
+def learning(path: Path | None = None) -> Path:
+    """Charts for the learning-half experiments (improvement plan L3 step 8)."""
+    import plotly.graph_objects as go
+    from plotly.subplots import make_subplots
+
+    files = sorted(REPORTS.glob("learning_*.json"))
+    path = path or (files[-1] if files else None)
+    if path is None:
+        sys.exit("no learning report yet — run python eval/learning_eval.py all")
+    rep = json.loads(Path(path).read_text(encoding="utf-8"))
+    fig = make_subplots(rows=2, cols=2, vertical_spacing=0.16, horizontal_spacing=0.1, subplot_titles=(
+        "Adaptation: recall@1 on the queries the rules miss", "Adaptation: MRR, all queries",
+        "Retrieval benchmark, held-out wordings", "Interference: set-1 recall@1 after learning set 2"))
+    colors = {"fast_weights_on": "#3b5bdb", "fast_weights_off": "#868e96"}
+    a = rep.get("adaptation", {}).get("conditions", {})
+    reps = ["1", "2", "3", "4", "5", "1 again"]
+    for cond, d in a.items():
+        name = "fast weights on" if cond.endswith("on") else "fast weights off"
+        fig.add_scatter(x=reps, y=[c["recall@1"] for c in d["curve_hard"]], mode="lines+markers", name=name,
+                        line=dict(color=colors[cond]), row=1, col=1, legendgroup=cond)
+        fig.add_scatter(x=reps, y=[c["mrr"] for c in d["curve"]], mode="lines+markers", name=name, showlegend=False,
+                        line=dict(color=colors[cond], dash="dot"), row=1, col=2, legendgroup=cond)
+    bm = rep.get("benchmark", {}).get("conditions", {})
+    palette = ["#868e96", "#3b5bdb", "#f59f00", "#0c8599", "#7048e8"]
+    for i, (cond, m) in enumerate(bm.items()):
+        fig.add_bar(x=["recall@1", "recall@5", "MRR", "in context", "recall@1 (hard)"],
+                    y=[m["all"]["recall@1"], m["all"]["recall@5"], m["all"]["mrr"], m["all"].get("in_context"),
+                       m["hard"]["recall@1"]], name=cond.replace("_", " "), marker_color=palette[i % len(palette)],
+                    row=2, col=1)
+    for i, (load, d) in enumerate(rep.get("interference", {}).items()):
+        for j, rule in enumerate(("delta", "hebbian")):
+            if rule not in d:
+                continue
+            fig.add_bar(x=[f"{load}: trained", f"{load}: held-out"],
+                        y=[d[rule]["after_set2"]["set1"], d[rule]["after_set2"]["set1_heldout"]],
+                        name=f"{rule} rule", marker_color=["#3b5bdb", "#e8590c"][j], showlegend=i == 0,
+                        legendgroup=rule, row=2, col=2)
+    fig.update_yaxes(range=[0, 1.05])
+    fig.update_layout(title=f"Learning half — {rep['meta'].get('targets')} targets, "
+                            f"{rep['meta'].get('distractors')} distractors, {rep['meta'].get('embed_model')} "
+                            f"({Path(path).name})", barmode="group", template="plotly_white", height=820,
+                      legend=dict(orientation="h", y=-0.08))
+    out = REPORTS / "learning.html"
+    fig.write_html(out, include_plotlyjs="cdn")
+    print(f"wrote {out}")
+    return out
+
+
 def main() -> None:
+    if "--learning" in sys.argv:
+        learning()
+        return
     import plotly.graph_objects as go
 
     latest = latest_reports()

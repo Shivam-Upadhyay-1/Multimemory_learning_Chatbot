@@ -68,7 +68,7 @@ def test_usage_is_counted_by_model_purpose_and_key(monkeypatch):
     assert u["by_model"]["big"]["calls"] == 2 and u["by_model"]["small"]["total_tokens"] == 310
     assert set(u["by_purpose"]) == {"answer", "topic_tiebreak", "SomethingNew"}
     ans = dict(u["by_purpose"]["answer"])
-    assert ans.pop("latency_ms") >= 0                  # LLM time per purpose (L6)
+    assert ans.pop("latency_ms") >= 0 and ans.pop("wait_ms") == 0     # LLM time / rate-limit wait per purpose (L6)
     assert ans == {"calls": 1, "prompt_tokens": 100, "completion_tokens": 20, "reasoning_tokens": 5,
                    "total_tokens": 120}
     assert set(u["by_key"]) == {"TUSAGE_KEY_1", "TUSAGE_KEY_2"}

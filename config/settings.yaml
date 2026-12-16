@@ -113,7 +113,9 @@ gate:                             # Memory Gate (TAS §5.4): store / update / co
 
 classifier:                       # hybrid multi-label memory classifier (Module 02 §5): rules + small PyTorch net
   enabled: true
-  prefilter: false                # true = skip the LLM extraction call when nothing looks memorable (evaluate first)
+  prefilter: true                 # skip the LLM extraction call when the classifier finds nothing memorable …
+  prefilter_scope: questions      # … only for questions (measured: 17 % of calls saved, 0 facts lost — decision O1);
+                                  #   "all" also skipped "My sister's name is Meera." with the trained model
   prefilter_threshold: 0.15
   label_threshold: 0.5
   rule_weight: 0.4

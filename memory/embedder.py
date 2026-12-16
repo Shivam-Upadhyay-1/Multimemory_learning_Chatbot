@@ -37,6 +37,14 @@ class SentenceTransformerEmbedder:
         self._lock = threading.Lock()
         self._qcache: dict[str, np.ndarray] = {}
 
+    def for_store(self, cache: Optional[SQLiteStore]) -> "SentenceTransformerEmbedder":
+        """The same loaded model with its own embedding cache (one per user's store: no text or vector of one user
+        is ever cached in another user's database)."""
+        twin = object.__new__(SentenceTransformerEmbedder)
+        twin.__dict__.update(self.__dict__)
+        twin.cache, twin._qcache = cache, {}
+        return twin
+
     def _encode(self, texts: list[str]) -> np.ndarray:
         with self._lock:
             v = self._model.encode(texts, batch_size=self.bs, normalize_embeddings=True,
@@ -77,6 +85,9 @@ class HashEmbedder:
     def __init__(self, dim: int = 256):
         self.dim = dim
         self.model_name = f"hash-bow-{dim}"
+
+    def for_store(self, cache=None) -> "HashEmbedder":
+        return self                                  # stateless, nothing cached
 
     def _vec(self, text: str) -> np.ndarray:
         v = np.zeros(self.dim, dtype=np.float32)

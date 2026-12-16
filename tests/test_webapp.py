@@ -124,3 +124,35 @@ def test_reply_latency_is_persisted(client):
     assert m["latency_ms"]["n"] == 1 and m["latency_ms"]["p50"] is not None
     t = client.get("/api/research/llm").json()["timings_24h"]
     assert t["reply_ms"]["n"] == 1 and "retrieval" in t["stages_ms"]
+
+
+def test_users_are_isolated(client):
+    """L5 option B: each user has an own store; forget / correct stay within one user; invalid ids are refused."""
+    alice = {"user_id": "alice"}
+    r = client.post("/api/chat", params=alice, json={"message": TEAL, "session_id": "a"})
+    assert r.status_code == 200, r.text
+    assert len(client.get("/api/memories", params=alice).json()) == 1
+    assert client.get("/api/memories").json() == []                         # the default user saw nothing
+    assert client.get("/api/memories", params={"user_id": "bob"}).json() == []
+    client.post("/api/chat", json={"message": TEAL, "session_id": "d"})    # default user saves the same fact
+    mine = client.get("/api/memories").json()[0]["id"]
+    hers = client.get("/api/memories", params=alice).json()[0]["id"]
+    assert client.get(f"/api/memories/{hers}").status_code == 404           # not visible across users
+    assert client.delete(f"/api/memories/{hers}").status_code == 404        # cannot be forgotten across users
+    assert client.post(f"/api/memories/{hers}/correct", json={"text": "blue"}).status_code == 404
+    assert client.delete(f"/api/memories/{mine}").json() == {"forgotten": mine}
+    assert len(client.get("/api/memories", params=alice).json()) == 1        # alice's memory untouched
+    assert {"default", "alice"} <= set(client.get("/api/users").json()["users"])
+    for bad in ("../x", "Alice", "a" * 33, "a b"):
+        assert client.get("/api/memories", params={"user_id": bad}).status_code == 400
+
+
+def test_user_store_paths(tmp_path):
+    from memory.config import settings_for_user
+    s = make_settings(tmp_path)
+    u = settings_for_user(s, "alice")
+    root = tmp_path / "users" / "alice"
+    assert u.paths.db == str(root / "rag_memory.db") and u.fast_weights.path == str(root / "models" / "fw.pt")
+    assert settings_for_user(s, "default").paths.db == s.paths.db
+    with pytest.raises(ValueError):
+        settings_for_user(s, "../evil")

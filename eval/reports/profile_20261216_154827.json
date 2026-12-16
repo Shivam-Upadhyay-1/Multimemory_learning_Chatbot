@@ -1,0 +1,90 @@
+{
+ "meta": {
+  "ts": "2026-12-16T15:48:18"
+ },
+ "compute": {
+  "told": {
+   "reply_ms": {
+    "n": 40,
+    "mean": 31,
+    "p50": 31,
+    "p90": 39
+   },
+   "write_ms": {
+    "n": 40,
+    "mean": 22,
+    "p50": 22,
+    "p90": 25
+   },
+   "stages_ms": {
+    "working_memory": 8,
+    "sync_write": 0,
+    "retrieval.query_understanding": 0,
+    "retrieval.embed": 0,
+    "retrieval.gather": 16,
+    "retrieval.signals": 0,
+    "retrieval.attention": 0,
+    "retrieval.compose": 2,
+    "retrieval": 19,
+    "answer": 0,
+    "post": 4
+   },
+   "llm_by_purpose": {}
+  },
+  "asked": {
+   "reply_ms": {
+    "n": 80,
+    "mean": 62,
+    "p50": 63,
+    "p90": 73
+   },
+   "write_ms": {
+    "n": 80,
+    "mean": 1,
+    "p50": 1,
+    "p90": 1
+   },
+   "stages_ms": {
+    "working_memory": 13,
+    "sync_write": 0,
+    "retrieval.query_understanding": 0,
+    "retrieval.embed": 0,
+    "retrieval.gather": 42,
+    "retrieval.signals": 1,
+    "retrieval.attention": 0,
+    "retrieval.compose": 3,
+    "retrieval": 46,
+    "answer": 0,
+    "post": 3
+   },
+   "llm_by_purpose": {}
+  },
+  "seconds": 7.4
+ },
+ "prefilter": {
+  "turns": 106,
+  "threshold": 0.15,
+  "calls_skipped": 24,
+  "calls_skipped_share": 0.226,
+  "non_memorable_skipped": "22/41",
+  "memorable_wrongly_skipped": "2/65",
+  "wrongly_skipped": [
+   {
+    "scenario": "lc_gate_noise",
+    "text": "It's raining outside at the moment.",
+    "max_conf": 0.102
+   },
+   {
+    "scenario": "s3_irrelevant_not_stored",
+    "text": "The weather is kind of cloudy right now.",
+    "max_conf": 0.038
+   }
+  ],
+  "classifier_examples": {
+   "seed": 95,
+   "teacher": 0,
+   "extraction": 0,
+   "feedback": 0
+  }
+ }
+}

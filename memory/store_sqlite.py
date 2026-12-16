@@ -460,10 +460,10 @@ class SQLiteStore:
         ts = iso(datetime.fromtimestamp(ts, timezone.utc)) if isinstance(ts, (int, float)) else (ts or iso(utcnow()))
         with self.tx() as c:
             c.execute("INSERT INTO llm_usage(ts,key_label,model,purpose,prompt_tokens,completion_tokens,"
-                      "reasoning_tokens,total_tokens,latency_ms,trace_id) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                      "reasoning_tokens,total_tokens,latency_ms,trace_id,wait_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                       (ts, rec.get("key", "?"), rec.get("model", "?"), rec.get("purpose", "answer"),
                        rec.get("prompt_tokens", 0), rec.get("completion_tokens", 0), rec.get("reasoning_tokens", 0),
-                       rec.get("total_tokens", 0), rec.get("latency_ms"), rec.get("trace_id")))
+                       rec.get("total_tokens", 0), rec.get("latency_ms"), rec.get("trace_id"), rec.get("wait_ms", 0)))
 
     # ------------------------------------------------------------------ per-message timing (009, L6)
     def add_message_timing(self, trace_id: str, session_id: Optional[str], reply_ms: int,
@@ -493,9 +493,9 @@ class SQLiteStore:
         for r in rows:
             for k, v in json.loads(r["stages"] or "{}").items():
                 stages.setdefault(k, []).append(float(v))
-        llm = {r[0]: {"calls": r[1], "latency_ms": r[2] or 0, "total_tokens": r[3] or 0}
-               for r in self.q(f"SELECT purpose, COUNT(*), SUM(latency_ms), SUM(total_tokens) FROM llm_usage {where} "
-                               f"GROUP BY purpose ORDER BY SUM(latency_ms) DESC", args)}
+        llm = {r[0]: {"calls": r[1], "latency_ms": r[2] or 0, "total_tokens": r[3] or 0, "wait_ms": r[4] or 0}
+               for r in self.q(f"SELECT purpose, COUNT(*), SUM(latency_ms), SUM(total_tokens), SUM(wait_ms) "
+                               f"FROM llm_usage {where} GROUP BY purpose ORDER BY SUM(latency_ms) DESC", args)}
         return {"reply_ms": stat([r["reply_ms"] for r in rows]),
                 "write_ms": stat([r["write_ms"] for r in rows if r["write_ms"] is not None]),
                 "stages_ms": {k: round(sum(v) / len(v)) for k, v in stages.items()},
@@ -505,7 +505,8 @@ class SQLiteStore:
         """Token totals by model, purpose and key (since an ISO time, or all time)."""
         where, args = ("WHERE ts >= ?", (since,)) if since else ("", ())
         cols = ("COUNT(*) AS calls, SUM(prompt_tokens) AS prompt_tokens, SUM(completion_tokens) AS completion_tokens,"
-                " SUM(reasoning_tokens) AS reasoning_tokens, SUM(total_tokens) AS total_tokens, SUM(latency_ms) AS latency_ms")
+                " SUM(reasoning_tokens) AS reasoning_tokens, SUM(total_tokens) AS total_tokens, SUM(latency_ms) AS latency_ms,"
+                " SUM(wait_ms) AS wait_ms")
         out: dict[str, Any] = {}
         for name, col in (("by_model", "model"), ("by_purpose", "purpose"), ("by_key", "key_label")):
             out[name] = {r[0]: {k: (r[k] or 0) for k in r.keys()[1:]}

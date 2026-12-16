@@ -177,3 +177,16 @@ def test_prefilter_skips_extraction_for_plain_questions(make):
     assert svc.store.events(event_type="extraction_skipped")
     explicit = write(svc, "Remember that my locker is 42")      # explicit commands always reach the extractor
     assert [c for c in svc.llm.calls if c[0] == "json"]
+
+
+def test_prefilter_scope_questions_never_skips_a_statement(make):
+    """Decision O1: with scope "questions" a statement always reaches the extractor, even when the classifier finds
+    nothing memorable (the trained model missed "My sister's name is Meera."); scope "all" would skip it."""
+    svc = make({}, classifier=True, prefilter=True, prefilter_threshold=1.01, prefilter_scope="questions")
+    write(svc, "My sister's name is Meera.")
+    assert [c for c in svc.llm.calls if c[0] == "json"]                  # extracted
+    write(svc, "What is the capital of Australia?")
+    assert len(svc.store.events(event_type="extraction_skipped")) == 1  # only the question was skipped
+    every = make({}, classifier=True, prefilter=True, prefilter_threshold=1.01, prefilter_scope="all")
+    write(every, "My sister's name is Meera.")
+    assert not [c for c in every.llm.calls if c[0] == "json"]

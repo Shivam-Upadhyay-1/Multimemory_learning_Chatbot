@@ -90,6 +90,30 @@ Phase 4 optimise + write-up. Branch `phase1-measurement` (not merged yet).
   or a paid Groq tier), or a reduced Phase 3 that fits 100 requests/day (e.g. core.yaml only, 1 run per system,
   spread over days).
 
+### Phase 4 — the parts that do not need Phase 3 ✅ (2026-12-16; Phase 3 tooling committed as abbe70c)
+- ✅ **L5 multi-user, option B** (decision U1): `memory/config.py` `settings_for_user()` puts every path (db, vectors,
+  logs, all learned models) under `<main store>/users/<user_id>/` (id must match `^[a-z0-9_-]{1,32}$`); the default
+  user is the main store. Server: `?user_id=` on every endpoint (middleware, 400 for invalid ids), one engine per user
+  created on first use (own LLM accounting; embedding model shared, per-store embedding cache), a chat lock per user
+  (users no longer queue behind each other), `GET /api/users`; each engine runs its own idle sleep scheduler.
+  Experiments always read the main store. UI: user picker in the header (remembered in localStorage).
+  Tests: isolation (not visible / not forgettable / not correctable across users), invalid ids refused, paths.
+- ✅ **L6 step 7, offline** (decisions W1, O1): `eval/profile_offline.py` → `eval/reports/profile_20261216_154827.json`.
+  Without LLM time a reply takes 31–62 ms and a memory write 1–22 ms — the memory system is not the bottleneck; live
+  slowness is LLM time plus rate-limit waiting (live runs: the extraction call is 57–60 % of all tokens). Now
+  recorded: `llm_usage.wait_ms` (migration 010) and `rate_limit_wait_s` in eval metrics. Optimisation applied: the
+  extraction prefilter is ON with `classifier.prefilter_scope: questions` — skips the extraction call for questions
+  the classifier finds nothing memorable in: 18/106 scenario turns (17 %), 0 memorable statements lost with both the
+  fresh and the trained classifier. Scope "all" was rejected: the trained classifier skipped "My sister's name is
+  Meera.". Ablation `--ablate prefilter` gives the live before/after row (needs quota).
+- ✅ **L3 step 8:** `python eval/plots.py --learning` → `eval/reports/learning.html` (adaptation curve, benchmark,
+  interference).
+- ✅ **Write-up drafts** in `docs/report/`: learning results (complete for Phase 2), limitations, related work
+  (references to verify). The A/B/C results chapter waits for Phase 3.
+- Tests: 223 pass.
+- ⬜ Left for Phase 3 (quota): every live run, the before/after row for the prefilter, the usage store and learner
+  gate table from real traffic, the comparison chapter.
+
 ## Done so far (work log)
 
 ### Typed memory RAG (PDF Phases 0–3) — becomes Baseline B / the base of System C
@@ -318,7 +342,8 @@ Phase 4 optimise + write-up. Branch `phase1-measurement` (not merged yet).
 ## Suggested next step
 Follow the improvement plan (section at the top): Phases 1 and 2 are done on branch `phase1-measurement`. Open
 decision from Phase 2: the delta-vs-Hebbian interference finding (finding 1). Phase 3 is BLOCKED: the 15 keys are
-one Groq organisation (100 requests/day per model) — see Phase 3 above for the options. Planned runs: A, B, C with
+one Groq organisation (100 requests/day per model) — see Phase 3 above for the options. Phase 4's quota-free parts are
+done (multi-user, offline profiling + prefilter, learning plots, report drafts). Planned runs: A, B, C with
 `--runs 3 --strict-model --no-judge`, then one run per ablation (gate, decay, consolidation, fast_weights, working,
 episodic, semantic), then `eval/compare.py` + `eval/plots.py`.
 Tests: `python -m pytest -q` (pytest.ini limits it to `tests/`).

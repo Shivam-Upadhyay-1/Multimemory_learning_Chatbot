@@ -64,10 +64,13 @@ def compute(report: dict[str, Any]) -> dict[str, Any]:
     lat.sort()
     step.sort()
     llm_ms: dict[str, int] = {}
+    wait_ms = 0                 # time spent waiting for rate limits (inflates latency when limits bind)
     for r in report["results"]:
         for purpose, row in ((r.get("tokens") or {}).get("by_purpose") or {}).items():
             if purpose != "eval_judge" and row.get("latency_ms"):
                 llm_ms[purpose] = llm_ms.get(purpose, 0) + int(row["latency_ms"])
+            if purpose != "eval_judge":
+                wait_ms += int(row.get("wait_ms") or 0)
     tok = [r["tokens"] for r in report["results"] if r.get("tokens")]
     turns = sum(len(r["steps"]) for r in report["results"] if r.get("tokens"))
     tokens = None
@@ -87,6 +90,7 @@ def compute(report: dict[str, Any]) -> dict[str, Any]:
         "step_latency_s": _lat(step),               # reply + synchronous memory write (eval only)
         "write_latency_s": {"mean": round(sum(write) / len(write), 2) if write else None},
         "llm_ms_by_purpose": dict(sorted(llm_ms.items(), key=lambda kv: -kv[1])),
+        "rate_limit_wait_s": round(wait_ms / 1000, 1),
         "errors": sum(len(r.get("errors", [])) for r in report["results"]),
         "tokens": tokens,
     }

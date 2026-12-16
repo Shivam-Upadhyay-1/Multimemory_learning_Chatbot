@@ -29,7 +29,8 @@ excluded automatically.
 | Save-claim honesty | claims to have saved only when it did | `claims_saved` |
 | Answer-check pass rate | all answer-level checks / passed | all of the above |
 | Internal correctness (C only) | context, receipts and memory store are right | `context_*`, `receipt_state`, `store` |
-| Latency | seconds per turn (mean / p90) | step timings |
+| Latency (reply) | seconds from message to answer, mean / p90 (memory write after the reply excluded) | `reply_latency_s` per step |
+| Write latency | memory extraction + storage after the reply (C only) | `write_latency_s` per step |
 | Cost (tokens / turn) | LLM tokens the system spent per turn, as reported by the provider (`usage`); eval-judge calls excluded | `tokens` per scenario in the report (`memory/llm.py` UsageMeter) |
 
 ## 2. Hypotheses per module
@@ -53,8 +54,10 @@ excluded automatically.
 ## 3. Ablation switches
 
 `--ablate` names (see `ABLATIONS` in `eval/run_eval.py`): `fast_weights`, `working`, `graph`, `classifier`, `tier2`,
-`learned_ranker`, `representation`, `episodic`, `semantic`, `procedural`. Consolidation and decay act over days and
-are evaluated by their unit tests and the Research view rather than by the short scenarios.
+`learned_ranker`, `representation`, `episodic`, `semantic`, `procedural`, and the lifecycle ablations `gate` (store
+everything), `decay` (never archive) and `consolidation` (no episodes → facts). Decay and consolidation act over days:
+the `advance_days: N` scenario step runs a sleep cycle at a virtual time N days later, so they happen inside the
+lifecycle scenarios (decisions T5–T6). Use `--strict-model` for every result run (T4).
 
 ## 4. Datasets
 
@@ -62,6 +65,8 @@ are evaluated by their unit tests and the Research view rather than by the short
 - `eval/scenarios/synthetic.yaml` — the synthetic dataset spec below (preferences, corrections, changing info,
   repeated info, irrelevant info, contradictions, temporal events, topic switch/return, problem-solving style,
   multi-session recall).
+- `eval/scenarios/lifecycle.yaml` — 4 scenarios only the lifecycle components can pass: gate noise, decay footprint
+  (60 virtual days), habit consolidation (3 sessions → 1 inferred fact with 3 evidence links), too few repeats (no fact).
 - LongMemEval subset — not included: it needs a dataset download (ask the user before fetching it); the runner
   takes any scenario file via `--file`.
 

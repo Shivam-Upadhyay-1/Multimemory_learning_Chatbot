@@ -1,13 +1,16 @@
 """RAG chat runtime: replaces CognitiveRuntime's Ollama path with MemoryService + Grok (R9–R11)."""
 from __future__ import annotations
 
+import logging
 import re
+import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 
 from .schemas import TAG_TYPE, ContextBundle, Turn, WriteReceipt
 from .working import WorkingContext
+from .llm import llm_trace
 from .service import MemoryService
 from .write.rules_check import detect_command
 
@@ -53,6 +56,8 @@ Rules about memory — follow them exactly:
    when the user asks what changed.
 Otherwise answer normally and concisely."""
 
+log = logging.getLogger(__name__)
+
 _CITE = re.compile(r"\[([ESPW]):(\d+)\]")
 
 
@@ -64,6 +69,9 @@ class ChatResult:
     receipt: Optional[WriteReceipt]
     used_tags: list[str]
     working: Optional[WorkingContext] = None
+    # L6: {"trace_id", "reply_s" (message in → answer ready), "write_s" (sync write after the reply; None when the
+    # write runs in the background — then it lands in message_timings.write_ms), "stages_ms": {stage: ms}}
+    timings: dict = field(default_factory=dict)
 
 
 class RagRuntime:
@@ -74,62 +82,94 @@ class RagRuntime:
     def process_message(self, user_input: str, session_id: str = "default", *, short_term: bool = True,
                         long_term: bool = True) -> ChatResult:
         """short_term=False: no conversation history or working memory is used (each message stands alone).
-        long_term=False: long-term memory is neither read nor written for this message."""
-        turn = self.mem.add_turn(Turn(role="user", text=user_input, session_id=session_id))
-        wctx: Optional[WorkingContext] = None
-        if not short_term:
-            history: list[Turn] = []
-        elif self.mem.settings.working.enabled:
-            decision = self.mem.wm.observe_user(turn)
-            wctx = self.mem.wm.build_context(session_id, user_input, decision, exclude_turn_id=turn.id)
-            history = wctx.turns
-        else:
-            history = self.mem.working.retrieve(session_id, exclude_turn_id=turn.id)
-        cmd = detect_command(user_input)
-        receipt: Optional[WriteReceipt] = None
-        if not long_term:
-            if cmd.explicit or cmd.kind == "forget":
-                receipt = WriteReceipt(turn_id=turn.id, explicit=True,
-                                       error="long-term memory is switched off — nothing was saved or forgotten")
-            bundle = ContextBundle(trace_id=str(uuid.uuid4()), text=(
-                "MEMORY CONTEXT: long-term memory is switched OFF for this message. You know nothing about the user "
-                "beyond the messages of this conversation; if asked about them, say long-term memory is off."
-                + ("\n\nSAVE RECEIPT\n- NOT SAVED: " + receipt.error if receipt else "")))
-        elif cmd.kind == "forget":
-            receipt = self.mem.forget(cmd.target or user_input, session_id)
-        elif cmd.explicit:                                   # FR-W3: synchronous, receipt-backed
-            receipt = self.mem.write_turn(turn, mode="sync", context=history)
+        long_term=False: long-term memory is neither read nor written for this message.
 
-        if long_term:
-            bundle = self.mem.retrieve_context(user_input, session_id, history, receipt)
-        messages = [{"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "system", "content": bundle.text}]
-        if wctx is not None and wctx.text:
-            messages.append({"role": "system", "content": wctx.text})
-        messages += [{"role": t.role, "content": t.text} for t in history]
-        messages.append({"role": "user", "content": user_input})
-        answer = self.mem.llm.chat(messages)
+        Timing (L6): `reply_s` stops when the answer is ready, before the memory write that follows it; stage times
+        and the reply / write latency are stored per message in `message_timings`, and every LLM call made for this
+        message is tagged with its trace id in `llm_usage`."""
+        trace_id = str(uuid.uuid4())
+        t_start = time.perf_counter()
+        stages: dict[str, float] = {}
+        clock = t_start
 
-        used = list(dict.fromkeys(f"{a}:{b}" for a, b in _CITE.findall(answer)))
-        used_ids = [mid for tag in used if (mid := self.mem.store.id_by_seq(int(tag.split(":")[1])))]
-        if long_term:
-            self.mem.store.update_retrieval(bundle.trace_id, answer=answer, used_ids=used_ids)
-            self.mem.learn_from_use(user_input, used_ids)      # fast weights: what helped this answer
-        a_turn = self.mem.add_turn(Turn(role="assistant", text=answer, session_id=session_id))
-        if wctx is not None:
-            self.mem.wm.observe_assistant(a_turn)
+        def lap(stage: str) -> None:
+            nonlocal clock
+            now = time.perf_counter()
+            stages[stage] = round(stages.get(stage, 0) + (now - clock) * 1000, 1)
+            clock = now
 
+        with llm_trace(self.mem.llm, trace_id):
+            turn = self.mem.add_turn(Turn(role="user", text=user_input, session_id=session_id))
+            wctx: Optional[WorkingContext] = None
+            if not short_term:
+                history: list[Turn] = []
+            elif self.mem.settings.working.enabled:
+                decision = self.mem.wm.observe_user(turn)
+                wctx = self.mem.wm.build_context(session_id, user_input, decision, exclude_turn_id=turn.id)
+                history = wctx.turns
+            else:
+                history = self.mem.working.retrieve(session_id, exclude_turn_id=turn.id)
+            lap("working_memory")
+            cmd = detect_command(user_input)
+            receipt: Optional[WriteReceipt] = None
+            if not long_term:
+                if cmd.explicit or cmd.kind == "forget":
+                    receipt = WriteReceipt(turn_id=turn.id, explicit=True,
+                                           error="long-term memory is switched off — nothing was saved or forgotten")
+                bundle = ContextBundle(trace_id=trace_id, text=(
+                    "MEMORY CONTEXT: long-term memory is switched OFF for this message. You know nothing about the user "
+                    "beyond the messages of this conversation; if asked about them, say long-term memory is off."
+                    + ("\n\nSAVE RECEIPT\n- NOT SAVED: " + receipt.error if receipt else "")))
+            elif cmd.kind == "forget":
+                receipt = self.mem.forget(cmd.target or user_input, session_id)
+            elif cmd.explicit:                                   # FR-W3: synchronous, receipt-backed
+                receipt = self.mem.write_turn(turn, mode="sync", context=history)
+            lap("sync_write")
+
+            if long_term:
+                bundle = self.mem.retrieve_context(user_input, session_id, history, receipt, trace_id=trace_id)
+                stages.update({f"retrieval.{k}": v for k, v in bundle.timings.items()})
+            lap("retrieval")
+            messages = [{"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "system", "content": bundle.text}]
+            if wctx is not None and wctx.text:
+                messages.append({"role": "system", "content": wctx.text})
+            messages += [{"role": t.role, "content": t.text} for t in history]
+            messages.append({"role": "user", "content": user_input})
+            answer = self.mem.llm.chat(messages)
+            lap("answer")
+
+            used = list(dict.fromkeys(f"{a}:{b}" for a, b in _CITE.findall(answer)))
+            used_ids = [mid for tag in used if (mid := self.mem.store.id_by_seq(int(tag.split(":")[1])))]
+            if long_term:
+                self.mem.store.update_retrieval(bundle.trace_id, answer=answer, used_ids=used_ids)
+                self.mem.learn_from_use(user_input, used_ids)      # fast weights: what helped this answer
+            a_turn = self.mem.add_turn(Turn(role="assistant", text=answer, session_id=session_id))
+            if wctx is not None:
+                self.mem.wm.observe_assistant(a_turn)
+            lap("post")
+        reply_s = time.perf_counter() - t_start
+        try:
+            self.mem.store.add_message_timing(trace_id, session_id, round(reply_s * 1000), stages)
+        except Exception as e:  # noqa: BLE001 — timing must never break the chat
+            log.warning("could not store message timing: %s", e)
+
+        write_s: Optional[float] = None
         if not long_term:
             pass                                               # nothing is written to long-term memory
         elif not cmd.explicit and self.mem.settings.write.async_extraction:   # implicit: after the reply
-            self.mem.write_turn_background(turn, history)
+            self.mem.write_turn_background(turn, history, trace_id=trace_id)
         elif not cmd.explicit:
-            self.mem.write_turn(turn, mode="sync", context=history)
+            t_w = time.perf_counter()
+            self.mem.write_turn_traced(turn, history, mode="sync", trace_id=trace_id)
+            write_s = time.perf_counter() - t_w
 
         if wctx is not None:
-            self.mem.maintain_working_memory_background(session_id)
+            self.mem.maintain_working_memory_background(session_id, trace_id=trace_id)
         display = answer if self.show_citations else re.sub(r"\s*\[[ESPW]:\d+\]", "", answer)
-        return ChatResult(answer, display, bundle, receipt, used, wctx)
+        timings = {"trace_id": trace_id, "reply_s": round(reply_s, 3),
+                   "write_s": round(write_s, 3) if write_s is not None else None, "stages_ms": stages}
+        return ChatResult(answer, display, bundle, receipt, used, wctx, timings)
 
     def feedback(self, trace_id: str, kind: str, text: Optional[str] = None) -> None:
         self.mem.apply_feedback(trace_id, kind, None, text)

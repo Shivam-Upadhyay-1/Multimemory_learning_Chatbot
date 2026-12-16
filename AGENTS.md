@@ -1,6 +1,8 @@
 # AGENTS.md — handoff guide for agents working on this project
 
-Read this file first, then `tasks and plans.md` (what is done, what is next).
+Read this file first, then `tasks and plans.md` (what is done, what is next). Current work (2026-12-16): the
+user's improvement plan L1–L6 — Phase 1 (measurement and tooling) is done on branch `phase1-measurement`; see the
+"Improvement plan" section at the top of `tasks and plans.md`.
 
 ## 1. What this project is
 
@@ -99,8 +101,10 @@ python scripts/check_llm.py                         # check every pooled Groq ke
 python scripts/try_key_router.py                    # live: a few tiny calls, shows which key served each
 python scripts/sleep.py                             # one consolidation ("sleep") cycle on the real store
 python eval/run_eval.py --system A|B --no-judge     # baselines: plain LLM / conventional RAG
-python eval/run_eval.py --ablate fast_weights,working  # ablations (see ABLATIONS in run_eval.py)
-python eval/compare.py                              # latest report per system → eval/reports/comparison.md
+python eval/run_eval.py --ablate fast_weights,working  # ablations (see ABLATIONS in run_eval.py; also gate, decay, consolidation)
+python eval/run_eval.py --strict-model --runs 3     # result runs: stop on quota, repeat for mean / range
+python eval/run_eval.py --file eval/scenarios/lifecycle.yaml   # gate / decay / consolidation scenarios (virtual clock)
+python eval/compare.py                              # complete runs grouped by system, model, scenarios, commit → comparison.md
 python scripts/train_representation.py --dry-run    # learned modules can be trained/measured by hand
 ```
 

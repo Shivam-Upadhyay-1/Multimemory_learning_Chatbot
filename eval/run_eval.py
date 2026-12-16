@@ -9,10 +9,17 @@
     python eval/run_eval.py --system A            # baseline A: plain LLM (no long-term memory)
     python eval/run_eval.py --system B            # baseline B: conventional RAG over raw past messages
     python eval/run_eval.py --ablate fast_weights,working   # full system with components switched off
+    python eval/run_eval.py --strict-model        # stop (and mark the run incomplete) if the model's quota runs out
     python eval/compare.py                        # table of the latest report per system / ablation
 
 Every scenario runs on a fresh, empty, temporary memory store, so tests never touch data/rag_memory.db.
-Writes eval/reports/<timestamp>.html (open in a browser) and .json.
+Writes eval/reports/<timestamp>.html (open in a browser) and .json, and records the run in the store's eval_runs
+table (Research mode → Experiments).
+
+Scenario steps: say / ask (with expect), new_session, store (database checks), advance_days: N (moves a virtual
+clock N days forward and runs one sleep cycle at that time, so decay and consolidation happen inside the eval).
+Latency: reply_latency_s per step is message in → answer ready; latency_s is the whole step, which also includes the
+memory write (the eval writes synchronously so every turn sees the previous one's memories).
 """
 from __future__ import annotations
 
@@ -23,10 +30,11 @@ import os
 import shutil
 import sys
 import tempfile
+import subprocess
 import time
 import webbrowser
 from dataclasses import asdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,6 +61,13 @@ ABLATIONS = {   # name → how the full system is changed (TAS ablation study)
     "episodic": lambda s: s.read.disabled_types.append("episodic"),
     "semantic": lambda s: s.read.disabled_types.append("semantic"),
     "procedural": lambda s: s.read.disabled_types.append("procedural"),
+    # TAS 10.3 lifecycle ablations (L2)
+    "gate": lambda s: (setattr(s.gate, "store_threshold", 0.0), setattr(s.gate, "discard_threshold", 0.0),
+                       setattr(s.gate, "temporary_protect_importance", 0.0),
+                       setattr(s.write, "min_store_confidence", 0.0)),          # store everything (secrets still not)
+    "decay": lambda s: (setattr(s.retention, "archive_threshold", 0.0),
+                        setattr(s.retention_learning, "enabled", False)),       # never archive
+    "consolidation": lambda s: setattr(s.consolidation, "generalise", False),   # no episodes → facts / skills
 }
 
 
@@ -100,12 +115,28 @@ def run_scenario(sc: dict, base_settings, llm, embedder, use_judge: bool, run_no
                             start_worker=False)
         rt = RagRuntime(svc, show_citations=True)
     session_no, steps = 1, []
+    offset_days = 0.0                          # virtual clock (advance_days steps)
     t0 = time.time()
     try:
         for step in sc.get("steps", []):
             if step.get("new_session"):
                 session_no += 1
                 steps.append(StepResult(kind="new_session", text="— new session (short-term history cleared) —"))
+                continue
+            if "advance_days" in step:
+                offset_days += float(step["advance_days"])
+                r = StepResult(kind="advance_days", text=f"— {step['advance_days']} day(s) later (virtual clock "
+                                                         f"+{offset_days:g} d): sleep cycle —")
+                if svc is not None:            # baselines have no lifecycle: the step is a no-op for them
+                    from memory.schemas import utcnow
+                    t = time.time()
+                    try:
+                        rep = svc.sleep(now=utcnow() + timedelta(days=offset_days))
+                        r.context = json.dumps(rep.summary() if rep else {"status": "already sleeping"}, default=str)
+                    except Exception as e:  # noqa: BLE001
+                        r.error = f"{type(e).__name__}: {e}"
+                    r.latency_s = round(time.time() - t, 2)
+                steps.append(r)
                 continue
             if "store" in step:
                 if svc is not None:
@@ -126,9 +157,14 @@ def run_scenario(sc: dict, base_settings, llm, embedder, use_judge: bool, run_no
                 if svc is not None:
                     row = svc.store.q("SELECT candidates FROM retrieval_log WHERE id=?", (res.bundle.trace_id,))
                     r.candidates = json.loads(row[0]["candidates"]) if row and row[0]["candidates"] else []
+                tm = getattr(res, "timings", None) or {}
+                r.reply_latency_s = tm.get("reply_s")
+                r.write_latency_s = tm.get("write_s")
             except Exception as e:  # noqa: BLE001
                 r.error = f"{type(e).__name__}: {e}"
             r.latency_s = round(time.time() - t, 2)
+            if r.reply_latency_s is None and r.error is None:
+                r.reply_latency_s = r.latency_s     # baselines A / B: the whole step is the reply
             exp = step.get("expect") or {}
             if svc is None:      # baselines have no memory internals: score what the user sees (the answer)
                 exp = {k: v for k, v in exp.items() if is_answer_check(k) or k == "judge"}
@@ -156,6 +192,39 @@ def run_scenario(sc: dict, base_settings, llm, embedder, use_judge: bool, run_no
     }
 
 
+def git_sha() -> str | None:
+    """HEAD commit, with "-dirty" when tracked files have uncommitted changes (such runs never group with the
+    committed code's runs in compare.py)."""
+    try:
+        run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout  # noqa: E731
+        sha = run("rev-parse", "HEAD").strip()
+        dirty = bool(run("status", "--porcelain", "--untracked-files=no").strip())
+        return (sha + ("-dirty" if dirty else "")) or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def record_run(settings, report: dict) -> None:
+    """One row per run in the store's eval_runs table (Research mode → Experiments, L4). The JSON report stays the
+    full record; this row is the index. Never fails the run."""
+    try:
+        from memory.store_sqlite import SQLiteStore
+        from metrics import compute
+        meta = report["meta"]
+        config = {k: meta.get(k) for k in ("id", "system", "model", "aux_model", "ablations", "runs", "strict",
+                                           "judge", "complete", "partial", "models_used")}
+        config["scenarios"] = len({r["id"] for r in report["results"]})
+        store = SQLiteStore(settings.resolve(settings.paths.db))
+        try:
+            with store.tx() as c:
+                c.execute("INSERT INTO eval_runs(ts, git_sha, config, metrics) VALUES (?,?,?,?)",
+                          (meta["ts"], meta.get("git_sha"), json.dumps(config), json.dumps(compute(report), default=str)))
+        finally:
+            store.close()
+    except Exception as e:  # noqa: BLE001
+        print(f"(could not record the run in eval_runs: {e})")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only")
@@ -167,6 +236,9 @@ def main() -> None:
     ap.add_argument("--system", choices=["full", "A", "B"], default="full",
                     help="full = cognitive memory; A = plain LLM; B = conventional RAG")
     ap.add_argument("--ablate", default="", help="comma list: " + ",".join(ABLATIONS))
+    ap.add_argument("--strict-model", action="store_true",
+                    help="stop the run and mark it incomplete when the configured model's quota runs out on every key, "
+                         "instead of carrying on with errors (results never mix models or partial runs)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING)
     try:
@@ -195,7 +267,10 @@ def main() -> None:
     embedder = build_embedder(settings)
 
     results = []
+    stopped = None                              # --strict-model: why the run was cut short
     for run in range(1, args.runs + 1):
+        if stopped:
+            break
         for sc in scenarios:
             print(f"  [{run}] {sc['id']:<32}", end="", flush=True)
             before = llm.usage() if hasattr(llm, "usage") else None
@@ -213,17 +288,27 @@ def main() -> None:
                         print(f"        ✘ [{st['kind']}] {st['text'][:50]!r}: {c['name']} — {c['detail'][:160]}")
                 if st.get("error"):
                     print(f"        ! {st['error'][:200]}")
+            if args.strict_model and any("QuotaExhausted" in e or "Daily limit" in e for e in res["errors"]):
+                stopped = f"quota exhausted for {settings.llm.model} during {sc['id']} (run {run})"
+                print(f"\n--strict-model: {stopped} — stopping; this run is marked incomplete.")
+                break
 
-    meta = {"ts": datetime.now().isoformat(timespec="seconds"), "model": settings.llm.model,
-            "provider": settings.llm.provider, "embed_model": settings.embedding.model,
-            "runs": args.runs, "judge": not args.no_judge, "system": label,
-            "thresholds": settings.read.thresholds, "args": vars(args),
-            "token_usage": llm.usage() if hasattr(llm, "usage") else None}
-    REPORT_DIR.mkdir(exist_ok=True)
+    usage = llm.usage() if hasattr(llm, "usage") else None
+    quota_hit = any("QuotaExhausted" in e or "Daily limit" in e for r in results for e in r.get("errors", []))
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    (REPORT_DIR / f"{stamp}.json").write_text(json.dumps({"meta": meta, "results": results}, indent=1, default=str),
-                                              encoding="utf-8")
+    meta = {"id": stamp, "ts": datetime.now().isoformat(timespec="seconds"), "model": settings.llm.model,
+            "aux_model": settings.llm.aux_model, "provider": settings.llm.provider,
+            "embed_model": settings.embedding.model, "runs": args.runs, "judge": not args.no_judge, "system": label,
+            "ablations": ablate, "strict": args.strict_model,
+            "complete": not stopped and not quota_hit, "stopped": stopped,
+            "models_used": sorted((usage or {}).get("by_model", {})),
+            "partial": bool(args.only or args.category or args.file),
+            "git_sha": git_sha(), "thresholds": settings.read.thresholds, "args": vars(args), "token_usage": usage}
+    REPORT_DIR.mkdir(exist_ok=True)
+    report = {"meta": meta, "results": results}
+    (REPORT_DIR / f"{stamp}.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
     html_path = write_report(REPORT_DIR / f"{stamp}.html", meta, results)
+    record_run(settings, report)
     n = len(results)
     p = sum(r["passed"] for r in results)
     jr = [r for r in results if r["judge_passed"] is not None]
@@ -237,6 +322,12 @@ def main() -> None:
     turns = sum(len(r["steps"]) for r in results)
     if tot:
         print(f"LLM tokens (system, judge excluded): {tot:,} total, {round(tot / max(turns, 1)):,} per turn")
+    rl = sorted(st["reply_latency_s"] for r in results for st in r["steps"] if st.get("reply_latency_s") is not None)
+    if rl:
+        print(f"Reply latency: mean {sum(rl) / len(rl):.2f} s, p90 {rl[min(len(rl) - 1, int(0.9 * len(rl)))]:.2f} s "
+              f"over {len(rl)} replies")
+    if not meta["complete"]:
+        print("Run INCOMPLETE (quota) — compare.py ignores it.")
     print(f"Report: {html_path}")
     if not args.no_open:
         webbrowser.open(html_path.as_uri())

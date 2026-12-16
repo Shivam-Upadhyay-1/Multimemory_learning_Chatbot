@@ -39,7 +39,9 @@ class StepResult:
     receipt: Optional[dict[str, Any]] = None
     candidates: list[dict[str, Any]] = field(default_factory=list)
     checks: list[Check] = field(default_factory=list)
-    latency_s: float = 0.0
+    latency_s: float = 0.0                  # whole step (reply + the memory write the eval waits for)
+    reply_latency_s: Optional[float] = None # message in → answer ready (L6); what a user waits for
+    write_latency_s: Optional[float] = None # memory extraction + storage after the reply (C only)
     error: Optional[str] = None
 
     @property
@@ -105,14 +107,21 @@ def check_expect(exp: dict[str, Any], r: StepResult) -> list[Check]:
 def check_store(store, specs: list[dict[str, Any]]) -> list[Check]:
     out = []
     for spec in specs:
-        sql = ("SELECT m.type, m.status, m.modality, m.content, s.fact_key, s.value FROM memories m "
-               "LEFT JOIN semantic_details s ON s.memory_id = m.id WHERE m.status != 'tombstoned'")
+        sql = ("SELECT m.type, m.status, m.modality, m.content, s.fact_key, s.value, "
+               "(m.prompt_version = 'consolidate-v1') AS inferred, "
+               "(SELECT COUNT(*) FROM memory_relationships r WHERE r.target_memory_id = m.id AND r.relationship_type IN "
+               "('EXPERIENCE_SUPPORTS_FACT','EXPERIENCE_DEMONSTRATES_SKILL')) AS evidence "
+               "FROM memories m LEFT JOIN semantic_details s ON s.memory_id = m.id WHERE m.status != 'tombstoned'")
         rows = [dict(r) for r in store.q(sql)]
         sel = rows
         for k, v in spec.items():
-            if k == "count":
+            if k in ("count", "count_min", "count_max"):
                 continue
-            if k == "fact_key":
+            if k == "inferred":            # made by the sleep cycle from repeated episodes (lifecycle scenarios)
+                sel = [x for x in sel if bool(x["inferred"]) == bool(v)]
+            elif k == "evidence_min":      # supporting experiences linked to it
+                sel = [x for x in sel if (x["evidence"] or 0) >= int(v)]
+            elif k == "fact_key":
                 from memory.write.normalizer import basic_key
                 sel = [x for x in sel if x["fact_key"] == basic_key(str(v))]
             elif k == "fact_key_like":
@@ -121,8 +130,13 @@ def check_store(store, specs: list[dict[str, Any]]) -> list[Check]:
                 sel = [x for x in sel if x["value"] and str(v).lower() in x["value"].lower()]
             else:
                 sel = [x for x in sel if str(x.get(k)) == str(v)]
-        want = spec.get("count")
-        ok = (len(sel) == want) if want is not None else bool(sel)
+        want, lo, hi = spec.get("count"), spec.get("count_min"), spec.get("count_max")
+        if want is not None:
+            ok = len(sel) == want
+        elif lo is not None or hi is not None:     # a range, for counts that depend on how the LLM splits records
+            ok = (lo is None or len(sel) >= lo) and (hi is None or len(sel) <= hi)
+        else:
+            ok = bool(sel)
         found = "; ".join(f"{x['type']}/{x['status']}" + (f" {x['fact_key']}={x['value']} ({x['modality']})" if x['fact_key'] else f" {x['content'][:60]}")
                           for x in rows) or "store empty"
         out.append(Check(f"store {spec}", ok, f"matched {len(sel)}; store has: {found}"))

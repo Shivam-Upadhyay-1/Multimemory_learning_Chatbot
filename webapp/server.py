@@ -1,7 +1,8 @@
 """Backend API (Stage 5): one engine, two modes.
 
     User Mode      /api/chat  /api/feedback  /api/memories[...]  (inspect · correct · forget · restore · pin)
-    Research Mode  /api/research/{overview,events,traces,learning,metrics}  /api/sleep
+    Research Mode  /api/research/{events,event_types,traces,learning,llm,metrics}  /api/sleep
+                   /api/research/experiments[/compare | /{run_id}]   (evaluation runs: A / B / C, ablations)
 
 Every number shown in Research Mode is read from what the engine actually recorded (memory_events, retrieval_log,
 feedback, attention_models, fast_learning_states) — nothing is simulated.
@@ -13,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import threading
 import time
@@ -37,6 +39,8 @@ from memory.web_adapter import _receipt_json  # noqa: E402
 
 log = logging.getLogger("webapp")
 STATIC = Path(__file__).resolve().parent / "static"
+ROOT = Path(__file__).resolve().parent.parent
+REPORTS_DIR = ROOT / "eval" / "reports"     # evaluation reports (eval/run_eval.py); tests point this elsewhere
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -51,7 +55,7 @@ app = FastAPI(title="Cognitive Memory Assistant", version="1.0", lifespan=lifesp
 _rt: Optional[RagRuntime] = None
 _rt_lock = threading.Lock()
 _chat_lock = threading.Lock()          # one message at a time: the engine has a single writer
-_latency: list[dict[str, Any]] = []    # per-message latency of this server process (Research Mode)
+# per-message reply / write latency and stage timings are persisted by the runtime (message_timings, L6)
 
 
 def rt() -> RagRuntime:
@@ -113,10 +117,11 @@ def chat(body: ChatIn):
         res = rt().process_message(text, body.session_id, short_term=body.short_term, long_term=body.long_term)
     ms = round((time.perf_counter() - t0) * 1000)
     b = res.bundle
-    _latency.append({"ts": time.time(), "ms": ms})
-    del _latency[:-500]
+    tm = res.timings or {}
     return {
         "response": res.display, "trace_id": b.trace_id, "latency_ms": ms, "model": mem().settings.llm.model,
+        "reply_ms": round(tm["reply_s"] * 1000) if tm.get("reply_s") is not None else ms,
+        "stages_ms": tm.get("stages_ms"),
         "intent": b.plan.intent if b.plan else None,
         "memories": [{"memory_id": s["memory_id"], "tag": s["tag"], "type": s["type"], "content": s["content"],
                       "score": round(float(s["score"]), 3), "cited": s["tag"] in res.used_tags} for s in b.selected],
@@ -346,7 +351,20 @@ def llm_keys():
             "usage_all": usage_all,
             "tokens_per_message": round(usage_all["total"]["total_tokens"] / answers) if answers else None,
             "last_minute": (live.get("usage") or {}).get("last_minute", {}),
-            "limits": m.settings.llm.token_limits}
+            "limits": m.settings.llm.token_limits,
+            "timings_24h": _timings(24.0)}
+
+
+def _timings(hours: Optional[float]) -> dict[str, Any]:
+    """Reply / write latency and time per stage from message_timings + llm_usage (L6)."""
+    from datetime import timedelta
+
+    from memory.schemas import iso, utcnow
+    since = iso(utcnow() - timedelta(hours=hours)) if hours else None
+    try:
+        return mem().store.timings_summary(since)
+    except Exception as e:  # noqa: BLE001 — an older store without migration 009
+        return {"error": str(e)}
 
 
 def _has_col(store, table, col) -> bool:
@@ -362,10 +380,8 @@ def metrics():
     abstained = one("SELECT COUNT(*) FROM retrieval_log WHERE not_found IS NOT NULL AND not_found != '[]'")
     fb = {k: n for k, n in st.q("SELECT kind, COUNT(*) FROM feedback GROUP BY kind")}
     ev = {k: n for k, n in st.q("SELECT event_type, COUNT(*) FROM memory_events GROUP BY event_type")}
-    lat = [x["ms"] for x in _latency]
-    lat_sorted = sorted(lat)
-    pct = lambda p: lat_sorted[min(len(lat_sorted) - 1, int(p * len(lat_sorted)))] if lat_sorted else None  # noqa: E731
-    reports = sorted((Path(__file__).resolve().parent.parent / "eval" / "reports").glob("*.json"))
+    rep_ms = (_timings(None).get("reply_ms") or {})              # persisted reply latency (survives restarts)
+    reports = sorted(REPORTS_DIR.glob("*.json"))
     last_eval = None
     if reports:
         try:
@@ -382,9 +398,81 @@ def metrics():
         "memory_ops": {k: ev.get(k, 0) for k in ("created", "reinforced", "superseded", "archived", "restored",
                                                  "forgotten", "decayed", "retrieved", "fast_weight_update",
                                                  "relationship_created")},
-        "latency_ms": {"n": len(lat), "p50": pct(0.5), "p90": pct(0.9)},
+        "latency_ms": {"n": rep_ms.get("n", 0), "p50": rep_ms.get("p50"), "p90": rep_ms.get("p90"),
+                       "mean": rep_ms.get("mean")},        # reply latency: message in → answer ready
         "last_eval": last_eval,
     }
+
+
+# ---------------------------------------------------------------------------------------------- experiments (L4)
+_RUN_ID = re.compile(r"^\d{8}_\d{6}$")
+
+
+def _eval_module(name: str):
+    sys.path.insert(0, str(ROOT / "eval"))
+    import importlib
+    return importlib.import_module(name)
+
+
+def _run_row(rid: str, ts: Optional[str], cfg: dict[str, Any], m: dict[str, Any], source: str,
+             git_sha: Optional[str] = None) -> dict[str, Any]:
+    ac = m.get("answer_checks") or {}
+    return {"id": rid, "ts": ts, "source": source, "system": cfg.get("system") or m.get("system"),
+            "model": cfg.get("model") or m.get("model"), "ablations": cfg.get("ablations") or [],
+            "scenarios": cfg.get("scenarios") or m.get("scenarios"), "runs": cfg.get("runs"),
+            "complete": cfg.get("complete"), "partial": cfg.get("partial"), "strict": cfg.get("strict"),
+            "git_sha": _eval_module("compare").short_sha(git_sha or cfg.get("git_sha")),
+            "answer_checks": f"{ac.get('passed')}/{ac.get('total')}" if ac.get("total") else None,
+            "answer_rate": ac.get("rate"), "recall_accuracy": (m.get("recall_accuracy") or {}).get("rate"),
+            "reply_latency_mean_s": (m.get("latency_s") or {}).get("mean"),
+            "tokens_per_turn": (m.get("tokens") or {}).get("per_turn")}
+
+
+@app.get("/api/research/experiments")
+def experiments():
+    """Every evaluation run, newest first: rows of the store's eval_runs table (written by eval/run_eval.py), plus
+    report files from before runs were recorded there."""
+    rows, seen = [], set()
+    for r in mem().store.q("SELECT ts, git_sha, config, metrics FROM eval_runs ORDER BY id DESC"):
+        cfg, m = json.loads(r["config"] or "{}"), json.loads(r["metrics"] or "{}")
+        rid = cfg.get("id") or r["ts"]
+        seen.add(rid)
+        rows.append(_run_row(rid, r["ts"], cfg, m, "eval_runs", r["git_sha"]))
+    compute = None
+    for f in sorted(REPORTS_DIR.glob("*.json"), reverse=True):
+        if not _RUN_ID.match(f.stem) or f.stem in seen:
+            continue
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+            compute = compute or _eval_module("metrics").compute
+            meta = data.get("meta", {})
+            args = meta.get("args", {})
+            cfg = {"system": meta.get("system"), "model": meta.get("model"), "ablations": meta.get("ablations"),
+                   "runs": meta.get("runs"), "strict": meta.get("strict"), "git_sha": meta.get("git_sha"),
+                   "complete": meta.get("complete", not any("quota" in e.lower() for r in data.get("results", [])
+                                                            for e in r.get("errors", []))),
+                   "partial": meta.get("partial", bool(args.get("only") or args.get("category") or args.get("file"))),
+                   "scenarios": len({r["id"] for r in data.get("results", [])})}
+            rows.append(_run_row(f.stem, meta.get("ts"), cfg, compute(data), "report"))
+        except Exception as e:  # noqa: BLE001 — one broken file must not hide the rest
+            log.warning("could not read report %s: %s", f.name, e)
+    return sorted(rows, key=lambda r: r["ts"] or "", reverse=True)
+
+
+@app.get("/api/research/experiments/compare")
+def experiments_compare():
+    """The comparison table of eval/compare.py: complete runs grouped by system, model, scenario set and code
+    version, mean and min–max over runs, plus the per-category table."""
+    return _eval_module("compare").build_comparison(REPORTS_DIR)
+
+
+@app.get("/api/research/experiments/{run_id}")
+def experiment(run_id: str):
+    """The full report of one run (per-scenario, per-step results)."""
+    f = REPORTS_DIR / f"{run_id}.json"
+    if not _RUN_ID.match(run_id) or not f.exists():
+        raise HTTPException(404, "unknown run")
+    return json.loads(f.read_text(encoding="utf-8"))
 
 
 @app.post("/api/sleep")

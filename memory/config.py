@@ -221,6 +221,9 @@ class ConsolidationSettings(BaseModel):
     episodes → facts / skills → decay → retrain learned models."""
     enabled: bool = True
     auto: bool = True                       # run by itself when the user is idle
+    generalise: bool = True                 # episodes → facts / skills (clustering, LLM proposal, skill proficiency);
+                                            # false = the "without consolidation" ablation: replay, dedupe, conflicts,
+                                            # reinforcement, retention and learner training still run
     idle_minutes: float = 10.0
     min_interval_hours: float = 6.0
     min_new_memories: int = 3               # nothing new → no sleep

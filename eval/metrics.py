@@ -3,6 +3,9 @@
 Only answer-level checks feed the cross-system metrics, so baselines without a memory store are scored fairly.
 Internal correctness (context / receipt / store checks) is reported separately for the cognitive system.
 Cost: LLM tokens the system spent per turn (from the provider's `usage`; eval-judge calls excluded), when recorded.
+Latency (L6): `latency_s` is the REPLY latency (message in → answer ready; older reports without it fall back to the
+whole step); `step_latency_s` is the whole step incl. the memory write the eval waits for; `write_latency_s` is that
+write alone (C only); `llm_ms_by_purpose` is LLM time per purpose (answer, extraction, query_rewrite, …).
 """
 from __future__ import annotations
 
@@ -23,17 +26,29 @@ def _rate(xs: list[bool]) -> dict[str, Any]:
     return {"passed": sum(xs), "total": len(xs), "rate": round(sum(xs) / len(xs), 3) if xs else None}
 
 
+def _lat(xs: list[float]) -> dict[str, Any]:
+    return {"mean": round(sum(xs) / len(xs), 2) if xs else None,
+            "p90": round(xs[min(len(xs) - 1, int(0.9 * len(xs)))], 2) if xs else None}
+
+
 def compute(report: dict[str, Any]) -> dict[str, Any]:
     per: dict[str, list[bool]] = {m: [] for m in METRICS}
     answer: list[bool] = []
     internal: list[bool] = []
     judge: list[bool] = []
-    lat: list[float] = []
+    lat: list[float] = []       # reply latency
+    step: list[float] = []      # whole step
+    write: list[float] = []     # memory write after the reply
     for r in report["results"]:
         cat = r.get("category", "")
         for st in r["steps"]:
+            if st.get("kind") not in (None, "say", "ask"):
+                continue
             if st.get("latency_s"):
-                lat.append(float(st["latency_s"]))
+                step.append(float(st["latency_s"]))
+                lat.append(float(st["reply_latency_s"]) if st.get("reply_latency_s") is not None else float(st["latency_s"]))
+            if st.get("write_latency_s") is not None:
+                write.append(float(st["write_latency_s"]))
             for c in st["checks"]:
                 name, ok = c["name"], bool(c["passed"])
                 if c["kind"] == "judge":
@@ -47,6 +62,12 @@ def compute(report: dict[str, Any]) -> dict[str, Any]:
                     if f(name, cat):
                         per[m].append(ok)
     lat.sort()
+    step.sort()
+    llm_ms: dict[str, int] = {}
+    for r in report["results"]:
+        for purpose, row in ((r.get("tokens") or {}).get("by_purpose") or {}).items():
+            if purpose != "eval_judge" and row.get("latency_ms"):
+                llm_ms[purpose] = llm_ms.get(purpose, 0) + int(row["latency_ms"])
     tok = [r["tokens"] for r in report["results"] if r.get("tokens")]
     turns = sum(len(r["steps"]) for r in report["results"] if r.get("tokens"))
     tokens = None
@@ -62,8 +83,10 @@ def compute(report: dict[str, Any]) -> dict[str, Any]:
         **{m: _rate(v) for m, v in per.items()},
         "internal_checks": _rate(internal),
         "judge": _rate(judge),
-        "latency_s": {"mean": round(sum(lat) / len(lat), 2) if lat else None,
-                      "p90": lat[min(len(lat) - 1, int(0.9 * len(lat)))] if lat else None},
+        "latency_s": _lat(lat),                     # reply latency: what the user waits for
+        "step_latency_s": _lat(step),               # reply + synchronous memory write (eval only)
+        "write_latency_s": {"mean": round(sum(write) / len(write), 2) if write else None},
+        "llm_ms_by_purpose": dict(sorted(llm_ms.items(), key=lambda kv: -kv[1])),
         "errors": sum(len(r.get("errors", [])) for r in report["results"]),
         "tokens": tokens,
     }

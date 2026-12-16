@@ -206,6 +206,7 @@ class ContextBundle(BaseModel):
     trace_id: Optional[str] = None
     plan: Optional[QueryPlan] = None
     degraded: bool = False
+    timings: dict[str, float] = Field(default_factory=dict)   # retrieval stage → ms (L6)
 
 
 # --------------------------------------------------------------------------- write-side objects

@@ -23,6 +23,7 @@ import math
 import re
 import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Callable, Optional, Protocol, TypeVar
 
@@ -78,7 +79,7 @@ def usage_of(data: dict) -> dict:
 class UsageMeter:
     """Running token totals (since start) by model, purpose and key, plus a 60 s window per model."""
 
-    FIELDS = ("calls", "prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens")
+    FIELDS = ("calls", "prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens", "latency_ms")
 
     def __init__(self):
         self._lock = threading.Lock()
@@ -116,7 +117,7 @@ def usage_delta(before: dict, after: dict, exclude: tuple[str, ...] = ("eval_jud
     out: dict = {"by_purpose": {}}
     for p, row in after["by_purpose"].items():
         prev = before["by_purpose"].get(p, {})
-        d = {f: row[f] - prev.get(f, 0) for f in UsageMeter.FIELDS}
+        d = {f: row.get(f, 0) - prev.get(f, 0) for f in UsageMeter.FIELDS}   # older snapshots lack latency_ms
         if d["calls"]:
             out["by_purpose"][p] = d
     kept = [d for p, d in out["by_purpose"].items() if p not in exclude]
@@ -354,15 +355,25 @@ class PooledLLMClient:
     def usage(self) -> dict:
         return self.meter.snapshot()
 
+    @contextmanager
+    def trace(self, trace_id: Optional[str]):
+        """Tag every call made on this thread inside the block with `trace_id` (one chat message → its calls)."""
+        prev = getattr(self._tl, "trace_id", None)
+        self._tl.trace_id = trace_id
+        try:
+            yield
+        finally:
+            self._tl.trace_id = prev
+
     def _record(self, k: "_Key", model: str, data: dict, latency_s: float) -> None:
-        u = usage_of(data)
+        u = {**usage_of(data), "latency_ms": int(latency_s * 1000)}
         purpose = getattr(self._tl, "purpose", None) or "answer"
         now = time.time()
         self.meter.add(k.label, model, purpose, u, now)
         if self.on_usage:
             try:
                 self.on_usage({"ts": now, "key": k.label, "model": model, "purpose": purpose,
-                               "latency_ms": int(latency_s * 1000), **u})
+                               "trace_id": getattr(self._tl, "trace_id", None), **u})
             except Exception:  # noqa: BLE001 — accounting must never break a call
                 pass
 
@@ -551,6 +562,17 @@ class FakeLLM:
 
 
 GrokClient = PooledLLMClient          # old name, kept for imports
+
+
+@contextmanager
+def llm_trace(llm, trace_id: Optional[str]):
+    """`llm.trace(trace_id)` when the client supports it (the pooled client); a no-op for fakes."""
+    fn = getattr(llm, "trace", None)
+    if fn is None:
+        yield
+        return
+    with fn(trace_id):
+        yield
 
 
 def build_llm(settings, on_event: Optional[Callable[[str, dict], None]] = None) -> LLM:

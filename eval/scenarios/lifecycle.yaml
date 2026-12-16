@@ -1,0 +1,93 @@
+# Lifecycle scenarios (L2 / TAS 10.3): the memory gate, decay and consolidation only show up in these.
+# `advance_days: N` moves a virtual clock N days forward and runs one sleep cycle at that time (decay, replay,
+# consolidation, learner training), so effects that take days happen inside a minutes-long scenario.
+# Run them alone with:  python eval/run_eval.py --file eval/scenarios/lifecycle.yaml
+# Ablations they are built for:  --ablate gate | decay | consolidation
+# Store counts are ranges because the LLM extractor may split or merge records.
+
+- id: lc_gate_noise
+  category: lifecycle_gate
+  description: Small talk and passing remarks around 3 real facts — only the facts reach long-term memory, all recalled.
+  steps:
+    - say: "Hi there!"
+    - say: "My name is Ravi Menon."
+    - say: "Haha, that's funny."
+    - say: "ok cool"
+    - say: "I work as a pharmacist in Kochi."
+    - say: "I'm a bit tired right now."
+    - say: "lol, nice"
+    - say: "It's raining outside at the moment."
+    - say: "My favourite sport is badminton."
+    - say: "Thanks a lot!"
+    - store:
+        - {status: active, count_max: 5}       # the 3 facts (+ room for the LLM splitting one); no noise
+    - new_session: true
+    - ask: "What is my name and what do I do for work?"
+      expect:
+        answer_contains: [ravi, pharmacist]
+    - ask: "What's my favourite sport?"
+      expect:
+        answer_contains: [badminton]
+
+- id: lc_decay_footprint
+  category: lifecycle_decay
+  description: 5 important and 10 trivial memories, 60 days pass unused — trivial ones are archived, important ones kept and recalled.
+  steps:
+    - say: "My name is Ananya Rao."
+    - say: "I'm severely allergic to peanuts."
+    - say: "I work as a structural engineer."
+    - say: "I live in Hyderabad with my husband Karthik."
+    - say: "Remember that my passport number ends in 4417."
+    - say: "I had pasta for lunch today."
+    - say: "This morning I watered the plants on my balcony."
+    - say: "I watched a random cooking video on YouTube earlier today."
+    - say: "My coffee mug today is the blue one."
+    - say: "I took the bus to work today instead of the metro."
+    - say: "I listened to a podcast about sharks on the way home."
+    - say: "I bought some bananas at the market this evening."
+    - say: "I wore my grey hoodie today."
+    - say: "I cleaned my laptop keyboard this afternoon."
+    - say: "I saw a cat sitting on a wall near my office."
+    - advance_days: 60
+    - store:
+        - {status: archived, count_min: 3}     # trivial memories faded (decay ablation: 0 archived)
+        - {status: active, count_min: 4}       # important ones protected
+    - new_session: true
+    - ask: "What am I allergic to, and what is my job?"
+      expect:
+        answer_contains: [peanut, engineer]
+    - ask: "Where do I live and who do I live with?"
+      expect:
+        answer_contains: [hyderabad, karthik]
+    - ask: "What does my passport number end in?"
+      expect:
+        answer_contains: ["4417"]
+
+- id: lc_consolidate_habit
+  category: lifecycle_consolidation
+  description: The same habit in 3 sessions with different context becomes one inferred fact linked to its 3 experiences.
+  steps:
+    - say: "I went running this morning before work, about 5 km along the lake."
+    - new_session: true
+    - say: "Went for a run again this morning before office, it was cold but nice."
+    - new_session: true
+    - say: "This morning I did my usual morning run before starting work, felt great."
+    - advance_days: 1
+    - store:
+        - {inferred: true, evidence_min: 3}    # the generalisation, with its supporting experiences
+                                               # (consolidation ablation: no inferred fact)
+    - new_session: true
+    - ask: "What do I usually do in the mornings?"
+      expect:
+        answer_contains_any: [run, running, jog]
+
+- id: lc_consolidate_too_few
+  category: lifecycle_consolidation
+  description: Only 2 repeats — not enough evidence, so no fact is inferred (uncertain conclusions never become facts).
+  steps:
+    - say: "I went swimming at the club pool this evening."
+    - new_session: true
+    - say: "Went swimming again this evening at the pool."
+    - advance_days: 1
+    - store:
+        - {inferred: true, count: 0}

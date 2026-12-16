@@ -1,0 +1,421 @@
+{
+ "meta": {
+  "id": "20261216_151056",
+  "ts": "2026-12-16T15:10:56",
+  "model": "openai/gpt-oss-120b",
+  "aux_model": "openai/gpt-oss-20b",
+  "provider": "groq",
+  "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "runs": 1,
+  "judge": false,
+  "system": "full",
+  "ablations": [],
+  "strict": true,
+  "complete": true,
+  "stopped": null,
+  "models_used": [
+   "openai/gpt-oss-120b",
+   "openai/gpt-oss-20b"
+  ],
+  "partial": true,
+  "git_sha": "627031b96b8b20f5ba08fe7941edd9898067bdb7-dirty",
+  "thresholds": {
+   "semantic": 0.38,
+   "episodic": 0.3,
+   "procedural": 0.45,
+   "enumeration": 0.18
+  },
+  "args": {
+   "only": "t9_two_events",
+   "category": null,
+   "file": null,
+   "runs": 1,
+   "no_judge": true,
+   "no_open": true,
+   "system": "full",
+   "ablate": "",
+   "strict_model": true
+  },
+  "token_usage": {
+   "by_model": {
+    "openai/gpt-oss-20b": {
+     "calls": 2,
+     "prompt_tokens": 839,
+     "completion_tokens": 297,
+     "reasoning_tokens": 135,
+     "total_tokens": 1136,
+     "latency_ms": 1191
+    },
+    "openai/gpt-oss-120b": {
+     "calls": 6,
+     "prompt_tokens": 9798,
+     "completion_tokens": 985,
+     "reasoning_tokens": 365,
+     "total_tokens": 10783,
+     "latency_ms": 5901
+    }
+   },
+   "by_purpose": {
+    "query_rewrite": {
+     "calls": 2,
+     "prompt_tokens": 839,
+     "completion_tokens": 297,
+     "reasoning_tokens": 135,
+     "total_tokens": 1136,
+     "latency_ms": 1191
+    },
+    "answer": {
+     "calls": 3,
+     "prompt_tokens": 3369,
+     "completion_tokens": 302,
+     "reasoning_tokens": 126,
+     "total_tokens": 3671,
+     "latency_ms": 3094
+    },
+    "extraction": {
+     "calls": 3,
+     "prompt_tokens": 6429,
+     "completion_tokens": 683,
+     "reasoning_tokens": 239,
+     "total_tokens": 7112,
+     "latency_ms": 2807
+    }
+   },
+   "by_key": {
+    "GROQ_API_KEY_1": {
+     "calls": 1,
+     "prompt_tokens": 414,
+     "completion_tokens": 155,
+     "reasoning_tokens": 86,
+     "total_tokens": 569,
+     "latency_ms": 654
+    },
+    "GROQ_API_KEY_2": {
+     "calls": 1,
+     "prompt_tokens": 1026,
+     "completion_tokens": 78,
+     "reasoning_tokens": 35,
+     "total_tokens": 1104,
+     "latency_ms": 1294
+    },
+    "GROQ_API_KEY_3": {
+     "calls": 1,
+     "prompt_tokens": 2125,
+     "completion_tokens": 327,
+     "reasoning_tokens": 127,
+     "total_tokens": 2452,
+     "latency_ms": 1136
+    },
+    "GROQ_API_KEY_4": {
+     "calls": 1,
+     "prompt_tokens": 425,
+     "completion_tokens": 142,
+     "reasoning_tokens": 49,
+     "total_tokens": 567,
+     "latency_ms": 537
+    },
+    "GROQ_API_KEY_5": {
+     "calls": 2,
+     "prompt_tokens": 3273,
+     "completion_tokens": 100,
+     "reasoning_tokens": 59,
+     "total_tokens": 3373,
+     "latency_ms": 1279
+    },
+    "GROQ_API_KEY_6": {
+     "calls": 1,
+     "prompt_tokens": 2190,
+     "completion_tokens": 298,
+     "reasoning_tokens": 74,
+     "total_tokens": 2488,
+     "latency_ms": 970
+    },
+    "GROQ_API_KEY_8": {
+     "calls": 1,
+     "prompt_tokens": 1184,
+     "completion_tokens": 182,
+     "reasoning_tokens": 70,
+     "total_tokens": 1366,
+     "latency_ms": 1222
+    }
+   },
+   "last_minute": {
+    "openai/gpt-oss-20b": 1136,
+    "openai/gpt-oss-120b": 10783
+   }
+  }
+ },
+ "results": [
+  {
+   "answer_checks": 3,
+   "answer_failed": 1,
+   "answer_passed": false,
+   "id": "t9_two_events",
+   "category": "multiple_events",
+   "description": "Test 9 \u2014 two similar events are both stored and both recalled, in order.",
+   "file": "core.yaml",
+   "run": 1,
+   "seconds": 18.9,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 5,
+   "n_failed": 2,
+   "errors": [],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+     "answer": "I don\u2019t have any record of your favourite colour in my memory. If you\u2019d like to tell me again, I\u2019ll be sure to note it for future reference.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T09:40+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "smalltalk",
+     "plan": {
+      "query": "Earlier today we tested whether you remember my favourite colour, and you got it right.",
+      "intent": "smalltalk",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "favorite_color"
+      ],
+      "time_range": [
+       "2026-12-16",
+       null
+      ],
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "I asked you earlier about my favorite color and you answered correctly.",
+       "You remembered my favorite color correctly."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 3.17,
+     "reply_latency_s": 1.993,
+     "write_latency_s": 1.171,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "After that we ran a second test where you had to retrieve a fact by its meaning instead of exact words, and you passed that too.",
+     "answer": "I have no record of that particular test in my memory.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T09:40+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nNOT FOUND\n- After that we ran a second test where you had to retrieve a fact by its meaning instead of exact words, and you passed that too.: no record (episodic; best score 0.00 below threshold 0.30)",
+     "intent": "event_recall",
+     "plan": {
+      "query": "After that we ran a second test where you had to retrieve a fact by its meaning instead of exact words, and you passed that too.",
+      "intent": "event_recall",
+      "target_types": [
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": true,
+      "rewrites": [
+       "We ran a second test where you had to retrieve a fact by its meaning instead of exact words, and you passed that too.",
+       "You successfully retrieved a fact by its meaning during the second test we conducted."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 2.23,
+     "reply_latency_s": 1.181,
+     "write_latency_s": 1.052,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "store",
+     "text": "database check",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "store {'type': 'episodic', 'status': 'active', 'count': 2}",
+       "passed": false,
+       "detail": "matched 1; store has: episodic/active The user ran a second test where the assistant had to retrie",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.0,
+     "reply_latency_s": null,
+     "write_latency_s": null,
+     "error": null,
+     "passed": false
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "reply_latency_s": null,
+     "write_latency_s": null,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "Recall both events we tested.",
+     "answer": "Here are the events I have on record:\n\n1. **Second test \u2013 meaning\u2011based fact retrieval** \u2013\u202f2026\u201112\u201116  \n   *The user ran a second test where the assistant had to retrieve a fact by its meaning instead of exact words, and the assistant passed.*\u202f[\u200bE:1]\n\nI have no record of the earlier test you mentioned (the one about your favourite colour). If you\u2019d like to add details about that event, I can note it for future reference.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T09:40+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nEVENTS (oldest first) \u2014 1 matching event found\n- [E:1] 2026-12-16 | Second test on meaning-based fact retrieval | The user ran a second test where the assistant had to retrieve a fact by its meaning instead of exact words, and the assistant passed. | outcome: passed",
+     "intent": "enumeration",
+     "plan": {
+      "query": "Recall both events we tested.",
+      "intent": "enumeration",
+      "target_types": [
+       "episodic",
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": true,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.9,
+      "tier": 1
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "6892a9b1-030d-47c0-8652-6423080a3284",
+       "tag": "E:1",
+       "type": "episodic",
+       "relevance": 0.4186,
+       "dense": 0.4186,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical"
+       ],
+       "score": 0.8923,
+       "parts": {
+        "relevance": 0.4186,
+        "type_prior": 0.225,
+        "recency": 0.0987,
+        "salience": 0.06,
+        "confidence": 0.09,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 0.4186,
+        "dense": 0.4186,
+        "lexical": 0.0,
+        "salience": 0.6,
+        "confidence": 0.9,
+        "recency": 0.9791,
+        "type_prior": 0.9,
+        "t_episodic": 1.0,
+        "t_semantic": 0.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "intent",
+       "passed": true,
+       "detail": "got enumeration",
+       "kind": "deterministic"
+      },
+      {
+       "name": "answer_contains_any",
+       "passed": true,
+       "detail": "found ['colour']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "answer_contains_any_2",
+       "passed": true,
+       "detail": "found ['meaning', 'retriev']",
+       "kind": "deterministic"
+      },
+      {
+       "name": "abstains",
+       "passed": false,
+       "detail": "abstention phrase found: 'no record'",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 13.51,
+     "reply_latency_s": 1.324,
+     "write_latency_s": 12.187,
+     "error": null,
+     "passed": false
+    }
+   ],
+   "tokens": {
+    "by_purpose": {
+     "query_rewrite": {
+      "calls": 2,
+      "prompt_tokens": 839,
+      "completion_tokens": 297,
+      "reasoning_tokens": 135,
+      "total_tokens": 1136,
+      "latency_ms": 1191
+     },
+     "answer": {
+      "calls": 3,
+      "prompt_tokens": 3369,
+      "completion_tokens": 302,
+      "reasoning_tokens": 126,
+      "total_tokens": 3671,
+      "latency_ms": 3094
+     },
+     "extraction": {
+      "calls": 3,
+      "prompt_tokens": 6429,
+      "completion_tokens": 683,
+      "reasoning_tokens": 239,
+      "total_tokens": 7112,
+      "latency_ms": 2807
+     }
+    },
+    "calls": 8,
+    "prompt_tokens": 10637,
+    "completion_tokens": 1282,
+    "reasoning_tokens": 500,
+    "total_tokens": 11919,
+    "latency_ms": 7092
+   }
+  }
+ ]
+}

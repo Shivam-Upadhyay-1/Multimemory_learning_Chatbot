@@ -1,12 +1,50 @@
 # Tasks and plans
 
-Status as of 2026-12-06. Read `AGENTS.md` first. Follows the user's 6-stage roadmap:
+Status as of 2026-12-16. Read `AGENTS.md` first. Follows the user's 6-stage roadmap:
 1 Architecture & experimental design → 2 Core cognitive engine → 3 Learning & consolidation →
 4 Scientific evaluation → 5 Chatbot & research dashboard → 6 Final validation & paper.
 
 Legend: ✅ done · ⚠️ partial · ⬜ not started
 
 ---
+
+## Improvement plan (2026-12-16) — "Miniproject limitations and improvement plan" (user's PDF, L1–L6)
+Six gaps against TAS v0.1: L1 no Baseline B / not reproducible (critical), L2 ablations missing and never run, L3 no
+measured proof the learning half helps (critical), L4 `/research/experiments` missing, L5 single-user, L6 latency
+measured wrongly. Order: Phase 1 code (no quota) → Phase 2 offline learning experiments → Phase 3 quota runs →
+Phase 4 optimise + write-up. Branch `phase1-measurement` (not merged yet).
+
+### Phase 1 — measurement and tooling ✅ (2026-12-16, decisions T1–T6 in docs/decisions.md)
+- ✅ **L6 latency split:** `RagRuntime.process_message` times stages (working_memory, sync_write, retrieval + its parts,
+  answer, post); `reply_s` stops before the memory write. Stored per message in `message_timings` (migration 009:
+  reply_ms, write_ms, stages); background write time filled in when it finishes. Every LLM call tagged with the
+  message's trace id (`llm_usage.trace_id` = `retrieval_log.id`) and its latency summed per purpose. Eval steps carry
+  `reply_latency_s` / `write_latency_s` next to the whole-step `latency_s`; metrics report reply latency as the
+  latency metric, plus step latency, write latency and LLM ms per purpose. Server: no in-memory `_latency` list any
+  more; `/api/research/metrics` and `/api/research/llm` (`timings_24h`) read the table; Research → "Where the time goes".
+- ✅ **L1 tooling:** `run_eval.py --strict-model` stops and marks the run incomplete when the model's quota is exhausted;
+  reports carry `meta.id / complete / strict / partial / models_used / ablations / git_sha` (`-dirty` for uncommitted
+  code). `compare.py` groups complete runs by system, model, scenario set and code version, mean and min–max over runs
+  (`build_comparison()` shared with the server). Old reports have no git sha → group "untracked".
+- ✅ **L2 switches + virtual clock:** ablations `gate` (store everything; secrets still refused), `decay` (never archive,
+  learned retention off), `consolidation` (`consolidation.generalise: false` skips episodes → facts / skills; replay,
+  dedupe, retention, learners still run). Scenario step `advance_days: N` runs a sleep cycle at a virtual time N days on.
+  New `eval/scenarios/lifecycle.yaml` (4 scenarios: gate noise, decay footprint, habit consolidation, too-few repeats);
+  store checks gained `count_min / count_max / inferred / evidence_min`. Note: the default scenario set is now 29
+  (13 core + 12 synthetic + 4 lifecycle).
+- ✅ **L4 experiments:** `run_eval.py` writes one `eval_runs` row per run into the store (config + metrics JSON);
+  `GET /api/research/experiments` (eval_runs + older report files), `/experiments/compare`, `/experiments/{run_id}`
+  (404 for unknown / malformed ids); Research → Experiments card (comparison table + sortable runs table).
+- ✅ Tests: 213 pass (`tests/test_phase1_eval.py` 10, `tests/test_webapp.py` +2).
+- ✅ Gate run `--only t9_two_events --strict-model` (report 20261216_151056, gpt-oss-120b): reply latency 1.50 s mean /
+  1.99 s p90 (the old 22.7 s figure was reply + write), 2,384 tokens per turn. The scenario itself FAILED (only 1 of 2
+  events stored, so "recall both" abstained) — an accuracy finding for Phase 3, not a tooling problem.
+- Seen for L6 step 7: after the question turn the eval's write took 12.2 s while LLM extraction was 2.8 s in total —
+  most of that write time is non-LLM; profile before optimising.
+
+### Next: Phase 2 (offline learning experiments, embeddings only) — L3 steps 1–4 and 7: `eval/learning_eval.py`
+(adaptation curve with fast weights on/off, interference delta vs Hebbian — the `fast_weights.rule` option already
+exists — and a retrieval benchmark recall@k / MRR per learner).
 
 ## Done so far (work log)
 
@@ -221,8 +259,9 @@ Legend: ✅ done · ⚠️ partial · ⬜ not started
 - ✅ Metrics (`eval/metrics.py`), comparison (`eval/compare.py`), plots + run log (`eval/plots.py` → comparison.html, runs.jsonl; MLflow replaced by a JSONL log — no extra dependency). ⬜ LongMemEval subset (needs a dataset download — ask first).
 
 ## Stage 5 — Chatbot & research dashboard
-- ✅ Backend API (FastAPI, `webapp/server.py`, 3 tests): /chat, /memory, /memory/search, /memory/correct, /memory/delete, /research/events,
-  /research/metrics, /research/experiments.
+- ✅ Backend API (FastAPI, `webapp/server.py`, 5 tests): /chat, /memory, /memory/search, /memory/correct, /memory/delete, /research/events,
+  /research/metrics, /research/llm. `/research/experiments` was listed here as done before it existed (found by the
+  improvement plan, L4); built 2026-12-16 (see Phase 1 above).
 - ✅ Polished frontend (`webapp/static/index.html`; manual test guide `TESTING.md`): User Mode (chat, inspect / correct / delete memories) and Research Mode (real recorded
   events: gate decisions, retrievals, fast-weight updates, decay, consolidation, contradictions, latency, cost).
   Both modes on the same engine. Current `chat_app.py` UI is the interim.
@@ -233,7 +272,8 @@ Legend: ✅ done · ⚠️ partial · ⬜ not started
 ---
 
 ## Suggested next step
-All stages up to 5 are built. Remaining (needs Groq quota, run when the user asks): baseline B, a clean full run on
-gpt-oss-120b over core + synthetic (25 scenarios), ablations `fast_weights` and `working`, then `eval/compare.py` +
-`eval/plots.py` and the Stage 6 write-up. The user is doing the final manual test with `TESTING.md`.
+Follow the improvement plan (section at the top): Phase 1 is done on branch `phase1-measurement`; next is Phase 2
+(offline learning experiments, no quota). Phase 3 quota runs only after that, when the user asks: A, B, C with
+`--runs 3 --strict-model --no-judge`, then one run per ablation (gate, decay, consolidation, fast_weights, working,
+episodic, semantic), then `eval/compare.py` + `eval/plots.py`.
 Tests: `python -m pytest -q` (pytest.ini limits it to `tests/`).

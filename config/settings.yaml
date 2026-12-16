@@ -138,6 +138,7 @@ graph:                            # Memory Relationship System (Module 02 §10):
 consolidation:                    # sleep cycle (TAS §7): replay, dedupe, conflicts, episodes → facts, decay, retrain
   enabled: true
   auto: true                      # runs by itself when the user has been idle
+  generalise: true                # episodes → facts / skills; false = "without consolidation" ablation (decay etc. still run)
   idle_minutes: 10
   min_interval_hours: 6
   min_new_memories: 3

@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import logging
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
@@ -132,14 +133,29 @@ class MemoryService:
         return cands, degraded
 
     def retrieve_context(self, query: str, session_id: str = "default", history: Optional[list[Turn]] = None,
-                         receipt: Optional[WriteReceipt] = None, plan: Optional[QueryPlan] = None) -> ContextBundle:
+                         receipt: Optional[WriteReceipt] = None, plan: Optional[QueryPlan] = None,
+                         trace_id: Optional[str] = None, _tm: Optional[dict] = None) -> ContextBundle:
+        """trace_id: id for this retrieval (the chat message's trace; new uuid if None). Stage times in ms are
+        returned in `bundle.timings` (query_understanding, embed, gather, signals, attention, compose)."""
+        tm = _tm if _tm is not None else {}
+        clock = time.perf_counter()
+
+        def lap(stage: str) -> None:
+            nonlocal clock
+            now = time.perf_counter()
+            tm[stage] = round(tm.get(stage, 0) + (now - clock) * 1000, 1)
+            clock = now
+
         plan = plan or self.plan(query)
+        lap("query_understanding")
         budgets = route(plan, self.settings)
         fw_trace: dict = {}
         qvec = self.embedder.embed_query(query) if (self.fw is not None or self.repr.active) else None
         if self.fw is not None:
             fw_trace["routing"] = self._fw_route(qvec, budgets)
+        lap("embed")
         cands, degraded = self._gather(plan, budgets)
+        lap("gather")
         graph_trace: dict = {}
         try:   # relationship + entity signals (Module 02 §8.1 signals 3–4)
             cands, graph_trace = self.graph.augment(plan, cands, {t: self.retrievers[t] for t in budgets},
@@ -158,16 +174,19 @@ class MemoryService:
         if learned:
             graph_trace = {**graph_trace, "learned_ranker": {"version": self.ranker.version,
                                                               "alpha": self.ranker.alpha, "adjusted": learned}}
+        lap("signals")
         scored = self.attention.rank(plan, cands, budgets)
         selected, not_found = self.attention.select(plan, scored, budgets)
+        lap("attention")
         # tier-2 retry: retrieval came back empty for a memory question → let the LLM rewrite the query
         if (not selected or not_found) and plan.tier == 1 and plan.intent not in ("smalltalk", "remember_command") \
                 and self.settings.read.tier2_enabled and self.llm is not None:
             plan2 = self.qu.tier2(plan)
+            lap("query_understanding")
             if plan2.tier == 2 and (plan2.rewrites or plan2.intent != plan.intent):
-                return self.retrieve_context(query, session_id, history, receipt, plan2)
+                return self.retrieve_context(query, session_id, history, receipt, plan2, trace_id=trace_id, _tm=tm)
         text = compose(plan, selected, not_found, receipt, degraded)
-        trace_id = str(uuid.uuid4())
+        trace_id = trace_id or str(uuid.uuid4())
         sel_ids = [s.candidate.memory_id for s in selected]
         self.store.touch(sel_ids, trace_id)
         self.store.log_retrieval({
@@ -185,8 +204,9 @@ class MemoryService:
             "context_text": text,
             "context_tokens": sum(est_tokens(s.candidate) for s in selected),
         })
+        lap("compose")
         return ContextBundle(
-            text=text, trace_id=trace_id, plan=plan, degraded=degraded, not_found=not_found,
+            text=text, trace_id=trace_id, plan=plan, degraded=degraded, not_found=not_found, timings=dict(tm),
             selected=[{"memory_id": s.candidate.memory_id, "tag": f"{TYPE_TAG[s.candidate.type]}:{s.candidate.seq_no}",
                        "type": s.candidate.type.value, "score": s.score, "content": s.candidate.content}
                       for s in selected])
@@ -199,14 +219,33 @@ class MemoryService:
         ctx = context if context is not None else self.working.retrieve(turn.session_id, exclude_turn_id=turn.id)
         return self.writer.write_turn(turn, ctx, mode=mode)
 
-    def write_turn_background(self, turn: Turn, context: Optional[list[Turn]] = None):
-        return self._bg.submit(self.write_turn, turn, "async", context)
+    def write_turn_traced(self, turn: Turn, context: Optional[list[Turn]] = None, mode: str = "async",
+                          trace_id: Optional[str] = None) -> WriteReceipt:
+        """write_turn with its LLM calls tagged by the message's trace id and its duration stored as the
+        message's write latency (message_timings.write_ms)."""
+        from .llm import llm_trace
+        t0 = time.perf_counter()
+        try:
+            with llm_trace(self.llm, trace_id):
+                return self.write_turn(turn, mode=mode, context=context)
+        finally:
+            if trace_id:
+                try:
+                    self.store.set_write_ms(trace_id, round((time.perf_counter() - t0) * 1000))
+                except Exception as e:  # noqa: BLE001 — timing must never break a write
+                    log.warning("could not store write latency: %s", e)
 
-    def maintain_working_memory_background(self, session_id: str):
+    def write_turn_background(self, turn: Turn, context: Optional[list[Turn]] = None, trace_id: Optional[str] = None):
+        return self._bg.submit(self.write_turn_traced, turn, context, "async", trace_id)
+
+    def maintain_working_memory_background(self, session_id: str, trace_id: Optional[str] = None):
         """Checkpoints / container summaries after the reply, on the single background writer."""
+        from .llm import llm_trace
+
         def _run():
             try:
-                return self.wm.maintain(session_id)
+                with llm_trace(self.llm, trace_id):
+                    return self.wm.maintain(session_id)
             except Exception as e:  # noqa: BLE001 — never break the chat for a summary
                 log.warning("working-memory maintenance failed: %s", e)
         return self._bg.submit(_run)

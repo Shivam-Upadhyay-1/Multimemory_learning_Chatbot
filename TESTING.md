@@ -56,6 +56,8 @@ Under each answer only the memories the answer **used** are shown; others that w
 | 19 | Sleep / consolidation | Mention the same habit in 3 conversations (e.g. "I had oat milk in my coffee again") → Research → **Run sleep cycle now** | A consolidated fact appears (Memories); Research shows the sleep summary |
 | 20 | Research view | Research tab after a few chats | Real counts; retrieval traces show candidates, scores and why each was selected/dropped; learning modules show *baseline (not switched on)* until enough data |
 | 21 | LLM usage | Chat a few messages → Research → *LLM usage & key router* | Tokens per model (with today's budget left for 120b), per purpose (answer / extraction / helpers), per key; calls spread over the keys |
+| 22 | Reply latency | Chat a few messages → Research | *Reply latency p50 / p90* tile filled; *Where the time goes* shows reply vs memory-write time, time per stage and LLM time per purpose; still there after a server restart. Each answer shows its reply time |
+| 23 | Experiments | Research → *Experiments* | Comparison table (complete runs grouped by system, model, scenarios, code version) and every run, sortable by date / system; a run made with `eval/run_eval.py` appears after Refresh |
 
 ## Notes on what you will see
 

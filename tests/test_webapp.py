@@ -81,3 +81,46 @@ def test_research_endpoints(client):
     assert st["memories"]["semantic"] == 1
     assert client.post("/api/sleep").status_code == 200
     assert client.get("/").status_code == 200
+
+
+def test_experiments_endpoints(client, tmp_path, monkeypatch):
+    """L4: runs recorded in eval_runs (and older report files) are listed; detail by id; 404 for unknown ids."""
+    import json
+
+    import webapp.server as server
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    monkeypatch.setattr(server, "REPORTS_DIR", reports)
+    report = {"meta": {"id": "20261217_101500", "ts": "2026-12-17T10:15:00", "system": "full", "model": "m",
+                       "git_sha": "abc1234def", "complete": True, "args": {}},
+              "results": [{"id": "s1", "category": "c", "run": 1, "errors": [], "steps": [
+                  {"kind": "ask", "latency_s": 3.0, "reply_latency_s": 1.0,
+                   "checks": [{"name": "answer_contains", "passed": True, "kind": "deterministic", "detail": ""}]}]}]}
+    (reports / "20261217_101500.json").write_text(json.dumps(report), encoding="utf-8")
+    old = {**report, "meta": {**report["meta"], "id": None, "ts": "2026-12-06T13:17:52", "git_sha": None}}
+    (reports / "20261206_131752.json").write_text(json.dumps(old), encoding="utf-8")
+    with server.mem().store.tx() as c:          # what eval/run_eval.py record_run() writes
+        c.execute("INSERT INTO eval_runs(ts, git_sha, config, metrics) VALUES (?,?,?,?)",
+                  ("2026-12-17T10:15:00", "abc1234def",
+                   json.dumps({"id": "20261217_101500", "system": "full", "model": "m", "complete": True,
+                               "scenarios": 1, "runs": 1}),
+                   json.dumps({"answer_checks": {"passed": 1, "total": 1, "rate": 1.0}, "latency_s": {"mean": 1.0}})))
+    runs = client.get("/api/research/experiments").json()
+    assert [r["id"] for r in runs] == ["20261217_101500", "20261206_131752"]
+    assert runs[0]["source"] == "eval_runs" and runs[0]["answer_checks"] == "1/1" and runs[0]["git_sha"] == "abc1234"
+    assert runs[1]["source"] == "report" and runs[1]["reply_latency_mean_s"] == 1.0
+    assert client.get("/api/research/experiments/20261217_101500").json()["meta"]["system"] == "full"
+    assert client.get("/api/research/experiments/20991231_000000").status_code == 404
+    assert client.get("/api/research/experiments/..%2Fsecrets").status_code == 404
+    comp = client.get("/api/research/experiments/compare").json()
+    assert {r["code"] for r in comp["rows"]} == {"abc1234", "untracked"}
+
+
+def test_reply_latency_is_persisted(client):
+    """L6: reply latency comes from message_timings, so it survives a restart; stage timings come back per message."""
+    d = client.post("/api/chat", json={"message": TEAL, "session_id": "t"}).json()
+    assert d["reply_ms"] <= d["latency_ms"] + 5 and "answer" in d["stages_ms"]
+    m = client.get("/api/research/metrics").json()
+    assert m["latency_ms"]["n"] == 1 and m["latency_ms"]["p50"] is not None
+    t = client.get("/api/research/llm").json()["timings_24h"]
+    assert t["reply_ms"]["n"] == 1 and "retrieval" in t["stages_ms"]

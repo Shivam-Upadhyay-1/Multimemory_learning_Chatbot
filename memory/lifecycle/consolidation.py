@@ -380,7 +380,7 @@ class MemoryConsolidationEngine:
         self._apply_duplicates(rep.duplicates)
         rep.conflicts = self.detect_conflicts()
         rep.strengthened = self._strengthen(replay)
-        clusters = self.cluster_episodes(seeds)
+        clusters = self.cluster_episodes(seeds) if self.cfg.generalise else []   # ablation: no episodes → facts
         rep.clusters = len(clusters)
         for cluster in sorted(clusters, key=len, reverse=True):
             evidence = self.identify_patterns(cluster)
@@ -399,7 +399,7 @@ class MemoryConsolidationEngine:
                                  {"proposal": p.model_dump(), "from": [m["id"] for m in cluster]})
                 continue
             rep.consolidated.append({**self.apply_update(p, cluster, evidence, existing), "validation": why})
-        rep.skills_updated = self.update_skills()
+        rep.skills_updated = self.update_skills() if self.cfg.generalise else []
         if self.retention is not None:
             rep.retention = self.retention.run(now).summary()
         for name, fn in self.learners.items():               # replay fine-tunes the learned components

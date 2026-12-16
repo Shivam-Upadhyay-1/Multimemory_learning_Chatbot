@@ -52,6 +52,21 @@ Legend: ✅ done · ⚠️ partial · ⬜ not started
   after the 120b daily quota (200k tokens) ran out. A single clean full run on 120b is still to do after the reset.
   148 unit/integration tests pass. Reports: eval/reports/20261206_144223.html, 20261206_144743.html.
 
+## LLM key router (2026-12-08) — decision K2
+- ✅ `memory/llm.py`: `KeyPool` + `PooledLLMClient` (alias `GrokClient`) route every call over all keys in `.env`
+  (`GROQ_API_KEY_1` … `GROQ_API_KEY_15`); rate-limited keys rest per model until their reset, same-account keys rest
+  together, invalid keys are dropped, `.env` hot-reloads. `scripts/check_llm.py` checks each key. Events
+  `llm_key_rested` / `llm_key_disabled`; `GET /api/research/llm` (per-key health). Strict per-call round-robin
+  (counter, not clock). 16 tests in
+  `tests/test_llm_key_swap.py`. Not yet: a Research-tab panel for `/api/research/llm`.
+
+## LLM token usage tracking (2026-12-08) — decision K3
+- ✅ Every call's provider-reported tokens counted by model / purpose / key (`memory/llm.py` UsageMeter), persisted in
+  `llm_usage` (migration 008), Research panel "LLM usage & key router" (24 h use vs daily budget, per purpose, per
+  key with status), eval reports + `compare.py` tokens / turn, `try_key_router.py` prints tokens per call.
+  `llm.token_limits` in settings (120b: 200k/day, 8k/min per account; fill 20b from the Groq console).
+  7 tests in `tests/test_llm_usage.py`.
+
 ## Stage 1 — Architecture & experimental design
 - ✅ Concept docs collected (`MINIPROJECT _CONTEXT.txt`, PDF); decisions recorded in `AGENTS.md` §3.
 - ✅ Module → hypothesis → metric → baseline → how to run: `docs/experiments.md`.

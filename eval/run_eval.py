@@ -176,7 +176,7 @@ def main() -> None:
 
     from memory.config import load_settings
     from memory.embedder import build_embedder
-    from memory.llm import build_llm
+    from memory.llm import build_llm, usage_delta
 
     scenarios = load_scenarios(args)
     if not scenarios:
@@ -198,11 +198,15 @@ def main() -> None:
     for run in range(1, args.runs + 1):
         for sc in scenarios:
             print(f"  [{run}] {sc['id']:<32}", end="", flush=True)
+            before = llm.usage() if hasattr(llm, "usage") else None
             res = run_scenario(sc, settings, llm, embedder, not args.no_judge, run, args.system)
+            if before is not None:      # tokens the system spent on this scenario (judge calls listed, not counted)
+                res["tokens"] = usage_delta(before, llm.usage())
             results.append(res)
             j = {None: "", True: "  judge ✔", False: "  judge ✘"}[res["judge_passed"]]
             status = "PASS" if res["passed"] else ("ERROR" if res["errors"] else "FAIL")
-            print(f"{status:<5} {res['n_checks'] - res['n_failed']}/{res['n_checks']} checks{j}  ({res['seconds']}s)")
+            tok = f", {res['tokens']['total_tokens']:,} tokens" if res.get("tokens") else ""
+            print(f"{status:<5} {res['n_checks'] - res['n_failed']}/{res['n_checks']} checks{j}  ({res['seconds']}s{tok})")
             for st in res["steps"]:
                 for c in st["checks"]:
                     if not c["passed"]:
@@ -213,7 +217,8 @@ def main() -> None:
     meta = {"ts": datetime.now().isoformat(timespec="seconds"), "model": settings.llm.model,
             "provider": settings.llm.provider, "embed_model": settings.embedding.model,
             "runs": args.runs, "judge": not args.no_judge, "system": label,
-            "thresholds": settings.read.thresholds, "args": vars(args)}
+            "thresholds": settings.read.thresholds, "args": vars(args),
+            "token_usage": llm.usage() if hasattr(llm, "usage") else None}
     REPORT_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     (REPORT_DIR / f"{stamp}.json").write_text(json.dumps({"meta": meta, "results": results}, indent=1, default=str),
@@ -228,6 +233,10 @@ def main() -> None:
     print(f"\n[{label}] answer-level: {pa}/{n} scenarios, {ac - af}/{ac} answer checks")
     print(f"{p}/{n} scenarios passed deterministic checks"
           + (f"; judge passed {sum(r['judge_passed'] for r in jr)}/{len(jr)}" if jr else ""))
+    tot = sum((r.get("tokens") or {}).get("total_tokens", 0) for r in results)
+    turns = sum(len(r["steps"]) for r in results)
+    if tot:
+        print(f"LLM tokens (system, judge excluded): {tot:,} total, {round(tot / max(turns, 1)):,} per turn")
     print(f"Report: {html_path}")
     if not args.no_open:
         webbrowser.open(html_path.as_uri())

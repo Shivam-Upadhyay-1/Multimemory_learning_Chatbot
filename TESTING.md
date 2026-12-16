@@ -11,8 +11,9 @@ meanwhile. To test on a throw-away store instead of your real one: `set MEMORY_D
 `$env:MEMORY_DATA_DIR="data\demo"`) before starting.
 
 **Expect:** replies in ~3–30 s (Groq free tier: several LLM calls per message share a per-minute token limit).
-If Groq's daily limit is reached the chat shows "Daily limit reached…" — put a key from another Groq account in
-`.env` (`GROQ_API_KEY=…`) and send again; no restart needed.
+Calls are spread over every key in `.env` (`GROQ_API_KEY_1` … `GROQ_API_KEY_15`); a rate-limited key is skipped
+until it resets. Only when *all* keys are at their limit does the chat show "Daily limit reached…" — add keys from
+other Groq accounts to `.env` and send again; no restart needed. `python scripts/check_llm.py` checks every key.
 
 Tabs: **Chat** (talk; memories used appear under each answer) · **Memories** (inspect / correct / pin / forget /
 restore) · **Research** (what the engine recorded: metrics, learning modules, events, retrieval traces, "run sleep").
@@ -54,6 +55,7 @@ Under each answer only the memories the answer **used** are shown; others that w
 | 18 | Pin / restore | Memories → Pin a memory; set status filter "Archived" → Restore | Pinned memories never fade; archived ones come back |
 | 19 | Sleep / consolidation | Mention the same habit in 3 conversations (e.g. "I had oat milk in my coffee again") → Research → **Run sleep cycle now** | A consolidated fact appears (Memories); Research shows the sleep summary |
 | 20 | Research view | Research tab after a few chats | Real counts; retrieval traces show candidates, scores and why each was selected/dropped; learning modules show *baseline (not switched on)* until enough data |
+| 21 | LLM usage | Chat a few messages → Research → *LLM usage & key router* | Tokens per model (with today's budget left for 120b), per purpose (answer / extraction / helpers), per key; calls spread over the keys |
 
 ## Notes on what you will see
 

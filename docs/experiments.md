@@ -30,6 +30,7 @@ excluded automatically.
 | Answer-check pass rate | all answer-level checks / passed | all of the above |
 | Internal correctness (C only) | context, receipts and memory store are right | `context_*`, `receipt_state`, `store` |
 | Latency | seconds per turn (mean / p90) | step timings |
+| Cost (tokens / turn) | LLM tokens the system spent per turn, as reported by the provider (`usage`); eval-judge calls excluded | `tokens` per scenario in the report (`memory/llm.py` UsageMeter) |
 
 ## 2. Hypotheses per module
 

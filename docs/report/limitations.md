@@ -8,11 +8,15 @@ hand-written; no standard benchmark (e.g. LongMemEval) has been run.
 **LLM quota.** All 15 API keys in the key pool turned out to belong to one Groq organisation, whose free tier
 allows 100 requests per day and 8,000 tokens per minute per model. A full run needs about 210 answer-model requests,
 so the evaluation cannot be completed within a day on this account; latency measured under these limits includes
-rate-limit waiting (recorded separately since migration 010).
+rate-limit waiting (recorded separately since migration 010). Skipping the memory-extraction call for questions
+with nothing memorable cut tokens per turn by 29 % with the same answer-check results (6 scenarios).
 
 **Latency.** Earlier figures (22.7 s per turn) mixed the reply with the memory write that follows it. Reply latency
 is now measured on its own (1.5 s mean in the one clean run). Without LLM time a reply takes 31–62 ms and a memory
 write 1–22 ms, so response time is set by the LLM provider, not by the memory system.
+
+**Known answer errors.** In the latest runs, two general-knowledge questions (boiling point of water, capital of
+Australia) were answered with "no record", and stored instructions were shown for unrelated questions.
 
 **Learning half.** Of the four learned components only fast weights change behaviour in the experiments; the
 learned ranker, representation adapter and retention model stayed at their rule baselines because they did not beat

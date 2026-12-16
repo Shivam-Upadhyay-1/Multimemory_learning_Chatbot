@@ -105,14 +105,19 @@ Phase 4 optimise + write-up. Branch `phase1-measurement` (not merged yet).
   extraction prefilter is ON with `classifier.prefilter_scope: questions` — skips the extraction call for questions
   the classifier finds nothing memorable in: 18/106 scenario turns (17 %), 0 memorable statements lost with both the
   fresh and the trained classifier. Scope "all" was rejected: the trained classifier skipped "My sister's name is
-  Meera.". Ablation `--ablate prefilter` gives the live before/after row (needs quota).
+  Meera.". **Live before/after** (6 scenarios, 13 turns, gpt-oss-120b, reports 20261216_165024 = off,
+  20261216_164543 = on): answer checks 8/11 in both (the same checks), tokens 52,142 → 36,800 (3,067 → 2,165 per
+  turn, −29 %), reply latency 9.80 → 8.25 s mean (16.78 → 13.84 s p90; rate-limit waits included).
 - ✅ **L3 step 8:** `python eval/plots.py --learning` → `eval/reports/learning.html` (adaptation curve, benchmark,
   interference).
 - ✅ **Write-up drafts** in `docs/report/`: learning results (complete for Phase 2), limitations, related work
   (references to verify). The A/B/C results chapter waits for Phase 3.
 - Tests: 223 pass.
-- ⬜ Left for Phase 3 (quota): every live run, the before/after row for the prefilter, the usage store and learner
-  gate table from real traffic, the comparison chapter.
+- ⚠️ Seen in both runs (not caused by the prefilter, to investigate): general-knowledge questions answered with "no
+  record" (s11 boiling point, w1 capital of Australia), and instructions shown in the context for off-topic
+  questions (p1, s12: "INSTRUCTIONS TO FOLLOW" for "suggest a name for my puppy").
+- ⬜ Left for Phase 3 (quota): the full A/B/C and ablation runs, the usage store and learner gate table from real
+  traffic, the comparison chapter.
 
 ## Done so far (work log)
 

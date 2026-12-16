@@ -1,0 +1,1056 @@
+{
+ "meta": {
+  "id": "20261216_153209",
+  "ts": "2026-12-16T15:32:09",
+  "model": "openai/gpt-oss-120b",
+  "aux_model": "openai/gpt-oss-20b",
+  "provider": "groq",
+  "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "runs": 1,
+  "judge": false,
+  "system": "full",
+  "ablations": [],
+  "strict": true,
+  "complete": false,
+  "stopped": "quota exhausted for openai/gpt-oss-120b during lc_gate_noise (run 1)",
+  "models_used": [
+   "openai/gpt-oss-120b",
+   "openai/gpt-oss-20b"
+  ],
+  "partial": true,
+  "git_sha": "4e9e4cb7e2c6e952a76f5a79bd7b3ea5db6f3f1d",
+  "thresholds": {
+   "semantic": 0.38,
+   "episodic": 0.3,
+   "procedural": 0.45,
+   "enumeration": 0.18
+  },
+  "args": {
+   "only": null,
+   "category": null,
+   "file": "eval/scenarios/lifecycle.yaml",
+   "runs": 1,
+   "no_judge": true,
+   "no_open": true,
+   "system": "full",
+   "ablate": "",
+   "strict_model": true
+  },
+  "token_usage": {
+   "by_model": {
+    "openai/gpt-oss-20b": {
+     "calls": 17,
+     "prompt_tokens": 7033,
+     "completion_tokens": 1314,
+     "reasoning_tokens": 420,
+     "total_tokens": 8347,
+     "latency_ms": 8573
+    },
+    "openai/gpt-oss-120b": {
+     "calls": 19,
+     "prompt_tokens": 31638,
+     "completion_tokens": 2372,
+     "reasoning_tokens": 580,
+     "total_tokens": 34010,
+     "latency_ms": 18451
+    }
+   },
+   "by_purpose": {
+    "query_rewrite": {
+     "calls": 10,
+     "prompt_tokens": 4023,
+     "completion_tokens": 811,
+     "reasoning_tokens": 249,
+     "total_tokens": 4834,
+     "latency_ms": 5380
+    },
+    "answer": {
+     "calls": 9,
+     "prompt_tokens": 9561,
+     "completion_tokens": 339,
+     "reasoning_tokens": 113,
+     "total_tokens": 9900,
+     "latency_ms": 7068
+    },
+    "extraction": {
+     "calls": 10,
+     "prompt_tokens": 22077,
+     "completion_tokens": 2033,
+     "reasoning_tokens": 467,
+     "total_tokens": 24110,
+     "latency_ms": 11383
+    },
+    "topic_tiebreak": {
+     "calls": 5,
+     "prompt_tokens": 2050,
+     "completion_tokens": 342,
+     "reasoning_tokens": 155,
+     "total_tokens": 2392,
+     "latency_ms": 2259
+    },
+    "wm_summary": {
+     "calls": 2,
+     "prompt_tokens": 960,
+     "completion_tokens": 161,
+     "reasoning_tokens": 16,
+     "total_tokens": 1121,
+     "latency_ms": 934
+    }
+   },
+   "by_key": {
+    "GROQ_API_KEY_1": {
+     "calls": 2,
+     "prompt_tokens": 2526,
+     "completion_tokens": 326,
+     "reasoning_tokens": 90,
+     "total_tokens": 2852,
+     "latency_ms": 2220
+    },
+    "GROQ_API_KEY_2": {
+     "calls": 4,
+     "prompt_tokens": 4736,
+     "completion_tokens": 162,
+     "reasoning_tokens": 39,
+     "total_tokens": 4898,
+     "latency_ms": 2313
+    },
+    "GROQ_API_KEY_3": {
+     "calls": 3,
+     "prompt_tokens": 2917,
+     "completion_tokens": 203,
+     "reasoning_tokens": 82,
+     "total_tokens": 3120,
+     "latency_ms": 2238
+    },
+    "GROQ_API_KEY_4": {
+     "calls": 2,
+     "prompt_tokens": 783,
+     "completion_tokens": 129,
+     "reasoning_tokens": 39,
+     "total_tokens": 912,
+     "latency_ms": 708
+    },
+    "GROQ_API_KEY_5": {
+     "calls": 3,
+     "prompt_tokens": 3621,
+     "completion_tokens": 199,
+     "reasoning_tokens": 96,
+     "total_tokens": 3820,
+     "latency_ms": 1770
+    },
+    "GROQ_API_KEY_6": {
+     "calls": 1,
+     "prompt_tokens": 1013,
+     "completion_tokens": 42,
+     "reasoning_tokens": 16,
+     "total_tokens": 1055,
+     "latency_ms": 654
+    },
+    "GROQ_API_KEY_7": {
+     "calls": 2,
+     "prompt_tokens": 4294,
+     "completion_tokens": 714,
+     "reasoning_tokens": 144,
+     "total_tokens": 5008,
+     "latency_ms": 2609
+    },
+    "GROQ_API_KEY_8": {
+     "calls": 2,
+     "prompt_tokens": 2584,
+     "completion_tokens": 632,
+     "reasoning_tokens": 133,
+     "total_tokens": 3216,
+     "latency_ms": 2529
+    },
+    "GROQ_API_KEY_9": {
+     "calls": 3,
+     "prompt_tokens": 3021,
+     "completion_tokens": 175,
+     "reasoning_tokens": 61,
+     "total_tokens": 3196,
+     "latency_ms": 1809
+    },
+    "GROQ_API_KEY_10": {
+     "calls": 4,
+     "prompt_tokens": 2965,
+     "completion_tokens": 221,
+     "reasoning_tokens": 50,
+     "total_tokens": 3186,
+     "latency_ms": 2439
+    },
+    "GROQ_API_KEY_11": {
+     "calls": 2,
+     "prompt_tokens": 2558,
+     "completion_tokens": 101,
+     "reasoning_tokens": 26,
+     "total_tokens": 2659,
+     "latency_ms": 1163
+    },
+    "GROQ_API_KEY_12": {
+     "calls": 3,
+     "prompt_tokens": 1977,
+     "completion_tokens": 184,
+     "reasoning_tokens": 39,
+     "total_tokens": 2161,
+     "latency_ms": 2592
+    },
+    "GROQ_API_KEY_15": {
+     "calls": 3,
+     "prompt_tokens": 4853,
+     "completion_tokens": 406,
+     "reasoning_tokens": 95,
+     "total_tokens": 5259,
+     "latency_ms": 2985
+    },
+    "GROQ_API_KEY_13": {
+     "calls": 1,
+     "prompt_tokens": 420,
+     "completion_tokens": 82,
+     "reasoning_tokens": 43,
+     "total_tokens": 502,
+     "latency_ms": 491
+    },
+    "GROQ_API_KEY_14": {
+     "calls": 1,
+     "prompt_tokens": 403,
+     "completion_tokens": 110,
+     "reasoning_tokens": 47,
+     "total_tokens": 513,
+     "latency_ms": 504
+    }
+   },
+   "last_minute": {
+    "openai/gpt-oss-20b": 582,
+    "openai/gpt-oss-120b": 9195
+   }
+  }
+ },
+ "results": [
+  {
+   "answer_checks": 2,
+   "answer_failed": 0,
+   "answer_passed": false,
+   "id": "lc_gate_noise",
+   "category": "lifecycle_gate",
+   "description": "Small talk and passing remarks around 3 real facts \u2014 only the facts reach long-term memory, all recalled.",
+   "file": "lifecycle.yaml",
+   "run": 1,
+   "seconds": 195.0,
+   "passed": false,
+   "judge_passed": null,
+   "n_checks": 3,
+   "n_failed": 0,
+   "errors": [
+    "QuotaExhausted: All 15 usable API key(s) are rate-limited for model 'openai/gpt-oss-120b'; the first frees up in 21s. Try again shortly or add keys (GROQ_API_KEY_1 \u2026 GROQ_API_KEY_N) to .env.",
+    "QuotaExhausted: All 15 usable API key(s) are rate-limited for model 'openai/gpt-oss-120b'; the first frees up in 20s. Try again shortly or add keys (GROQ_API_KEY_1 \u2026 GROQ_API_KEY_N) to .env.",
+    "QuotaExhausted: All 15 usable API key(s) are rate-limited for model 'openai/gpt-oss-120b'; the first frees up in 20s. Try again shortly or add keys (GROQ_API_KEY_1 \u2026 GROQ_API_KEY_N) to .env."
+   ],
+   "steps": [
+    {
+     "kind": "say",
+     "text": "Hi there!",
+     "answer": "Hello! How can I help you today?",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T09:58+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "smalltalk",
+     "plan": {
+      "query": "Hi there!",
+      "intent": "smalltalk",
+      "target_types": [
+       "episodic",
+       "semantic",
+       "procedural"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "Hello!",
+       "Hi there!"
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 1.58,
+     "reply_latency_s": 0.943,
+     "write_latency_s": 0.637,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "My name is Ravi Menon.",
+     "answer": "Nice to meet you, Ravi\u202fMenon! How can I assist you today?",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T09:58+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "remember_command",
+     "plan": {
+      "query": "My name is Ravi Menon.",
+      "intent": "remember_command",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "name"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "My name is Ravi Menon."
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 2.48,
+     "reply_latency_s": 1.408,
+     "write_latency_s": 1.066,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "Haha, that's funny.",
+     "answer": "Glad you liked it! What\u2019s on your mind?",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T09:58+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "smalltalk",
+     "plan": {
+      "query": "Haha, that's funny.",
+      "intent": "smalltalk",
+      "target_types": [
+       "episodic",
+       "semantic",
+       "procedural"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 10.75,
+     "reply_latency_s": 1.336,
+     "write_latency_s": 9.416,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "ok cool",
+     "answer": "Great! Let me know if there's anything specific you'd like to discuss or any help you need.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T09:59+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "smalltalk",
+     "plan": {
+      "query": "ok cool",
+      "intent": "smalltalk",
+      "target_types": [
+       "episodic",
+       "semantic",
+       "procedural"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 25.02,
+     "reply_latency_s": 11.123,
+     "write_latency_s": 13.891,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "I work as a pharmacist in Kochi.",
+     "answer": "Thanks for sharing, Ravi.\u202fIt\u2019s great to hear you\u2019re a pharmacist in Kochi. How can I help you today?",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T09:59+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "statement",
+     "plan": {
+      "query": "I work as a pharmacist in Kochi.",
+      "intent": "statement",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "I am a pharmacist working in Kochi",
+       "I work as a pharmacist in Kochi"
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "6bbf9d75-fd93-41b7-9e8d-282de1c30020",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 0.2578,
+       "dense": 0.2578,
+       "lexical": 0.0,
+       "hits": [
+        "content"
+       ],
+       "score": 0.5538,
+       "parts": {
+        "relevance": 0.2578,
+        "type_prior": 0.15,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.096
+       },
+       "selected": false,
+       "drop": "relevance 0.26 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.2578,
+        "dense": 0.2578,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.96,
+        "recency": 1.0,
+        "type_prior": 0.6,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 1.0,
+        "h_cue": 0.0,
+        "h_lexical": 0.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [],
+     "latency_s": 28.6,
+     "reply_latency_s": 8.031,
+     "write_latency_s": 20.573,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "I'm a bit tired right now.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 1.06,
+     "reply_latency_s": null,
+     "write_latency_s": null,
+     "error": "QuotaExhausted: All 15 usable API key(s) are rate-limited for model 'openai/gpt-oss-120b'; the first frees up in 21s. Try again shortly or add keys (GROQ_API_KEY_1 \u2026 GROQ_API_KEY_N) to .env.",
+     "passed": false
+    },
+    {
+     "kind": "say",
+     "text": "lol, nice",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.55,
+     "reply_latency_s": null,
+     "write_latency_s": null,
+     "error": "QuotaExhausted: All 15 usable API key(s) are rate-limited for model 'openai/gpt-oss-120b'; the first frees up in 20s. Try again shortly or add keys (GROQ_API_KEY_1 \u2026 GROQ_API_KEY_N) to .env.",
+     "passed": false
+    },
+    {
+     "kind": "say",
+     "text": "It's raining outside at the moment.",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.49,
+     "reply_latency_s": null,
+     "write_latency_s": null,
+     "error": "QuotaExhausted: All 15 usable API key(s) are rate-limited for model 'openai/gpt-oss-120b'; the first frees up in 20s. Try again shortly or add keys (GROQ_API_KEY_1 \u2026 GROQ_API_KEY_N) to .env.",
+     "passed": false
+    },
+    {
+     "kind": "say",
+     "text": "My favourite sport is badminton.",
+     "answer": "Got it\u2014your favourite sport is badminton. \ud83c\udf89",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T10:00+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nNOT FOUND\n- favorite sport: no record (semantic; best score 0.11 below threshold 0.38)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "My favourite sport is badminton.",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "favorite_sport"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [
+       "My favorite sport is badminton",
+       "I love playing badminton"
+      ],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "6bbf9d75-fd93-41b7-9e8d-282de1c30020",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 0.1129,
+       "dense": 0.1882,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical"
+       ],
+       "score": 0.4339,
+       "parts": {
+        "relevance": 0.1129,
+        "type_prior": 0.175,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.096
+       },
+       "selected": false,
+       "drop": "relevance 0.11 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.1129,
+        "dense": 0.1882,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.96,
+        "recency": 1.0,
+        "type_prior": 0.7,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [],
+     "latency_s": 22.58,
+     "reply_latency_s": 20.686,
+     "write_latency_s": 1.889,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "say",
+     "text": "Thanks a lot!",
+     "answer": "You\u2019re welcome! If you ever want to chat about badminton or anything else, just let me know.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T10:00+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.",
+     "intent": "smalltalk",
+     "plan": {
+      "query": "Thanks a lot!",
+      "intent": "smalltalk",
+      "target_types": [
+       "episodic",
+       "semantic",
+       "procedural"
+      ],
+      "entities": [],
+      "fact_key_hints": [],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.8,
+      "tier": 2
+     },
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 22.71,
+     "reply_latency_s": 3.576,
+     "write_latency_s": 19.133,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "store",
+     "text": "database check",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [
+      {
+       "name": "store {'status': 'active', 'count_max': 5}",
+       "passed": true,
+       "detail": "matched 2; store has: semantic/active user_name=Ravi Menon (asserted); semantic/active favorite_sport=badminton (asserted)",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 0.0,
+     "reply_latency_s": null,
+     "write_latency_s": null,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "new_session",
+     "text": "\u2014 new session (short-term history cleared) \u2014",
+     "answer": "",
+     "context": "",
+     "intent": null,
+     "plan": {},
+     "receipt": null,
+     "candidates": [],
+     "checks": [],
+     "latency_s": 0.0,
+     "reply_latency_s": null,
+     "write_latency_s": null,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What is my name and what do I do for work?",
+     "answer": "Your name is **Ravi\u202fMenon**, and you work as a **pharmacist in Kochi**.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T10:00+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:1] user name: Ravi Menon (since 2026-12-16)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "What is my name and what do I do for work?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "name"
+      ],
+      "time_range": null,
+      "expects_multiple": true,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [
+       "What is my name",
+       "what do I do for work"
+      ],
+      "confidence": 0.85,
+      "tier": 1
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "6bbf9d75-fd93-41b7-9e8d-282de1c30020",
+       "tag": "S:1",
+       "type": "semantic",
+       "relevance": 0.7879,
+       "dense": 0.7879,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical"
+       ],
+       "score": 1.1089,
+       "parts": {
+        "relevance": 0.7879,
+        "type_prior": 0.175,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.096,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 0.7879,
+        "dense": 0.7879,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.96,
+        "recency": 1.0,
+        "type_prior": 0.7,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      },
+      {
+       "id": "ed291139-2c60-465f-8091-e61eb1f14f58",
+       "tag": "S:2",
+       "type": "semantic",
+       "relevance": 0.3108,
+       "dense": 0.3108,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical"
+       ],
+       "score": 0.6318,
+       "parts": {
+        "relevance": 0.3108,
+        "type_prior": 0.175,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.096
+       },
+       "selected": false,
+       "drop": "relevance 0.31 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.3108,
+        "dense": 0.3108,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.96,
+        "recency": 1.0,
+        "type_prior": 0.7,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['ravi', 'pharmacist']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 48.6,
+     "reply_latency_s": 10.016,
+     "write_latency_s": 38.582,
+     "error": null,
+     "passed": true
+    },
+    {
+     "kind": "ask",
+     "text": "What's my favourite sport?",
+     "answer": "Your favourite sport is badminton.",
+     "context": "MEMORY CONTEXT (retrieved 2026-12-16T10:01+00:00). Use only what is written here about the user's past.\nIf something is not listed, say you have no record of it.\n\nFACTS (current)\n- [S:2] favorite sport: badminton (since 2026-12-16)",
+     "intent": "fact_lookup",
+     "plan": {
+      "query": "What's my favourite sport?",
+      "intent": "fact_lookup",
+      "target_types": [
+       "semantic",
+       "episodic"
+      ],
+      "entities": [],
+      "fact_key_hints": [
+       "favorite_sport"
+      ],
+      "time_range": null,
+      "expects_multiple": false,
+      "wants_history": false,
+      "rewrites": [],
+      "subqueries": [],
+      "confidence": 0.85,
+      "tier": 1
+     },
+     "receipt": null,
+     "candidates": [
+      {
+       "id": "ed291139-2c60-465f-8091-e61eb1f14f58",
+       "tag": "S:2",
+       "type": "semantic",
+       "relevance": 1.0,
+       "dense": 0.9902,
+       "lexical": 0.4684,
+       "hits": [
+        "cue",
+        "lexical",
+        "exact_key"
+       ],
+       "score": 1.321,
+       "parts": {
+        "relevance": 1.0,
+        "type_prior": 0.175,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.096,
+        "redundancy": -0.0
+       },
+       "selected": true,
+       "drop": null,
+       "feat": {
+        "relevance": 1.0,
+        "dense": 0.9902,
+        "lexical": 0.4684,
+        "salience": 0.5,
+        "confidence": 0.96,
+        "recency": 1.0,
+        "type_prior": 0.7,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 1.0,
+        "key_near": 0.0,
+        "key_none": 0.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 1.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      },
+      {
+       "id": "07dd197a-296e-48ad-a80a-9ec3b9ca2310",
+       "tag": "S:4",
+       "type": "semantic",
+       "relevance": 0.1809,
+       "dense": 0.3015,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical"
+       ],
+       "score": 0.4959,
+       "parts": {
+        "relevance": 0.1809,
+        "type_prior": 0.175,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.09
+       },
+       "selected": false,
+       "drop": "relevance 0.18 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.1809,
+        "dense": 0.3015,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.9,
+        "recency": 1.0,
+        "type_prior": 0.7,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      },
+      {
+       "id": "dc4e305f-44d0-47af-946e-411cd7addc32",
+       "tag": "S:3",
+       "type": "semantic",
+       "relevance": 0.1382,
+       "dense": 0.2303,
+       "lexical": 0.0,
+       "hits": [
+        "cue",
+        "lexical"
+       ],
+       "score": 0.4532,
+       "parts": {
+        "relevance": 0.1382,
+        "type_prior": 0.175,
+        "recency": 0.0,
+        "salience": 0.05,
+        "confidence": 0.09
+       },
+       "selected": false,
+       "drop": "relevance 0.14 < \u03c4 0.38",
+       "feat": {
+        "relevance": 0.1382,
+        "dense": 0.2303,
+        "lexical": 0.0,
+        "salience": 0.5,
+        "confidence": 0.9,
+        "recency": 1.0,
+        "type_prior": 0.7,
+        "t_episodic": 0.0,
+        "t_semantic": 1.0,
+        "t_procedural": 0.0,
+        "key_exact": 0.0,
+        "key_near": 0.0,
+        "key_none": 1.0,
+        "h_content": 0.0,
+        "h_cue": 1.0,
+        "h_lexical": 1.0,
+        "h_exact_key": 0.0,
+        "h_entity": 0.0,
+        "h_graph": 0.0,
+        "h_fast_weight": 0.0,
+        "h_trigger_keyword": 0.0,
+        "h_global": 0.0,
+        "h_trigger": 0.0,
+        "h_instruction": 0.0
+       }
+      }
+     ],
+     "checks": [
+      {
+       "name": "answer_contains",
+       "passed": true,
+       "detail": "found all of ['badminton']",
+       "kind": "deterministic"
+      }
+     ],
+     "latency_s": 30.04,
+     "reply_latency_s": 13.157,
+     "write_latency_s": 16.882,
+     "error": null,
+     "passed": true
+    }
+   ],
+   "tokens": {
+    "by_purpose": {
+     "query_rewrite": {
+      "calls": 10,
+      "prompt_tokens": 4023,
+      "completion_tokens": 811,
+      "reasoning_tokens": 249,
+      "total_tokens": 4834,
+      "latency_ms": 5380
+     },
+     "answer": {
+      "calls": 9,
+      "prompt_tokens": 9561,
+      "completion_tokens": 339,
+      "reasoning_tokens": 113,
+      "total_tokens": 9900,
+      "latency_ms": 7068
+     },
+     "extraction": {
+      "calls": 10,
+      "prompt_tokens": 22077,
+      "completion_tokens": 2033,
+      "reasoning_tokens": 467,
+      "total_tokens": 24110,
+      "latency_ms": 11383
+     },
+     "topic_tiebreak": {
+      "calls": 5,
+      "prompt_tokens": 2050,
+      "completion_tokens": 342,
+      "reasoning_tokens": 155,
+      "total_tokens": 2392,
+      "latency_ms": 2259
+     },
+     "wm_summary": {
+      "calls": 2,
+      "prompt_tokens": 960,
+      "completion_tokens": 161,
+      "reasoning_tokens": 16,
+      "total_tokens": 1121,
+      "latency_ms": 934
+     }
+    },
+    "calls": 36,
+    "prompt_tokens": 38671,
+    "completion_tokens": 3686,
+    "reasoning_tokens": 1000,
+    "total_tokens": 42357,
+    "latency_ms": 27024
+   }
+  }
+ ]
+}

@@ -255,6 +255,9 @@ def main() -> None:
     if not scenarios:
         sys.exit("no scenarios matched")
     settings = load_settings()
+    # per-minute limits (Groq: tokens per minute) clear within a minute: an eval waits them out instead of failing;
+    # only a daily limit ends a run (and --strict-model then marks it incomplete)
+    settings.llm.pool_max_wait_s = max(settings.llm.pool_max_wait_s, 70.0)
     ablate = [a for a in args.ablate.split(",") if a]
     for a in ablate:
         if a not in ABLATIONS:

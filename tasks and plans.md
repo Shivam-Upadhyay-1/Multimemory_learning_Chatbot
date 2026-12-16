@@ -70,7 +70,25 @@ Phase 4 optimise + write-up. Branch `phase1-measurement` (not merged yet).
 - ⬜ Not in Phase 2 (plan): L3 steps 5–6 (usage store on gpt-oss-20b, learner gate table from real traffic) → Phase 3;
   step 8 plots of the adaptation curve / benchmark.
 
-### Next: Phase 3 (quota runs) — only when the user asks; see "Suggested next step".
+### Phase 3 — quota runs ⛔ BLOCKED on LLM quota (2026-12-16; Phase 2 committed as 4e9e4cb)
+- **All 15 Groq keys belong to ONE organisation** (`org_01kaw9x…`, measured: `x-ratelimit-remaining-*` falls key by
+  key; every 429 names the same org). Limits per org and model: **100 requests / day** and **8,000 tokens / minute**
+  (`x-ratelimit-limit-requests: 100`, reset ≈ 8 h). The key pool therefore adds no capacity — this answers the
+  plan's open question.
+- A full run of the 29 scenarios is 106 turns ≈ 210+ gpt-oss-120b requests (extraction + answer per turn), so not
+  even ONE full system-C run fits in a day; the planned 16 runs would take about a month.
+- Live check run of `lifecycle.yaml` (report 20261216_153209, INCOMPLETE): all keys hit the per-minute limit after
+  ~42k tokens in 195 s; 3,026 tokens per turn; reply latency 7.8 s mean / 20.7 s p90 — inflated by rate-limit waits.
+- Fixed: `run_eval.py` now waits out per-minute limits (pool wait ≥ 70 s) instead of failing; only a daily limit ends
+  a run. Note: when limits bind, reply latency includes the waiting.
+- Built, not run: `scripts/build_usage_store.py` (L3 steps 5–6: replay scenarios + LLM-generated conversations on
+  gpt-oss-20b with simulated feedback, sleep at +1/+3/+7 virtual days, train the three gated learners →
+  `eval/reports/learners_<ts>.json`); 2 tests in `tests/test_usage_store.py`. Also needs quota (20b: 100 req/day).
+- Run chain ready (sequential, stops on the first incomplete run): B ×3, C ×3, A ×3, then ablations gate, decay,
+  consolidation, fast_weights, working, episodic, semantic — all `--no-judge --strict-model`.
+- **Decision needed from the user:** more capacity (keys from separate Groq accounts — check Groq's terms first —
+  or a paid Groq tier), or a reduced Phase 3 that fits 100 requests/day (e.g. core.yaml only, 1 run per system,
+  spread over days).
 
 ## Done so far (work log)
 
@@ -299,7 +317,8 @@ Phase 4 optimise + write-up. Branch `phase1-measurement` (not merged yet).
 
 ## Suggested next step
 Follow the improvement plan (section at the top): Phases 1 and 2 are done on branch `phase1-measurement`. Open
-decision from Phase 2: the delta-vs-Hebbian interference finding (finding 1). Phase 3 quota runs when the user asks: A, B, C with
+decision from Phase 2: the delta-vs-Hebbian interference finding (finding 1). Phase 3 is BLOCKED: the 15 keys are
+one Groq organisation (100 requests/day per model) — see Phase 3 above for the options. Planned runs: A, B, C with
 `--runs 3 --strict-model --no-judge`, then one run per ablation (gate, decay, consolidation, fast_weights, working,
 episodic, semantic), then `eval/compare.py` + `eval/plots.py`.
 Tests: `python -m pytest -q` (pytest.ini limits it to `tests/`).

@@ -2,7 +2,8 @@
 
 Read this file first, then `tasks and plans.md` (what is done, what is next). Current work (2026-12-16): the
 user's improvement plan L1–L6 — Phases 1 (tooling) and 2 (offline learning experiments) are done on branch
-`phase1-measurement`; see the
+`phase1-measurement`. Phase 3 (quota runs) is blocked: the 15 Groq keys are one account (100 requests/day per
+model) — user decision pending. See the
 "Improvement plan" section at the top of `tasks and plans.md`.
 
 ## 1. What this project is
